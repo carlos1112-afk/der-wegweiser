@@ -22,7 +22,7 @@ Dieses Dokument ist die aktuelle Aufgabenliste. Ältere Bestandsaufnahmen und Se
 
 | Punkt | Grenze / verbleibende Arbeit |
 |---|---|
-| Aufbewahrung und Ressourcenlimits | [FAKT] Die Routine `cleanupExpiredRouteArtifacts` für abgelaufene Jobs und Cloud-Storage-Routenartefakte unter `users/{uid}/route-archive/{jobId}/` ist serverseitig implementiert. [NICHT GEPRÜFT] Der Unit-Test in `functions/tests/cleanupRetention.test.ts` prüft nur die 30-Tage-Konstante `ROUTE_ARTIFACT_RETENTION_MS`; der Cleanup selbst ist nicht durch die Testsuite abgedeckt. Vor automatischer Löschung muss produktives Monitoring angebunden werden. |
+| Aufbewahrung und Ressourcenlimits | [FAKT] Die Routine `cleanupExpiredRouteArtifacts` für abgelaufene Jobs und Cloud-Storage-Routenartefakte unter `users/{uid}/route-archive/{jobId}/` ist serverseitig implementiert. Die Tests in `functions/tests/cleanupRetention.test.ts` prüfen die 30-Tage-Konstante sowie Lösch-, Fehler- und Batchverhalten der Routine. Vor automatischer Löschung muss produktives Monitoring angebunden werden. |
 | Oberfläche, Akku, Interessen und Freitext | Werden serverseitig abgewiesen, solange belastbare Routendaten und bestätigte UI-Eingaben fehlen. Nicht als erfüllt bewerben. Erfordert jeweils Datenquelle, Validatoren, Tarifvertrag und UI-Abnahme. |
 | Fahrthistorie als Personalisierung | Scoringgewicht bleibt 0. Eine spätere Nutzung benötigt explizites Opt-in, Datenqualitätsprüfung und Rücksetz-/Löschmöglichkeit. |
 | Tracksynchronisierung | Aufgezeichnete Fahrten bleiben lokal; serverseitig wiederherstellbare Premiumpläne sind davon getrennt. Eine Cloud-Trackhistorie ist nicht implementiert. |
@@ -40,9 +40,9 @@ npm run build
 npm test -- --reporter=dot
 npm --prefix functions run build
 npm --prefix functions test -- --runInBand
-npx firebase-tools emulators:exec --only firestore --project demo-wegweiser 'node --test tests/firestore.rules.test.mjs'
-npx firebase-tools emulators:exec --only firestore --project demo-wegweiser 'npm --prefix functions test -- --runInBand --runTestsByPath tests/premiumRoute.emulator.test.ts'
-npx firebase-tools emulators:exec --only firestore --project demo-wegweiser 'node functions/scripts/verifyPremiumMutations.mjs'
+npx --no-install firebase-tools emulators:exec --only firestore --project demo-wegweiser 'node --test tests/firestore.rules.test.mjs'
+npx --no-install firebase-tools emulators:exec --only firestore --project demo-wegweiser 'npm --prefix functions test -- --runInBand --runTestsByPath tests/premiumRoute.emulator.test.ts'
+npx --no-install firebase-tools emulators:exec --only firestore --project demo-wegweiser 'node functions/scripts/verifyPremiumMutations.mjs'
 ```
 
 Die Premium-Integrationssuite führt echte Firestore-Transaktionen ausschließlich gegen den Loopback-Emulator und `demo-wegweiser` aus. Router, KI, Object Storage und Cloud Tasks sind dort Testdoubles. Ohne passenden Emulator und Demo-Projekt wird diese Suite übersprungen. Cloud-IAM, echte Anbieter, Storage-Dauerhaftigkeit und tokenbasierte Authentifizierung sind damit ausdrücklich nicht bewiesen.

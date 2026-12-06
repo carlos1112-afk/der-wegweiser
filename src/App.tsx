@@ -120,9 +120,6 @@ export function App() {
       UserIdentity.clearCache();
     });
 
-    // Initialize FCM Push Notifications pipeline
-    PushNotificationService.initialize();
-
     return () => unsubscribe();
   }, []);
 
@@ -131,6 +128,7 @@ export function App() {
   const [routePreview, setRoutePreview] = useState<Route | null>(null);
   const [manualStart, setManualStart] = useState<RouteLocation | null>(null);
   const [showManualStart, setShowManualStart] = useState(false);
+  const [manualStartName, setManualStartName] = useState<string | null>(null);
   const [routingNotice, setRoutingNotice] = useState<string | null>(null);
   const routeAbort = useRef<AbortController | null>(null);
   const cancelRouting = useCallback(() => { routeAbort.current?.abort(); activeRouteRequestId.current++; }, []);
@@ -524,13 +522,35 @@ export function App() {
 
   return (
     <div style={{ width: '100vw', height: '100vh', position: 'relative', overflow: 'hidden' }}>
-      {!showStartScreen && !currentRoute && <div style={{ position: 'absolute', top: 86, left: 12, right: 12, zIndex: 2101 }}>
-        <button type="button" className="glass-pill" onClick={() => setShowManualStart(value => !value)}>{manualStart ? 'Manuellen Start ändern' : 'Start manuell festlegen'}</button>
-        {showManualStart && <SearchInput placeholder="Start suchen oder lat,lng" onSelect={place => {
-          setManualStart({ lat: place.lat, lng: place.lng, source: 'manual', accuracyM: null, observedAt: Date.now(), confirmed: true });
-          setShowManualStart(false); setRoutingNotice(`Manueller Start: ${place.label}. Navigation benötigt später eine aktuelle GPS-Position.`);
-        }} />}
-      </div>}
+      {!showStartScreen && !currentRoute && (
+        <div style={{ position: 'absolute', top: 70, left: 12, right: 12, zIndex: 1950, display: 'flex', flexDirection: 'column', gap: '6px', pointerEvents: 'auto' }}>
+          <button
+            type="button"
+            className="glass-pill"
+            onClick={() => setShowManualStart((value) => !value)}
+            style={{ alignSelf: 'flex-start', padding: '6px 14px', fontSize: '0.8rem', backgroundColor: 'rgba(28, 28, 28, 0.85)', backdropFilter: 'blur(10px)', border: '1px solid var(--accent-cyan)' }}
+          >
+            {manualStart ? `✓ Start: ${manualStartName || 'Manuell'}` : '📍 Start manuell festlegen'}
+          </button>
+          {showManualStart && (
+            <div className="glass-panel" style={{ padding: '12px', borderRadius: '12px', backgroundColor: 'rgba(22, 26, 32, 0.95)', border: '1px solid var(--accent-cyan)', boxShadow: '0 4px 20px rgba(0,0,0,0.5)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <span style={{ fontSize: '0.8rem', fontWeight: 'bold', color: 'var(--accent-cyan)' }}>Startpunkt suchen</span>
+                <button type="button" onClick={() => setShowManualStart(false)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>✕</button>
+              </div>
+              <SearchInput
+                placeholder="Startort oder Koordinate (lat, lng) eingeben ..."
+                onSelect={(place) => {
+                  setManualStart({ lat: place.lat, lng: place.lng, source: 'manual', accuracyM: null, observedAt: Date.now(), confirmed: true });
+                  setManualStartName(place.label);
+                  setShowManualStart(false);
+                  setRoutingNotice(`Manueller Start festgelegt: ${place.label}`);
+                }}
+              />
+            </div>
+          )}
+        </div>
+      )}
       {routingNotice && !showStartScreen && <div role="status" className="glass-panel" style={{ position: 'absolute', top: 136, left: 12, right: 12, zIndex: 1800, padding: 12 }}>
         {routingNotice} <button type="button" aria-label="Routenhinweis schließen" onClick={() => setRoutingNotice(null)}>✕</button>
       </div>}
@@ -640,6 +660,11 @@ export function App() {
         onClose={() => setMainMenuOpen(false)}
         isSunlightMode={isSunlightMode}
         onToggleSunlightMode={handleToggleSunlightMode}
+        onOpenPlanRoute={() => {
+          setShowStartScreen(false);
+          setSearchActive(true);
+          setSearchFocusRequest((request) => request + 1);
+        }}
         onOpenGpx={() => setShowGpxImportModal(true)}
         onOpenVoice={() => setShowVoiceSettingsModal(true)}
         onOpenAnalytics={() => setShowAnalyticsModal(true)}
@@ -822,7 +847,7 @@ export function App() {
           <EmergencyRangeModal
             isOpen={showEmergencyModal}
             batteryPercent={telemetry.batteryPercent}
-            remainingWh={telemetry.batteryWhRemaining || 80}
+            remainingWh={telemetry.batteryWhRemaining ?? null}
             nearestStations={chargingStations}
             onRerouteToStation={handlePlanRouteToStation}
             onClose={() => {

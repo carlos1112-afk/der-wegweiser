@@ -1,11 +1,16 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-const mockGet = jest.fn();
-const mockDelete = jest.fn();
-const mockGetFiles = jest.fn();
-const mockWhere = jest.fn();
-const mockLimit = jest.fn();
-const mockCollection = jest.fn();
+const mockDelete: any = jest.fn();
+const mockGetFiles: any = jest.fn();
+const mockWhere: any = jest.fn();
+const mockLimit: any = jest.fn();
+const mockGetExpired: any = jest.fn();
+const mockOutboxDelete: any = jest.fn();
+const mockOrderBy: any = jest.fn();
+const mockStartAfter: any = jest.fn();
+const mockWarn: any = jest.fn();
+const mockCollection: any = jest.fn();
+const originalWarn = console.warn;
 
 jest.mock('firebase-admin/firestore', () => ({
   FieldPath: { documentId: jest.fn() },
@@ -52,33 +57,127 @@ jest.mock('../src/routing/openRouteService', () => ({
 import { cleanupExpiredRouteArtifacts } from '../src/routing/premiumRoute';
 
 afterEach(() => {
-  jest.clearAllMocks();
+  console.warn = originalWarn;
+  jest.resetAllMocks();
 });
 
 describe('cleanupExpiredRouteArtifacts', () => {
   const runCleanup = () => (cleanupExpiredRouteArtifacts as unknown as { run: () => Promise<void> }).run();
 
+  const setupMockQuery = () => {
+    const query: any = {
+      orderBy: mockOrderBy,
+      limit: mockLimit,
+      startAfter: mockStartAfter,
+      get: mockGetExpired,
+    };
+    mockWhere.mockReturnValue(query);
+    mockOrderBy.mockReturnValue(query);
+    mockLimit.mockReturnValue(query);
+    mockStartAfter.mockReturnValue(query);
+    return query;
+  };
+
   it('deletes an expired job, its archived files, and its outbox entry', async () => {
     const expiredDoc = { id: 'expired-job', data: () => ({ userId: 'user-1' }), ref: { delete: mockDelete } };
-    mockGet.mockResolvedValue({ docs: [expiredDoc] });
-    mockGetFiles.mockResolvedValue([[{ delete: jest.fn().mockResolvedValue(undefined) }]]);
-    mockWhere.mockReturnValue({ limit: mockLimit });
-    mockLimit.mockReturnValue({ get: mockGet });
+    setupMockQuery();
+    mockGetExpired.mockResolvedValueOnce({ docs: [expiredDoc] }).mockResolvedValueOnce({ docs: [] });
+    mockGetFiles.mockResolvedValue([[{ delete: (jest.fn() as any).mockResolvedValue(undefined) }]]);
     mockCollection.mockImplementation((name: string) => {
       if (name === 'premium_route_jobs') return { where: mockWhere };
-      return { doc: jest.fn(() => ({ delete: mockDelete })) };
+      return { doc: jest.fn(() => ({ delete: mockOutboxDelete })) };
     });
 
     await runCleanup();
 
     expect(mockGetFiles).toHaveBeenCalledWith({ prefix: 'users/user-1/route-archive/expired-job/' });
-    expect(mockDelete).toHaveBeenCalledTimes(2);
+    expect(mockOutboxDelete).toHaveBeenCalledTimes(1);
+    expect(mockDelete).toHaveBeenCalledTimes(1);
+    expect(mockOutboxDelete.mock.invocationCallOrder[0]).toBeLessThan(mockDelete.mock.invocationCallOrder[0]);
+  });
+
+  it('retains the job and outbox entry when storage deletion fails', async () => {
+    const expiredDoc = { id: 'expired-job', data: () => ({ userId: 'user-1' }), ref: { delete: mockDelete } };
+    setupMockQuery();
+    mockGetExpired.mockResolvedValueOnce({ docs: [expiredDoc] }).mockResolvedValueOnce({ docs: [] });
+    mockGetFiles.mockRejectedValue(new Error('storage unavailable'));
+    console.warn = mockWarn;
+    mockCollection.mockImplementation((name: string) => {
+      if (name === 'premium_route_jobs') return { where: mockWhere };
+      return { doc: jest.fn(() => ({ delete: mockOutboxDelete })) };
+    });
+
+    await runCleanup();
+
+    expect(mockDelete).not.toHaveBeenCalled();
+    expect(mockOutboxDelete).not.toHaveBeenCalled();
+    expect(mockWarn).toHaveBeenCalled();
+  });
+
+  it('retains the job when deleting an archived file fails', async () => {
+    const expiredDoc = { id: 'expired-job', data: () => ({ userId: 'user-1' }), ref: { delete: mockDelete } };
+    setupMockQuery();
+    mockGetExpired.mockResolvedValueOnce({ docs: [expiredDoc] }).mockResolvedValueOnce({ docs: [] });
+    mockGetFiles.mockResolvedValue([[{ delete: (jest.fn() as any).mockRejectedValue(new Error('storage unavailable')) }]]);
+    console.warn = mockWarn;
+    mockCollection.mockImplementation((name: string) => {
+      if (name === 'premium_route_jobs') return { where: mockWhere };
+      return { doc: jest.fn(() => ({ delete: mockOutboxDelete })) };
+    });
+
+    await runCleanup();
+
+    expect(mockDelete).not.toHaveBeenCalled();
+    expect(mockOutboxDelete).not.toHaveBeenCalled();
+    expect(mockWarn).toHaveBeenCalled();
+  });
+
+  it('retains the job when deleting its outbox entry fails', async () => {
+    const expiredDoc = { id: 'expired-job', data: () => ({ userId: 'user-1' }), ref: { delete: mockDelete } };
+    setupMockQuery();
+    mockGetExpired.mockResolvedValueOnce({ docs: [expiredDoc] }).mockResolvedValueOnce({ docs: [] });
+    mockGetFiles.mockResolvedValue([[]]);
+    mockOutboxDelete.mockRejectedValue(new Error('outbox unavailable'));
+    console.warn = mockWarn;
+    mockCollection.mockImplementation((name: string) => {
+      if (name === 'premium_route_jobs') return { where: mockWhere };
+      return { doc: jest.fn(() => ({ delete: mockOutboxDelete })) };
+    });
+
+    await runCleanup();
+
+    expect(mockOutboxDelete).toHaveBeenCalledTimes(1);
+    expect(mockDelete).not.toHaveBeenCalled();
+    expect(mockWarn).toHaveBeenCalled();
+  });
+
+  it('continues through later batches after a storage failure', async () => {
+    const first = { id: 'failed-job', data: () => ({ userId: 'user-1' }), ref: { delete: mockDelete } };
+    const second = { id: 'later-job', data: () => ({ userId: 'user-1' }), ref: { delete: mockDelete } };
+    setupMockQuery();
+    mockGetExpired
+      .mockResolvedValueOnce({ docs: [first] })
+      .mockResolvedValueOnce({ docs: [second] })
+      .mockResolvedValueOnce({ docs: [] });
+    console.warn = mockWarn;
+    mockGetFiles
+      .mockRejectedValueOnce(new Error('storage unavailable'))
+      .mockResolvedValueOnce([[{ delete: (jest.fn() as any).mockResolvedValue(undefined) }]]);
+    mockCollection.mockImplementation((name: string) => {
+      if (name === 'premium_route_jobs') return { where: mockWhere };
+      return { doc: jest.fn(() => ({ delete: mockOutboxDelete })) };
+    });
+
+    await runCleanup();
+
+    expect(mockStartAfter).toHaveBeenCalledWith(first);
+    expect(mockDelete).toHaveBeenCalledTimes(1);
+    expect(mockOutboxDelete).toHaveBeenCalledTimes(1);
   });
 
   it('does not delete anything when no jobs have reached the retention cutoff', async () => {
-    mockGet.mockResolvedValue({ docs: [] });
-    mockWhere.mockReturnValue({ limit: mockLimit });
-    mockLimit.mockReturnValue({ get: mockGet });
+    setupMockQuery();
+    mockGetExpired.mockResolvedValue({ docs: [] });
     mockCollection.mockReturnValue({ where: mockWhere });
 
     await runCleanup();

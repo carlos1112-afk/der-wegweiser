@@ -4,12 +4,14 @@ import {
   X, Route, UploadCloud, Play, Sun, Moon, Volume2,
   BarChart3, Camera, Gamepad2, Sparkles, ShieldCheck, Bluetooth
 } from 'lucide-react';
+import { featureUiLabel, getFeature, isFeatureVisible } from '../../config/features';
 
 interface BurgerMenuProps {
   isOpen: boolean;
   onClose: () => void;
   isSunlightMode: boolean;
   onToggleSunlightMode: () => void;
+  onOpenPlanRoute?: () => void;
   onOpenGpx: () => void;
   onOpenVoice: () => void;
   onOpenAnalytics: () => void;
@@ -27,6 +29,7 @@ export const BurgerMenu: React.FC<BurgerMenuProps> = ({
   onClose,
   isSunlightMode,
   onToggleSunlightMode,
+  onOpenPlanRoute,
   onOpenGpx,
   onOpenVoice,
   onOpenAnalytics,
@@ -78,9 +81,17 @@ export const BurgerMenu: React.FC<BurgerMenuProps> = ({
           {/* Core Actions */}
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>Navigation</div>
           
-          <button className="btn-cyberpunk btn-cyan" style={{ justifyContent: 'flex-start' }} onClick={() => { onClose(); }}>
-            <Route size={18} /> Route planen
-          </button>
+          {isFeatureVisible('routingFree') && (
+            <button
+              className="btn-cyberpunk btn-cyan"
+              style={{ justifyContent: 'flex-start' }}
+              disabled={!onOpenPlanRoute || getFeature('routingFree').status === 'disabled'}
+              aria-disabled={!onOpenPlanRoute || getFeature('routingFree').status === 'disabled'}
+              onClick={() => { onClose(); onOpenPlanRoute?.(); }}
+            >
+              <Route size={18} /> {featureUiLabel('routingFree')}
+            </button>
+          )}
           <button className="btn-cyberpunk" style={{ justifyContent: 'flex-start' }} onClick={() => { onClose(); onOpenGpx(); }}>
             <UploadCloud size={18} /> GPX Import
           </button>
@@ -125,9 +136,11 @@ export const BurgerMenu: React.FC<BurgerMenuProps> = ({
           <button className="btn-cyberpunk" style={{ justifyContent: 'flex-start' }} onClick={() => { onClose(); onOpenScanner(); }}>
             <Camera size={18} /> Ladesäulen-Scanner
           </button>
-          <button className="btn-cyberpunk btn-gold" style={{ justifyContent: 'flex-start' }} onClick={() => { onClose(); onOpenLounge(); }}>
-            <Gamepad2 size={18} /> Lade-Lounge
-          </button>
+          {isFeatureVisible('loungeWheel') && (
+            <button className="btn-cyberpunk btn-gold" style={{ justifyContent: 'flex-start' }} onClick={() => { onClose(); onOpenLounge(); }}>
+              <Gamepad2 size={18} /> {featureUiLabel('loungeWheel')}
+            </button>
+          )}
 
           {/* Legal */}
           <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', marginTop: '16px', marginBottom: '4px' }}>Rechtliches</div>

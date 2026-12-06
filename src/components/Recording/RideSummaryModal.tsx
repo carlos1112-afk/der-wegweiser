@@ -107,6 +107,23 @@ export const RideSummaryModal: React.FC<RideSummaryModalProps> = ({
           </button>
         </div>
 
+        {/* Stationary Warning if no movement detected */}
+        {summary.distanceKm === 0 && (
+          <div
+            style={{
+              padding: '12px 16px',
+              backgroundColor: 'rgba(255, 183, 0, 0.15)',
+              borderRadius: '12px',
+              border: '1px solid var(--accent-gold)',
+              fontSize: '0.85rem',
+              color: 'var(--accent-gold)',
+              fontWeight: 'bold',
+            }}
+          >
+            ⚠️ Keine Bewegung nachgewiesen. Aufzeichnung wird im Archiv entsprechend gekennzeichnet.
+          </div>
+        )}
+
         {/* GPS data is client generated and currently has no server verification path for token rewards. */}
         <div
           style={{

@@ -33,6 +33,7 @@ export interface ChargingStation {
   createdAt: string;
   createdByUserId: string;
   isVerifiedBikeInfrastructure: boolean;
+  syncStatus?: 'local' | 'pending' | 'confirmed' | 'rejected';
 }
 
 export interface BikeRepairStation {

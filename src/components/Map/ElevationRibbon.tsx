@@ -20,9 +20,9 @@ export const ElevationRibbon: React.FC<ElevationRibbonProps> = ({
   const [elevationProfile, setElevationProfile] = useState<
     { distanceKm: number; elevationM: number; slopePercent: number }[]
   >([]);
-  const [currentElevation, setCurrentElevation] = useState<number>(385);
-  const [maxElevation, setMaxElevation] = useState<number>(420);
-  const [currentSlope, setCurrentSlope] = useState<number>(1.2);
+  const [currentElevation, setCurrentElevation] = useState<number | null>(null);
+  const [maxElevation, setMaxElevation] = useState<number | null>(null);
+  const [currentSlope, setCurrentSlope] = useState<number | null>(null);
 
   // Load elevation data for planned route or live GPS location
   useEffect(() => {
@@ -79,7 +79,7 @@ export const ElevationRibbon: React.FC<ElevationRibbonProps> = ({
           if (singleElev && singleElev.length > 0) {
             const altM = Math.round(singleElev[0]);
             setCurrentElevation(altM);
-            setMaxElevation((prev) => Math.max(prev, altM));
+            setMaxElevation((prev) => Math.max(prev ?? 0, altM));
           }
         } catch {
           // Fallback static altitude indicator
@@ -153,7 +153,7 @@ export const ElevationRibbon: React.FC<ElevationRibbonProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <Mountain size={15} className="glow-text-cyan" />
           <span style={{ fontSize: '0.88rem', fontWeight: '800', color: '#ffffff' }}>
-            {currentElevation} m
+            {currentElevation !== null ? `${currentElevation} m` : '--- m'}
           </span>
           <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>ü.NN</span>
         </div>
@@ -166,11 +166,17 @@ export const ElevationRibbon: React.FC<ElevationRibbonProps> = ({
               gap: '3px',
               fontSize: '0.75rem',
               fontWeight: 'bold',
-              color: currentSlope > 4 ? 'var(--accent-gold)' : 'var(--accent-neon-green)',
+              color: currentSlope !== null && currentSlope > 4 ? 'var(--accent-gold)' : 'var(--accent-neon-green)',
             }}
           >
             <TrendingUp size={13} />
-            <span>{currentSlope >= 0 ? `+${currentSlope}%` : `${currentSlope}%`} Anstieg</span>
+            <span>
+              {currentSlope !== null
+                ? currentSlope >= 0
+                  ? `+${currentSlope}% Anstieg`
+                  : `${currentSlope}% Anstieg`
+                : '-- %'}
+            </span>
           </div>
 
           <button
@@ -206,7 +212,7 @@ export const ElevationRibbon: React.FC<ElevationRibbonProps> = ({
             }}
           >
             <span>
-              Höchstpunkt: <strong style={{ color: '#fff' }}>{maxElevation} m</strong>
+              Höchstpunkt: <strong style={{ color: '#fff' }}>{maxElevation !== null ? `${maxElevation} m` : 'unbekannt'}</strong>
             </span>
             {telemetry?.isConnected && typeof telemetry.batteryPercent === 'number' && (
               <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--accent-neon-green)' }}>

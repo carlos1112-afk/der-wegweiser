@@ -94,7 +94,7 @@ export const GpxImportModal: React.FC<GpxImportModalProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }} className="glow-text-cyan">
             <UploadCloud size={26} />
             <div>
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>GPX-TOUR IMPORTIEREN</h3>
+              <h3 style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>GPX-TRACK IMPORTIEREN</h3>
               <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                 Komoot, Strava, Garmin & Outdooractive Tracks laden
               </p>
@@ -175,7 +175,7 @@ export const GpxImportModal: React.FC<GpxImportModalProps> = ({
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                 <span style={{ fontSize: '0.75rem', color: 'var(--accent-cyan)', fontWeight: 'bold' }}>
-                  ✓ {fileName}
+                  ✓ Importierter GPX-Track: {fileName}
                 </span>
                 <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                   {parsedRoute.pathCoordinates.length} Trackpunkte
