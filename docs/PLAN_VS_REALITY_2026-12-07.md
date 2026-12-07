@@ -15,9 +15,21 @@ Alle Tests in diesem Dokument wurden **in dieser Session real ausgeführt**, nic
 | Firestore-Rules | `npm run test:rules` | ✅ **18 pass, 0 fail** |
 | Lint | `npm run lint` | ✅ 0 Fehler, 2147 Warnungen |
 | Functions-Build | `npm --prefix functions run build` | ✅ Exit 0 |
-| **Functions-Tests** | `npm --prefix functions test -- --runInBand` | ❌ **2 FAILED** / 168 passed, 11 skipped (181 total) |
+| **Functions-Tests** | `npm --prefix functions test -- --runInBand` | ✅ **170 passed, 0 failed** (18/18 Suiten) — nach Fix am 2026-12-07, vorher 2 rot |
 
-### Die zwei roten Tests (neu, nicht in der Doku vermerkt)
+### Die zwei roten Tests — am 2026-12-07 behoben (Commit 8322063)
+
+Beide waren echt, nicht in der Doku vermerkt, und sind jetzt gefixt + grün:
+
+1. **Ledger-Doppelbuchung in ** — /
+   schreibt Wallet + idempotenten -Beleg bereits atomar;
+    schrieb zusätzlich einen zweiten Eintrag per  ohne ID
+   (). Der zweite Schreibzugriff wurde entfernt.
+2. ** Job-Leak** — der private Löschjob blieb nach Erfolg als
+    zurück. Jetzt  nach erfolgreicher Bereinigung;
+   der Tombstone in  blockt weiterhin late Worker.
+
+### Die zwei roten Tests (historisch, wie sie aussahen)
 
 1. `tests/voucherLedger.test.ts` — **doppelte Ledger-Buchung**
    ```
