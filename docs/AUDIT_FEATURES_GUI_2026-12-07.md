@@ -43,7 +43,7 @@ Start (Consent-Modal, erster Lauf)          ConsentModal.tsx  [live verifiziert:
 |---|---|---|---|
 | Auth (6 Provider + Logout) | **beta** | `src/services/authService.ts:57–171` (signInWithPopup ×5, signOut); live bis Google-Signin (M1-Evidenz `oauth-google.png`) | Voller Loop (Konto→Redirect→State) nie live; Apple/MS/FB/X-Provider nie live getestet |
 | 2D-Karte (MapLibre) | **beta** | `src/components/Map/MapView.tsx` (vollständige MapLibre-Init, Themes, Layer); live M1 | Keine echten Geräte-Tests; Offline-Kacheln nur Cache-Limit-Logik |
-| Routing Free | **demo** | `src/services/freeRouteService.ts:12` → Callable `computeFreeRoute`, Validierung + ContentHash; Functions-Implementierung `functions/src/` vorhanden | Deploy-Status der Functions ungeprüft; Live-Route-Lauf steht aus |
+| Routing Free | **demo** | `src/services/freeRouteService.ts:12` → Callable `computeFreeRoute`, Validierung + ContentHash; Functions-Implementierung `functions/src/` vorhanden | **Backend nicht deployed** (geprüft 2026-12-07: Endpoint 404 auf europe-west3 + us-central1, kein Functions-Deploy in CI; `docs/evidence/audit/firebase-deploy-status.md`); Live-Route-Lauf steht aus |
 | Routing Premium/KI | **disabled** | `functions/src/vertexRouting.js`: „Legacy routing is closed…premium jobs are not released"; UI-Gate App.tsx `handleRegenerateRoute` | Bewusst zu; Wallet/Refund-Pfade offen |
 | Routing Offline | **disabled** | `src/config/features.ts:53–54` (`routingOffline` disabled); kein Offline-Router im Code | Fallback-Konzept fehlt komplett |
 | 3D/Cesium Premium | **disabled** | `functions/src/issueCesiumIonToken.ts` existiert; Client-Gate fail-closed; live: „KI-Premium ist noch nicht freigegeben" (M1) | Premium-Themes ohne Freigabe; Cesium-Kosten/Nutzung ungeprüft |
@@ -72,7 +72,7 @@ Start (Consent-Modal, erster Lauf)          ConsentModal.tsx  [live verifiziert:
 
 1. **Live-Route-Durchlauf (Free):** computeFreeRoute einmal real aufrufen (Emulator hat konsistente Firebase-Config), damit `routingFree` von demo → beta upgrading ist. Kleiner Aufwand, großer Ehrlichkeitsgewinn.
 2. **Auth-Loop vollständig schließen:** Test-Google-Konto im Emulator, Redirect-Return verifizieren → Auth von beta → production-Kandidat.
-3. **Functions-Deploy-Status belegen:** `firebase deploy --dry-run` bzw. Console-Vergleich der exportierten Callables (tokenRewards, computeFreeRoute, issueCesiumIonToken, issueGoogleMapsKey existieren im Code; Deploystatus ist nirgends dokumentiert).
+3. ~~**Functions-Deploy-Status belegen**~~ → **erledigt 2026-12-07: Functions NICHT deployed** (Endpoints 404, kein CI-Deploy-Pfad, firebase-CLI ohne Login; Details `docs/evidence/audit/firebase-deploy-status.md`). Nächster Schritt: Firebase-Login/Service-Account bereitstellen, CI npm-ci-Fehler beheben, dann explizites Deploy durch den Fürsten.
 4. **Elevation-Endpunkt klären:** open-meteo direct liefert im Testumfeld HTML: Proxy-Konfiguration oder bewusste Demo-Kennzeichnung.
 5. **iOS M1 nachholen** (`ios-start.md` bleibt offene Vorlage).
 6. **Settings-Cockpit konsolidieren** (optional): Voice/Analytics/Legal sind einzeln erreichbar; ein zentrales Cockpit wäre UX-Gewinn, kein Gate-Risiko.
@@ -82,4 +82,4 @@ Start (Consent-Modal, erster Lauf)          ConsentModal.tsx  [live verifiziert:
 
 **Geprüft (dieser Audit):** Routing-Struktur, Feature-Matrix im Code, alle Services mit Datenquellen, functions/src auf Implementierungen, State-Lagen, Live-UI (Hauptmenü, Drawer-Labels, Lounge, Scanner, Auth-Modal via uiautomator-Dumps in `docs/evidence/audit/`).
 
-**Nicht geprüft:** Deploy-Status der Firebase Functions, firestore.rules-Inhalt, echte Geräte (nur Emulator), Backend-Responses unter Last, BLE mit Hardware, iOS komplett, vollständiger Auth-Konto-Loop.
+**Nicht geprüft:** ~~Deploy-Status der Firebase Functions~~ (geprüft: nicht deployed, `firebase-deploy-status.md`), firestore.rules-Inhalt, echte Geräte (nur Emulator), Backend-Responses unter Last, BLE mit Hardware, iOS komplett, vollständiger Auth-Konto-Loop.
