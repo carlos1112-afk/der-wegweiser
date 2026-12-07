@@ -6,373 +6,324 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 
 > Configure project :capacitor-cordova-android-plugins
 WARNING: Using flatDir should be avoided because it doesn't support any meta-data formats.
-This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
-Checking the license for package Android SDK Build-Tools 35 in /home/first199/Android/Sdk/licenses
-License for package Android SDK Build-Tools 35 accepted.
-Preparing "Install Android SDK Build-Tools 35 v.35.0.0".
-"Install Android SDK Build-Tools 35 v.35.0.0" ready.
-Installing Android SDK Build-Tools 35 in /home/first199/Android/Sdk/build-tools/35.0.0
-"Install Android SDK Build-Tools 35 v.35.0.0" complete.
-"Install Android SDK Build-Tools 35 v.35.0.0" finished.
-Checking the license for package Android SDK Platform 36 in /home/first199/Android/Sdk/licenses
-License for package Android SDK Platform 36 accepted.
-Preparing "Install Android SDK Platform 36 (revision 2)".
-"Install Android SDK Platform 36 (revision 2)" ready.
-Installing Android SDK Platform 36 in /home/first199/Android/Sdk/platforms/android-36
-"Install Android SDK Platform 36 (revision 2)" complete.
-"Install Android SDK Platform 36 (revision 2)" finished.
 
 > Task :app:preBuild UP-TO-DATE
 > Task :app:preDebugBuild UP-TO-DATE
 > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:javaPreCompileDebug UP-TO-DATE
 > Task :capacitor-android:preBuild UP-TO-DATE
 > Task :capacitor-android:preDebugBuild UP-TO-DATE
+> Task :capacitor-android:writeDebugAarMetadata UP-TO-DATE
 > Task :capacitor-community-bluetooth-le:preBuild UP-TO-DATE
 > Task :capacitor-community-bluetooth-le:preDebugBuild UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:writeDebugAarMetadata UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:preBuild UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:preDebugBuild UP-TO-DATE
-> Task :capacitor-android:writeDebugAarMetadata
-> Task :app:javaPreCompileDebug
 > Task :capacitor-filesystem:preBuild UP-TO-DATE
 > Task :capacitor-filesystem:preDebugBuild UP-TO-DATE
-> Task :capacitor-community-bluetooth-le:writeDebugAarMetadata
-> Task :capacitor-cordova-android-plugins:writeDebugAarMetadata
+> Task :capacitor-filesystem:writeDebugAarMetadata UP-TO-DATE
 > Task :capacitor-geolocation:preBuild UP-TO-DATE
 > Task :capacitor-geolocation:preDebugBuild UP-TO-DATE
-> Task :capacitor-filesystem:writeDebugAarMetadata
+> Task :capacitor-cordova-android-plugins:writeDebugAarMetadata
+> Task :capacitor-geolocation:writeDebugAarMetadata UP-TO-DATE
 > Task :capacitor-local-notifications:preBuild UP-TO-DATE
 > Task :capacitor-local-notifications:preDebugBuild UP-TO-DATE
-> Task :capacitor-geolocation:writeDebugAarMetadata
+> Task :capacitor-local-notifications:writeDebugAarMetadata UP-TO-DATE
 > Task :capacitor-push-notifications:preBuild UP-TO-DATE
-> Task :capacitor-local-notifications:writeDebugAarMetadata
 > Task :capacitor-push-notifications:preDebugBuild UP-TO-DATE
-> Task :capacitor-push-notifications:writeDebugAarMetadata
-> Task :capacitor-android:processDebugNavigationResources
-> Task :capacitor-community-bluetooth-le:processDebugNavigationResources
+> Task :capacitor-push-notifications:writeDebugAarMetadata UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :capacitor-android:processDebugNavigationResources UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:processDebugNavigationResources UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:processDebugNavigationResources
-> Task :capacitor-filesystem:processDebugNavigationResources
-> Task :app:checkDebugAarMetadata
-> Task :capacitor-geolocation:processDebugNavigationResources
-> Task :capacitor-local-notifications:processDebugNavigationResources
-> Task :capacitor-push-notifications:processDebugNavigationResources
-> Task :app:processDebugNavigationResources
-> Task :app:generateDebugResValues
-> Task :capacitor-android:generateDebugResValues
-> Task :capacitor-android:generateDebugResources
-> Task :app:compileDebugNavigationResources
-> Task :capacitor-android:packageDebugResources
-> Task :capacitor-community-bluetooth-le:generateDebugResValues
-> Task :capacitor-community-bluetooth-le:generateDebugResources
-> Task :capacitor-community-bluetooth-le:packageDebugResources
+> Task :capacitor-filesystem:processDebugNavigationResources UP-TO-DATE
+> Task :capacitor-geolocation:processDebugNavigationResources UP-TO-DATE
+> Task :capacitor-local-notifications:processDebugNavigationResources UP-TO-DATE
+> Task :capacitor-push-notifications:processDebugNavigationResources UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :capacitor-android:generateDebugResValues UP-TO-DATE
+> Task :capacitor-android:generateDebugResources UP-TO-DATE
+> Task :capacitor-android:packageDebugResources UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:generateDebugResValues UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:generateDebugResources UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:packageDebugResources UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:generateDebugResValues
 > Task :capacitor-cordova-android-plugins:generateDebugResources
 > Task :capacitor-cordova-android-plugins:packageDebugResources
-> Task :capacitor-filesystem:generateDebugResValues
-> Task :capacitor-filesystem:generateDebugResources
-> Task :capacitor-filesystem:packageDebugResources
-> Task :capacitor-geolocation:generateDebugResValues
-> Task :capacitor-geolocation:generateDebugResources
-> Task :capacitor-geolocation:packageDebugResources
-> Task :capacitor-local-notifications:generateDebugResValues
-> Task :capacitor-local-notifications:generateDebugResources
-> Task :capacitor-local-notifications:packageDebugResources
-> Task :capacitor-push-notifications:generateDebugResValues
-> Task :capacitor-push-notifications:generateDebugResources
-> Task :capacitor-push-notifications:packageDebugResources
-> Task :app:mapDebugSourceSetPaths
-> Task :app:generateDebugResources
-> Task :app:packageDebugResources
-> Task :app:mergeDebugResources
-> Task :app:createDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksDebug
-> Task :capacitor-android:extractDeepLinksDebug
-> Task :capacitor-community-bluetooth-le:extractDeepLinksDebug
+> Task :capacitor-filesystem:generateDebugResValues UP-TO-DATE
+> Task :capacitor-filesystem:generateDebugResources UP-TO-DATE
+> Task :capacitor-filesystem:packageDebugResources UP-TO-DATE
+> Task :capacitor-geolocation:generateDebugResValues UP-TO-DATE
+> Task :capacitor-geolocation:generateDebugResources UP-TO-DATE
+> Task :capacitor-geolocation:packageDebugResources UP-TO-DATE
+> Task :capacitor-local-notifications:generateDebugResValues UP-TO-DATE
+> Task :capacitor-local-notifications:generateDebugResources UP-TO-DATE
+> Task :capacitor-local-notifications:packageDebugResources UP-TO-DATE
+> Task :capacitor-push-notifications:generateDebugResValues UP-TO-DATE
+> Task :capacitor-push-notifications:generateDebugResources UP-TO-DATE
+> Task :capacitor-push-notifications:packageDebugResources UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :capacitor-android:extractDeepLinksDebug UP-TO-DATE
+> Task :capacitor-android:processDebugManifest UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:extractDeepLinksDebug UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:processDebugManifest UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:extractDeepLinksDebug
-> Task :capacitor-filesystem:extractDeepLinksDebug
-> Task :capacitor-geolocation:extractDeepLinksDebug
-> Task :app:parseDebugLocalResources
-> Task :capacitor-local-notifications:extractDeepLinksDebug
-> Task :capacitor-geolocation:processDebugManifest
-> Task :capacitor-filesystem:processDebugManifest
+> Task :capacitor-filesystem:extractDeepLinksDebug UP-TO-DATE
+> Task :capacitor-filesystem:processDebugManifest UP-TO-DATE
+> Task :capacitor-geolocation:extractDeepLinksDebug UP-TO-DATE
+> Task :capacitor-geolocation:processDebugManifest UP-TO-DATE
+> Task :capacitor-local-notifications:extractDeepLinksDebug UP-TO-DATE
+> Task :capacitor-local-notifications:processDebugManifest UP-TO-DATE
+> Task :capacitor-push-notifications:extractDeepLinksDebug UP-TO-DATE
+> Task :capacitor-push-notifications:processDebugManifest UP-TO-DATE
+> Task :capacitor-android:compileDebugLibraryResources UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:processDebugManifest
-> Task :capacitor-community-bluetooth-le:processDebugManifest
-> Task :capacitor-android:processDebugManifest
-> Task :capacitor-local-notifications:processDebugManifest
-> Task :capacitor-push-notifications:extractDeepLinksDebug
-> Task :capacitor-push-notifications:processDebugManifest
-> Task :capacitor-android:compileDebugLibraryResources
-> Task :app:processDebugMainManifest
-> Task :app:processDebugManifest
-> Task :app:processDebugManifestForPackage
-> Task :capacitor-community-bluetooth-le:compileDebugLibraryResources
+> Task :capacitor-android:parseDebugLocalResources UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :capacitor-android:generateDebugRFile UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:compileDebugLibraryResources UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:parseDebugLocalResources UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:generateDebugRFile UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:compileDebugLibraryResources
-> Task :capacitor-android:parseDebugLocalResources
-> Task :capacitor-community-bluetooth-le:parseDebugLocalResources
+> Task :capacitor-filesystem:compileDebugLibraryResources UP-TO-DATE
+> Task :capacitor-filesystem:parseDebugLocalResources UP-TO-DATE
+> Task :capacitor-filesystem:generateDebugRFile UP-TO-DATE
+> Task :capacitor-geolocation:compileDebugLibraryResources UP-TO-DATE
+> Task :capacitor-geolocation:parseDebugLocalResources UP-TO-DATE
+> Task :capacitor-geolocation:generateDebugRFile UP-TO-DATE
+> Task :capacitor-local-notifications:compileDebugLibraryResources UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:parseDebugLocalResources
-> Task :capacitor-filesystem:compileDebugLibraryResources
-> Task :capacitor-geolocation:compileDebugLibraryResources
-> Task :capacitor-filesystem:parseDebugLocalResources
+> Task :capacitor-local-notifications:parseDebugLocalResources UP-TO-DATE
+> Task :capacitor-local-notifications:generateDebugRFile UP-TO-DATE
+> Task :capacitor-push-notifications:compileDebugLibraryResources UP-TO-DATE
+> Task :capacitor-push-notifications:parseDebugLocalResources UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:generateDebugRFile
-> Task :capacitor-geolocation:parseDebugLocalResources
-> Task :capacitor-android:generateDebugRFile
-> Task :capacitor-local-notifications:compileDebugLibraryResources
-> Task :capacitor-community-bluetooth-le:generateDebugRFile
-> Task :capacitor-filesystem:generateDebugRFile
-> Task :capacitor-geolocation:generateDebugRFile
-> Task :capacitor-push-notifications:compileDebugLibraryResources
+> Task :capacitor-push-notifications:generateDebugRFile UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :capacitor-android:javaPreCompileDebug UP-TO-DATE
+> Task :capacitor-android:compileDebugJavaWithJavac UP-TO-DATE
+> Task :capacitor-android:bundleLibCompileToJarDebug UP-TO-DATE
 > Task :capacitor-community-bluetooth-le:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :capacitor-local-notifications:parseDebugLocalResources
-> Task :capacitor-android:javaPreCompileDebug
-> Task :capacitor-push-notifications:parseDebugLocalResources
-> Task :capacitor-community-bluetooth-le:javaPreCompileDebug
-> Task :capacitor-local-notifications:generateDebugRFile
-> Task :capacitor-push-notifications:generateDebugRFile
-
-> Task :capacitor-android:compileDebugJavaWithJavac
-Hinweis: Einige Eingabedateien verwenden nicht geprüfte oder unsichere Vorgänge.
-Hinweis: Wiederholen Sie die Kompilierung mit -Xlint:unchecked, um Details zu erhalten.
-
+> Task :capacitor-community-bluetooth-le:compileDebugKotlin UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:javaPreCompileDebug UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:compileDebugJavaWithJavac NO-SOURCE
+> Task :capacitor-community-bluetooth-le:bundleLibCompileToJarDebug UP-TO-DATE
 > Task :capacitor-filesystem:checkKotlinGradlePluginConfigurationErrors SKIPPED
 > Task :capacitor-cordova-android-plugins:javaPreCompileDebug
-> Task :capacitor-filesystem:javaPreCompileDebug
+> Task :capacitor-filesystem:compileDebugKotlin UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:compileDebugJavaWithJavac NO-SOURCE
-> Task :capacitor-geolocation:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :capacitor-filesystem:javaPreCompileDebug UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:bundleLibCompileToJarDebug
+> Task :capacitor-filesystem:compileDebugJavaWithJavac NO-SOURCE
+> Task :capacitor-filesystem:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :capacitor-geolocation:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :capacitor-geolocation:compileDebugKotlin UP-TO-DATE
+> Task :capacitor-geolocation:javaPreCompileDebug UP-TO-DATE
+> Task :capacitor-geolocation:compileDebugJavaWithJavac NO-SOURCE
+> Task :capacitor-geolocation:bundleLibCompileToJarDebug UP-TO-DATE
 > Task :capacitor-local-notifications:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :capacitor-geolocation:javaPreCompileDebug
-> Task :capacitor-local-notifications:javaPreCompileDebug
-> Task :capacitor-push-notifications:javaPreCompileDebug
-> Task :app:mergeDebugShaders
+> Task :capacitor-local-notifications:compileDebugKotlin UP-TO-DATE
+> Task :capacitor-local-notifications:javaPreCompileDebug UP-TO-DATE
+> Task :capacitor-local-notifications:compileDebugJavaWithJavac NO-SOURCE
+> Task :capacitor-local-notifications:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :capacitor-push-notifications:javaPreCompileDebug UP-TO-DATE
+> Task :capacitor-push-notifications:compileDebugJavaWithJavac UP-TO-DATE
+> Task :capacitor-push-notifications:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:mergeDebugShaders UP-TO-DATE
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
-> Task :capacitor-android:bundleLibCompileToJarDebug
-> Task :capacitor-android:mergeDebugShaders
-> Task :app:processDebugResources
-
-> Task :capacitor-push-notifications:compileDebugJavaWithJavac
-Hinweis: /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@capacitor/push-notifications/android/src/main/java/com/capacitorjs/plugins/pushnotifications/PushNotificationsPlugin.java verwendet oder überschreibt eine veraltete API.
-Hinweis: Wiederholen Sie die Kompilierung mit -Xlint:deprecation, um Details zu erhalten.
-
-> Task :capacitor-geolocation:compileDebugKotlin
-> Task :capacitor-filesystem:compileDebugKotlin
-> Task :capacitor-filesystem:compileDebugJavaWithJavac NO-SOURCE
-> Task :capacitor-filesystem:bundleLibCompileToJarDebug
-> Task :capacitor-geolocation:compileDebugJavaWithJavac NO-SOURCE
-> Task :capacitor-geolocation:bundleLibCompileToJarDebug
-> Task :capacitor-push-notifications:bundleLibCompileToJarDebug
+> Task :capacitor-android:mergeDebugShaders UP-TO-DATE
 > Task :capacitor-android:compileDebugShaders NO-SOURCE
 > Task :capacitor-android:generateDebugAssets UP-TO-DATE
-> Task :capacitor-android:mergeDebugAssets
-> Task :capacitor-community-bluetooth-le:mergeDebugShaders
+> Task :capacitor-android:mergeDebugAssets UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:mergeDebugShaders UP-TO-DATE
 > Task :capacitor-community-bluetooth-le:compileDebugShaders NO-SOURCE
 > Task :capacitor-community-bluetooth-le:generateDebugAssets UP-TO-DATE
-> Task :capacitor-community-bluetooth-le:mergeDebugAssets
+> Task :capacitor-community-bluetooth-le:mergeDebugAssets UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:mergeDebugShaders
 > Task :capacitor-cordova-android-plugins:compileDebugShaders NO-SOURCE
 > Task :capacitor-cordova-android-plugins:generateDebugAssets UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:mergeDebugAssets
-> Task :capacitor-filesystem:mergeDebugShaders
+> Task :capacitor-filesystem:mergeDebugShaders UP-TO-DATE
 > Task :capacitor-filesystem:compileDebugShaders NO-SOURCE
 > Task :capacitor-filesystem:generateDebugAssets UP-TO-DATE
-> Task :capacitor-filesystem:mergeDebugAssets
-> Task :capacitor-geolocation:mergeDebugShaders
+> Task :capacitor-filesystem:mergeDebugAssets UP-TO-DATE
+> Task :capacitor-geolocation:mergeDebugShaders UP-TO-DATE
 > Task :capacitor-geolocation:compileDebugShaders NO-SOURCE
 > Task :capacitor-geolocation:generateDebugAssets UP-TO-DATE
-> Task :capacitor-geolocation:mergeDebugAssets
-> Task :capacitor-local-notifications:mergeDebugShaders
+> Task :capacitor-geolocation:mergeDebugAssets UP-TO-DATE
+> Task :capacitor-local-notifications:mergeDebugShaders UP-TO-DATE
 > Task :capacitor-local-notifications:compileDebugShaders NO-SOURCE
 > Task :capacitor-local-notifications:generateDebugAssets UP-TO-DATE
-> Task :capacitor-local-notifications:mergeDebugAssets
-> Task :capacitor-push-notifications:mergeDebugShaders
+> Task :capacitor-local-notifications:mergeDebugAssets UP-TO-DATE
+> Task :capacitor-push-notifications:mergeDebugShaders UP-TO-DATE
 > Task :capacitor-push-notifications:compileDebugShaders NO-SOURCE
 > Task :capacitor-push-notifications:generateDebugAssets UP-TO-DATE
-> Task :capacitor-push-notifications:mergeDebugAssets
+> Task :capacitor-push-notifications:mergeDebugAssets UP-TO-DATE
 > Task :app:mergeDebugAssets
-> Task :capacitor-filesystem:bundleLibRuntimeToJarDebug
-> Task :capacitor-geolocation:bundleLibRuntimeToJarDebug
-> Task :capacitor-push-notifications:bundleLibRuntimeToJarDebug
-
-> Task :capacitor-community-bluetooth-le:compileDebugKotlin
-w: file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@capacitor-community/bluetooth-le/android/src/main/java/com/capacitorjs/community/plugins/bluetoothle/BluetoothLe.kt:187:40 'fun enable(): Boolean' is deprecated. Deprecated in Java.
-w: file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@capacitor-community/bluetooth-le/android/src/main/java/com/capacitorjs/community/plugins/bluetoothle/BluetoothLe.kt:198:40 'fun disable(): Boolean' is deprecated. Deprecated in Java.
-w: file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@capacitor-community/bluetooth-le/android/src/main/java/com/capacitorjs/community/plugins/bluetoothle/Device.kt:192:22 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
-w: file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@capacitor-community/bluetooth-le/android/src/main/java/com/capacitorjs/community/plugins/bluetoothle/Device.kt:200:19 'fun onCharacteristicRead(p0: BluetoothGatt!, p1: BluetoothGattCharacteristic!, p2: Int): Unit' is deprecated. Deprecated in Java.
-w: file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@capacitor-community/bluetooth-le/android/src/main/java/com/capacitorjs/community/plugins/bluetoothle/Device.kt:203:43 'var value: ByteArray!' is deprecated. Deprecated in Java.
-w: file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@capacitor-community/bluetooth-le/android/src/main/java/com/capacitorjs/community/plugins/bluetoothle/Device.kt:247:22 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
-w: file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@capacitor-community/bluetooth-le/android/src/main/java/com/capacitorjs/community/plugins/bluetoothle/Device.kt:255:19 'fun onCharacteristicChanged(p0: BluetoothGatt!, p1: BluetoothGattCharacteristic!): Unit' is deprecated. Deprecated in Java.
-w: file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@capacitor-community/bluetooth-le/android/src/main/java/com/capacitorjs/community/plugins/bluetoothle/Device.kt:257:39 'var value: ByteArray!' is deprecated. Deprecated in Java.
-w: file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@capacitor-community/bluetooth-le/android/src/main/java/com/capacitorjs/community/plugins/bluetoothle/Device.kt:276:22 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
-w: file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@capacitor-community/bluetooth-le/android/src/main/java/com/capacitorjs/community/plugins/bluetoothle/Device.kt:284:19 'fun onDescriptorRead(p0: BluetoothGatt!, p1: BluetoothGattDescriptor!, p2: Int): Unit' is deprecated. Deprecated in Java.
-w: file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@capacitor-community/bluetooth-le/android/src/main/java/com/capacitorjs/community/plugins/bluetoothle/Device.kt:288:39 'var value: ByteArray!' is deprecated. Deprecated in Java.
-w: file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@capacitor-community/bluetooth-le/android/src/main/java/com/capacitorjs/community/plugins/bluetoothle/Device.kt:438:40 'fun <T : Parcelable!> getParcelableExtra(p0: String!): T?' is deprecated. Deprecated in Java.
-w: file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@capacitor-community/bluetooth-le/android/src/main/java/com/capacitorjs/community/plugins/bluetoothle/Device.kt:596:28 'var value: ByteArray!' is deprecated. Deprecated in Java.
-w: file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@capacitor-community/bluetooth-le/android/src/main/java/com/capacitorjs/community/plugins/bluetoothle/Device.kt:598:41 'fun writeCharacteristic(p0: BluetoothGattCharacteristic!): Boolean' is deprecated. Deprecated in Java.
-w: file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@capacitor-community/bluetooth-le/android/src/main/java/com/capacitorjs/community/plugins/bluetoothle/Device.kt:672:24 'var value: ByteArray!' is deprecated. Deprecated in Java.
-w: file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@capacitor-community/bluetooth-le/android/src/main/java/com/capacitorjs/community/plugins/bluetoothle/Device.kt:673:45 'fun writeDescriptor(p0: BluetoothGattDescriptor!): Boolean' is deprecated. Deprecated in Java.
-w: file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@capacitor-community/bluetooth-le/android/src/main/java/com/capacitorjs/community/plugins/bluetoothle/Device.kt:742:24 'var value: ByteArray!' is deprecated. Deprecated in Java.
-w: file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@capacitor-community/bluetooth-le/android/src/main/java/com/capacitorjs/community/plugins/bluetoothle/Device.kt:743:41 'fun writeDescriptor(p0: BluetoothGattDescriptor!): Boolean' is deprecated. Deprecated in Java.
-
-> Task :capacitor-community-bluetooth-le:compileDebugJavaWithJavac NO-SOURCE
-> Task :capacitor-community-bluetooth-le:bundleLibCompileToJarDebug
-> Task :capacitor-community-bluetooth-le:bundleLibRuntimeToJarDebug
+> Task :capacitor-community-bluetooth-le:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :capacitor-filesystem:bundleLibRuntimeToJarDebug UP-TO-DATE
 > Task :app:compressDebugAssets
-> Task :capacitor-android:bundleLibRuntimeToJarDebug
+> Task :capacitor-geolocation:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :capacitor-local-notifications:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :capacitor-push-notifications:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :capacitor-android:bundleLibRuntimeToJarDebug UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:bundleLibRuntimeToJarDebug
-> Task :app:desugarDebugFileDependencies
+> Task :app:desugarDebugFileDependencies UP-TO-DATE
+> Task :app:dexBuilderDebug UP-TO-DATE
 > Task :app:processDebugJavaRes NO-SOURCE
 > Task :capacitor-android:processDebugJavaRes NO-SOURCE
-> Task :capacitor-community-bluetooth-le:processDebugJavaRes
+> Task :capacitor-community-bluetooth-le:processDebugJavaRes UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:processDebugJavaRes NO-SOURCE
-> Task :capacitor-filesystem:processDebugJavaRes
-> Task :capacitor-geolocation:processDebugJavaRes
+> Task :capacitor-filesystem:processDebugJavaRes UP-TO-DATE
+> Task :capacitor-geolocation:processDebugJavaRes UP-TO-DATE
+> Task :app:mergeDebugGlobalSynthetics UP-TO-DATE
+> Task :capacitor-local-notifications:processDebugJavaRes UP-TO-DATE
 > Task :capacitor-push-notifications:processDebugJavaRes NO-SOURCE
-> Task :app:checkDebugDuplicateClasses
-> Task :capacitor-geolocation:bundleLibRuntimeToDirDebug
-> Task :capacitor-community-bluetooth-le:bundleLibRuntimeToDirDebug
-> Task :capacitor-filesystem:bundleLibRuntimeToDirDebug
-> Task :capacitor-local-notifications:compileDebugKotlin
-> Task :app:mergeExtDexDebug
-> Task :capacitor-local-notifications:compileDebugJavaWithJavac NO-SOURCE
-> Task :capacitor-local-notifications:processDebugJavaRes
-> Task :capacitor-local-notifications:bundleLibRuntimeToJarDebug
-> Task :capacitor-local-notifications:bundleLibCompileToJarDebug
-> Task :app:mergeDebugJavaResource
-> Task :app:compileDebugJavaWithJavac
-> Task :app:dexBuilderDebug
-> Task :app:mergeDebugGlobalSynthetics
-> Task :capacitor-push-notifications:bundleLibRuntimeToDirDebug
+> Task :app:mergeDebugJavaResource UP-TO-DATE
+> Task :app:checkDebugDuplicateClasses UP-TO-DATE
+> Task :app:mergeExtDexDebug UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :capacitor-filesystem:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :capacitor-geolocation:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :capacitor-local-notifications:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :capacitor-push-notifications:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :capacitor-android:bundleLibRuntimeToDirDebug UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:bundleLibRuntimeToDirDebug
-> Task :capacitor-local-notifications:bundleLibRuntimeToDirDebug
-> Task :app:mergeDebugJniLibFolders
-> Task :capacitor-android:mergeDebugJniLibFolders
+> Task :app:mergeProjectDexDebug UP-TO-DATE
+> Task :app:mergeDebugJniLibFolders UP-TO-DATE
+> Task :capacitor-android:mergeDebugJniLibFolders UP-TO-DATE
 > Task :capacitor-android:mergeDebugNativeLibs NO-SOURCE
-> Task :app:mergeProjectDexDebug
-> Task :capacitor-android:copyDebugJniLibsProjectOnly
-> Task :capacitor-community-bluetooth-le:mergeDebugJniLibFolders
+> Task :app:mergeLibDexDebug UP-TO-DATE
+> Task :capacitor-android:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:mergeDebugJniLibFolders UP-TO-DATE
 > Task :capacitor-community-bluetooth-le:mergeDebugNativeLibs NO-SOURCE
-> Task :capacitor-android:bundleLibRuntimeToDirDebug
-> Task :capacitor-community-bluetooth-le:copyDebugJniLibsProjectOnly
+> Task :capacitor-community-bluetooth-le:copyDebugJniLibsProjectOnly UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:mergeDebugJniLibFolders
 > Task :capacitor-cordova-android-plugins:mergeDebugNativeLibs NO-SOURCE
 > Task :capacitor-cordova-android-plugins:copyDebugJniLibsProjectOnly
-> Task :capacitor-filesystem:mergeDebugJniLibFolders
+> Task :capacitor-filesystem:mergeDebugJniLibFolders UP-TO-DATE
 > Task :capacitor-filesystem:mergeDebugNativeLibs NO-SOURCE
-> Task :capacitor-filesystem:copyDebugJniLibsProjectOnly
-> Task :capacitor-geolocation:mergeDebugJniLibFolders
+> Task :capacitor-filesystem:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :capacitor-geolocation:mergeDebugJniLibFolders UP-TO-DATE
 > Task :capacitor-geolocation:mergeDebugNativeLibs NO-SOURCE
-> Task :capacitor-geolocation:copyDebugJniLibsProjectOnly
-> Task :capacitor-local-notifications:mergeDebugJniLibFolders
+> Task :capacitor-geolocation:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :capacitor-local-notifications:mergeDebugJniLibFolders UP-TO-DATE
 > Task :capacitor-local-notifications:mergeDebugNativeLibs NO-SOURCE
-> Task :capacitor-local-notifications:copyDebugJniLibsProjectOnly
-> Task :capacitor-push-notifications:mergeDebugJniLibFolders
+> Task :capacitor-local-notifications:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :capacitor-push-notifications:mergeDebugJniLibFolders UP-TO-DATE
 > Task :capacitor-push-notifications:mergeDebugNativeLibs NO-SOURCE
-> Task :capacitor-push-notifications:copyDebugJniLibsProjectOnly
-> Task :app:validateSigningDebug
-> Task :app:writeDebugAppMetadata
-> Task :app:mergeDebugNativeLibs
-> Task :app:writeDebugSigningConfigVersions
-
-> Task :app:stripDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libdatastore_shared_counter.so. Run with --info option to learn more.
-
+> Task :capacitor-push-notifications:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :app:mergeDebugNativeLibs UP-TO-DATE
+> Task :app:stripDebugDebugSymbols UP-TO-DATE
+> Task :app:validateSigningDebug UP-TO-DATE
+> Task :app:writeDebugAppMetadata UP-TO-DATE
+> Task :app:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :capacitor-android:checkDebugAarMetadata UP-TO-DATE
 > Task :capacitor-android:stripDebugDebugSymbols NO-SOURCE
-> Task :capacitor-android:checkDebugAarMetadata
-> Task :capacitor-android:copyDebugJniLibsProjectAndLocalJars
-> Task :app:mergeLibDexDebug
-> Task :capacitor-android:extractDebugAnnotations
-> Task :capacitor-android:extractDeepLinksForAarDebug
-> Task :capacitor-android:mergeDebugGeneratedProguardFiles
-> Task :capacitor-android:mergeDebugConsumerProguardFiles
-> Task :capacitor-android:prepareDebugArtProfile
-> Task :capacitor-android:prepareLintJarForPublish
-> Task :capacitor-android:mergeDebugJavaResource
-> Task :capacitor-community-bluetooth-le:checkDebugAarMetadata
-> Task :capacitor-android:syncDebugLibJars
-> Task :capacitor-android:bundleDebugAar
-> Task :capacitor-android:assembleDebug
+> Task :capacitor-android:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-android:extractDebugAnnotations UP-TO-DATE
+> Task :capacitor-android:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :capacitor-android:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-android:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-android:prepareDebugArtProfile UP-TO-DATE
+> Task :capacitor-android:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-android:mergeDebugJavaResource UP-TO-DATE
+> Task :capacitor-android:syncDebugLibJars UP-TO-DATE
+> Task :capacitor-android:bundleDebugAar UP-TO-DATE
+> Task :capacitor-android:assembleDebug UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:checkDebugAarMetadata UP-TO-DATE
 > Task :capacitor-community-bluetooth-le:stripDebugDebugSymbols NO-SOURCE
-> Task :capacitor-community-bluetooth-le:copyDebugJniLibsProjectAndLocalJars
-> Task :capacitor-community-bluetooth-le:extractDebugAnnotations
-> Task :capacitor-community-bluetooth-le:extractDeepLinksForAarDebug
-> Task :capacitor-community-bluetooth-le:mergeDebugGeneratedProguardFiles
-> Task :capacitor-community-bluetooth-le:mergeDebugConsumerProguardFiles
-> Task :capacitor-community-bluetooth-le:prepareDebugArtProfile
-> Task :capacitor-community-bluetooth-le:prepareLintJarForPublish
-> Task :capacitor-community-bluetooth-le:mergeDebugJavaResource
-> Task :capacitor-cordova-android-plugins:checkDebugAarMetadata
-> Task :capacitor-community-bluetooth-le:syncDebugLibJars
-> Task :capacitor-community-bluetooth-le:bundleDebugAar
-> Task :capacitor-community-bluetooth-le:assembleDebug
+> Task :capacitor-community-bluetooth-le:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:extractDebugAnnotations UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:prepareDebugArtProfile UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:mergeDebugJavaResource UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:syncDebugLibJars UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:bundleDebugAar UP-TO-DATE
+> Task :capacitor-community-bluetooth-le:assembleDebug UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:stripDebugDebugSymbols NO-SOURCE
 > Task :capacitor-cordova-android-plugins:copyDebugJniLibsProjectAndLocalJars
+> Task :capacitor-cordova-android-plugins:checkDebugAarMetadata
 > Task :capacitor-cordova-android-plugins:extractDebugAnnotations
-> Task :capacitor-cordova-android-plugins:extractDeepLinksForAarDebug
-> Task :capacitor-cordova-android-plugins:mergeDebugGeneratedProguardFiles
-> Task :capacitor-cordova-android-plugins:mergeDebugConsumerProguardFiles
-> Task :capacitor-cordova-android-plugins:prepareDebugArtProfile
-> Task :capacitor-cordova-android-plugins:prepareLintJarForPublish
-> Task :app:packageDebug
-> Task :app:createDebugApkListingFileRedirect
-> Task :app:assembleDebug
+> Task :capacitor-cordova-android-plugins:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:prepareDebugArtProfile UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-filesystem:checkDebugAarMetadata UP-TO-DATE
+> Task :capacitor-filesystem:stripDebugDebugSymbols NO-SOURCE
+> Task :capacitor-filesystem:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-filesystem:extractDebugAnnotations UP-TO-DATE
+> Task :capacitor-filesystem:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :capacitor-filesystem:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-filesystem:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-filesystem:prepareDebugArtProfile UP-TO-DATE
+> Task :capacitor-filesystem:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-filesystem:mergeDebugJavaResource UP-TO-DATE
+> Task :capacitor-filesystem:syncDebugLibJars UP-TO-DATE
+> Task :capacitor-filesystem:bundleDebugAar UP-TO-DATE
+> Task :capacitor-filesystem:assembleDebug UP-TO-DATE
+> Task :capacitor-geolocation:checkDebugAarMetadata UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:mergeDebugJavaResource
-> Task :capacitor-filesystem:checkDebugAarMetadata
+> Task :capacitor-geolocation:stripDebugDebugSymbols NO-SOURCE
 > Task :capacitor-cordova-android-plugins:syncDebugLibJars
 > Task :capacitor-cordova-android-plugins:bundleDebugAar
 > Task :capacitor-cordova-android-plugins:assembleDebug
-> Task :capacitor-filesystem:stripDebugDebugSymbols NO-SOURCE
-> Task :capacitor-filesystem:copyDebugJniLibsProjectAndLocalJars
-> Task :capacitor-filesystem:extractDebugAnnotations
-> Task :capacitor-filesystem:extractDeepLinksForAarDebug
-> Task :capacitor-filesystem:mergeDebugGeneratedProguardFiles
-> Task :capacitor-filesystem:mergeDebugConsumerProguardFiles
-> Task :capacitor-filesystem:prepareDebugArtProfile
-> Task :capacitor-filesystem:prepareLintJarForPublish
-> Task :capacitor-filesystem:mergeDebugJavaResource
-> Task :capacitor-geolocation:checkDebugAarMetadata
-> Task :capacitor-geolocation:stripDebugDebugSymbols NO-SOURCE
-> Task :capacitor-filesystem:syncDebugLibJars
-> Task :capacitor-filesystem:bundleDebugAar
-> Task :capacitor-filesystem:assembleDebug
-> Task :capacitor-geolocation:copyDebugJniLibsProjectAndLocalJars
-> Task :capacitor-geolocation:extractDebugAnnotations
-> Task :capacitor-geolocation:extractDeepLinksForAarDebug
-> Task :capacitor-geolocation:mergeDebugGeneratedProguardFiles
-> Task :capacitor-geolocation:mergeDebugConsumerProguardFiles
-> Task :capacitor-geolocation:prepareDebugArtProfile
-> Task :capacitor-geolocation:prepareLintJarForPublish
-> Task :capacitor-geolocation:mergeDebugJavaResource
-> Task :capacitor-local-notifications:checkDebugAarMetadata
-> Task :capacitor-geolocation:syncDebugLibJars
-> Task :capacitor-geolocation:bundleDebugAar
-> Task :capacitor-geolocation:assembleDebug
+> Task :capacitor-geolocation:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-geolocation:extractDebugAnnotations UP-TO-DATE
+> Task :capacitor-geolocation:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :capacitor-geolocation:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-geolocation:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-geolocation:prepareDebugArtProfile UP-TO-DATE
+> Task :capacitor-geolocation:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-geolocation:mergeDebugJavaResource UP-TO-DATE
+> Task :capacitor-geolocation:syncDebugLibJars UP-TO-DATE
+> Task :capacitor-geolocation:bundleDebugAar UP-TO-DATE
+> Task :capacitor-geolocation:assembleDebug UP-TO-DATE
+> Task :capacitor-local-notifications:checkDebugAarMetadata UP-TO-DATE
 > Task :capacitor-local-notifications:stripDebugDebugSymbols NO-SOURCE
-> Task :capacitor-local-notifications:copyDebugJniLibsProjectAndLocalJars
-> Task :capacitor-local-notifications:extractDebugAnnotations
-> Task :capacitor-local-notifications:extractDeepLinksForAarDebug
-> Task :capacitor-local-notifications:mergeDebugGeneratedProguardFiles
-> Task :capacitor-local-notifications:mergeDebugConsumerProguardFiles
-> Task :capacitor-local-notifications:prepareDebugArtProfile
-> Task :capacitor-local-notifications:prepareLintJarForPublish
-> Task :capacitor-local-notifications:mergeDebugJavaResource
-> Task :capacitor-local-notifications:syncDebugLibJars
-> Task :capacitor-push-notifications:checkDebugAarMetadata
-> Task :capacitor-local-notifications:bundleDebugAar
-> Task :capacitor-local-notifications:assembleDebug
+> Task :capacitor-local-notifications:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-local-notifications:extractDebugAnnotations UP-TO-DATE
+> Task :capacitor-local-notifications:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :capacitor-local-notifications:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-local-notifications:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-local-notifications:prepareDebugArtProfile UP-TO-DATE
+> Task :capacitor-local-notifications:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-local-notifications:mergeDebugJavaResource UP-TO-DATE
+> Task :capacitor-local-notifications:syncDebugLibJars UP-TO-DATE
+> Task :capacitor-local-notifications:bundleDebugAar UP-TO-DATE
+> Task :capacitor-local-notifications:assembleDebug UP-TO-DATE
+> Task :capacitor-push-notifications:checkDebugAarMetadata UP-TO-DATE
 > Task :capacitor-push-notifications:stripDebugDebugSymbols NO-SOURCE
-> Task :capacitor-push-notifications:copyDebugJniLibsProjectAndLocalJars
-> Task :capacitor-push-notifications:extractDebugAnnotations
-> Task :capacitor-push-notifications:extractDeepLinksForAarDebug
-> Task :capacitor-push-notifications:mergeDebugGeneratedProguardFiles
-> Task :capacitor-push-notifications:mergeDebugConsumerProguardFiles
-> Task :capacitor-push-notifications:prepareDebugArtProfile
-> Task :capacitor-push-notifications:prepareLintJarForPublish
-> Task :capacitor-push-notifications:mergeDebugJavaResource
-> Task :capacitor-push-notifications:syncDebugLibJars
-> Task :capacitor-push-notifications:bundleDebugAar
-> Task :capacitor-push-notifications:assembleDebug
-w: Detected multiple Kotlin daemon sessions at 
+> Task :capacitor-push-notifications:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :capacitor-push-notifications:extractDebugAnnotations UP-TO-DATE
+> Task :capacitor-push-notifications:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :capacitor-push-notifications:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :capacitor-push-notifications:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :capacitor-push-notifications:prepareDebugArtProfile UP-TO-DATE
+> Task :capacitor-push-notifications:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-push-notifications:mergeDebugJavaResource UP-TO-DATE
+> Task :capacitor-push-notifications:syncDebugLibJars UP-TO-DATE
+> Task :capacitor-push-notifications:bundleDebugAar UP-TO-DATE
+> Task :capacitor-push-notifications:assembleDebug UP-TO-DATE
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect UP-TO-DATE
+> Task :app:assembleDebug
 
-[Incubating] Problems report is available at: file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/android/build/reports/problems/problems-report.html
-
-BUILD SUCCESSFUL in 3m 3s
-249 actionable tasks: 249 executed
+BUILD SUCCESSFUL in 17s
+249 actionable tasks: 27 executed, 222 up-to-date
