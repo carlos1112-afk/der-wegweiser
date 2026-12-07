@@ -1,0 +1,8 @@
+-rw-r--r-- 1 first199 first199 153607504 28. Dez 2023  tools.zip
+/home/first199/Android/Sdk/cmdline-tools/latest/bin/sdkmanager
+/home/first199/Android/Sdk/cmdline-tools/latest/bin/avdmanager
+Warning: This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
+Warning: package.xml parsing problem. unerwartetes Element (URI:"", lokal:"abis"). Erwartete Elemente sind <{}vendor>,<{}codename>,<{}base-extension>,<{}abi>,<{}api-level>,<{}extension-level>,<{}tag>
+Warning: package.xml parsing problem. unerwartetes Element (URI:"", lokal:"translatedAbis"). Erwartete Elemente sind <{}vendor>,<{}codename>,<{}base-extension>,<{}abi>,<{}api-level>,<{}extension-level>,<{}tag>
+12.0
+

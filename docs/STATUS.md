@@ -1,6 +1,6 @@
 # Produktstatus
 
-Stand: 2026-12-06  
+Stand: 2026-12-07  
 Commit: wird in docs/evidence/ referenziert; Baseline siehe docs/evidence/baseline/commit.txt  
 Statusquelle: Dieses Dokument ist die einzige aktuelle Statusquelle. Ältere Statusberichte sind historisch.
 
@@ -33,7 +33,7 @@ Statusquelle: Dieses Dokument ist die einzige aktuelle Statusquelle. Ältere Sta
 | Lounge Quests | `loungeQuests` | demo | Demo/lokal, keine sichere Tokenquelle | nicht geprüft | Server-Integrität |
 | Lounge Glücksrad | `loungeWheel` | beta | Serverseitig vorhanden, aber Rate-Limit-/Idempotenz-Tests offen | nicht geprüft | Negativtests |
 | Lounge Gutscheine | `loungeVouchers` | demo | Backend vorhanden, Partner oft nicht extern bestätigt | nicht geprüft | Partnerbestätigung |
-| Höhenprofil | `elevation` | demo | UI vorhanden, aber keine durchgängig echte Datenquelle | nicht geprüft | Elevation-API/Route |
+| Höhenprofil | `elevation` | demo | UI vorhanden, aber keine durchgängig echte Datenquelle; Backend liefert im Test HTML statt JSON (abgefangen, `android-start.md`) | nicht geprüft | Elevation-API/Route |
 | Akku-Schätzung | `batteryEstimate` | disabled | Keine echte Quelle; Fallback-Werte wie 80 Wh sind unzulässig | nicht geprüft | Manuelle Konfiguration oder deaktivieren |
 
 ## Bekannte Fake-/Demo-Stellen
@@ -51,9 +51,15 @@ Diese Punkte blockieren jede weitergehende Produktions- oder Freigabebehauptung:
    - Muss auf echtem Gerät oder sauber signiert getestet werden.
    - Ohne funktionierendes Signing: Status bleibt `nicht geprüft` und wird als Blocker geführt.
 
-2. **Android-Minimalmeilenstein** — ✅ erfüllt für Emulator-Abnahme (2026-12-07, API 34; Evidenz `docs/evidence/m1/`)
-   - 5 dokumentierte Kaltstarts ohne Crash. ✅ 5/5, 0 FATAL EXCEPTION (`android-start.log`, `coldstarts.log`)
-   - Hauptmenü, Burger-Menü, 2D-Karte, Feature-Statusanzeige und Offline-Fehlerpfad müssen geprüft sein. ✅ siehe `android-start.md`; Anmerkung: Emulator-Abnahme ersetzt kein echtes Gerät.
+2. **Android-Minimalmeilenstein** — ⚠️ teilweise (Stand 2026-12-07, Emulator API 34; Evidenz `docs/evidence/m1/`)
+   - 5 dokumentierte Kaltstarts ohne Crash: **5/5 Prozessstarts ohne Crash** (PID + topResumedActivity verifiziert, 0 FATAL EXCEPTION; `android-start.log`, `coldstarts.log`). UI-Zustand (Hauptmenü/Karte) nur **einmal** nach Consent verifiziert — nicht je Kaltstart.
+   - Hauptmenü: ✅ geprüft (Hauptmenü-Routenplanung sichtbar).
+   - Burger-Menü: ❌ **nicht geprüft** — Eingriff im Live-Test unerreichbar (Swipe öffnete OAuth-Screen; `featureUiLabel` wird in BurgerMenu.tsx:92/141 gerendert, im UI-Dump aber nicht angetroffen).
+   - 2D-Karte: ✅ geprüft (rendert, inkl. Offline-Fallback).
+   - Feature-Statusanzeige (P0-11): **nicht vollständig geprüft** — (Demo)/(Beta)-Label-Code ist im Bundle belegt, aber die erwarteten Labels wurden im UI **nicht bestätigt**.
+   - 3D-Gate: **offener Befund** — P0-10 war als Live-Test nie durchgeführt; die Negativtests (Commit a5ff7b5) sind Code-Tests, kein Geräte-/UI-Nachweis.
+   - Offline-Fehlerpfad: ✅ geprüft (kein Crash, Fehler abgefangen).
+   - Anmerkung: Emulator-Abnahme ersetzt kein echtes Gerät.
 
 3. **Reproduzierbare Builds**
    - `npm ci && npm run build` im Root muss fehlerfrei laufen.
@@ -73,7 +79,7 @@ Diese Punkte blockieren jede weitergehende Produktions- oder Freigabebehauptung:
 ## Nächste Abnahme
 
 - M0: Evidence-Baseline erstellt ✅
-- M1 (Android): Kaltstart-Protokoll abgeschlossen 2026-12-07 ✅ (Evidenz `docs/evidence/m1/`)
+- M1 (Android): Kaltstart-Protokoll 2026-12-07 teilweise — 5/5 Prozessstarts ohne Crash; Burger-Menü/P0-11/3D-Gate offen (Evidenz `docs/evidence/m1/`, Korrektur 2026-12-07)
 - M1 (iOS): ausstehend (`docs/evidence/m1/ios-start.md`)
 - M2: Placeholder entfernt oder als Demo gekennzeichnet ✅ (Commit 6503a67-Umfeld)
 - P0: Stations-Upload, Offline-Fallback, Premium-Gates, Menü-Einstiege

@@ -90,9 +90,48 @@ Fehlerpfade sauber abgefangen, keine Fake-Werte.
 2. „Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')" — Capacitor-Plugin-Kosmetikfehler, kein Funktionseinfluss.
 3. Elevation-Backend liefert HTML statt JSON (Error-Page) → im Client abgefangen; Endpunkt in der Debug-Umgebung nicht erreichbar/konfiguriert.
 
-## Ergebnis
+## Nachprüfung 2026-12-07 (Auftrag: M1-Nachprüfung)
 
-- **Bestanden:** 5/5 Kaltstarts, Hauptmenü, 2D-Karte, Offline-Verhalten, Elevation-Ehrlichkeit
-- **Teilbestanden:** P0-11 Label-Form (Sinn erfüllt, `(Demo)`-Wortlaut nicht wörtlich); 3D-Gate visuell nicht bestätigt
-- **Blocker:** keine
-- **Commits mit Fixes (falls nötig):** nicht erforderlich; Anomalien als Folienotizen übergeben
+### APK-Aktualität (Aufgabe 2)
+
+- Bundle-Hash in installierter APK: `index-Bq4labyg.js`
+  (`unzip -l app-debug.apk` → `assets/index-Bq4labyg.js`)
+- `dist/assets/index-Bq4labyg.js` — **identischer Hash, gleicher Bundle-Name**
+- `android/app/src/main/assets/public/assets/index-Bq4labyg.js` — md5
+  identisch zu `dist/` (`ade6a21231a2a5addedbad573e5add6e`)
+- **Ergebnis: Die getestete APK war aktuell.** Kein Rebuild nötig, keine
+  Wiederholung der Kaltstarts erforderlich.
+
+### Demo/Beta-Labels im Bundle (P0-11-Beleg)
+
+- `"Demo"` kommt 6×, `"Beta"` 1× im gebauten `index-Bq4labyg.js` vor.
+- Die Label-Logik `featureUiLabel` aus `src/config/features.ts` ist im Bundle
+  vorhanden: `t.status===`demo`?`Demo`:t.status===`beta`?`Beta`:`De…`
+- `featureUiLabel` wird nur an zwei Stellen gerendert:
+  `src/components/Navigation/BurgerMenu.tsx:92` (`routingFree` → „… (Demo)")
+  und `:141` (`loungeWheel` → „… (Beta)").
+- **Befund:** Der (Demo)/(Beta)-SUFFIX existiert im Code und Bundle, wurde aber
+  im Live-UI-Dump nicht angetroffen, weil der Burger-Menü-Einstieg
+  (BurgerMenu.tsx) in diesem Durchlauf nicht geöffnet wurde — der Swipe vom
+  linken Rand öffnete den OAuth-Screen bzw. routete auf den Launcher.
+  **P0-11 bleibt damit „teilweise / nicht vollständig geprüft"** (siehe STATUS.md).
+
+### Auth-Root-Cause (Aufgabe 3)
+
+Vollständige Analyse in `docs/evidence/m1/auth-rootcause.md`:
+Ursache = `VITE_FIREBASE_API_KEY` fehlt in der lokalen `.env` → `auth` bleibt
+der Stub `{currentUser:null}` → modularer Listener wirft TypeError (abgefangen).
+Keine doppelten firebase-Versionen, kein Compat/Modular-Mix, kein Fix
+implementiert (Auftragsregel).
+
+## Ergebnis (korrigiert 2026-12-07)
+
+- **Bestanden:** 5/5 Kaltstarts **Prozessstarts ohne Crash** (PID + topResumedActivity
+  je Start verifiziert; UI-Zustand Hauptmenü/Karte nur **einmal** nach Consent
+  verifiziert); Offline-Verhalten; Elevation-Ehrlichkeit (Ribbon „unbekannt"/„-- %")
+- **Teilweise / nicht vollständig geprüft:** P0-11 (Demo/Beta-Label-Code im Bundle
+  belegt, BurgerMenu-Einstieg im Live-Test nicht erreicht); 3D-Gate (P0-10
+  **Live-Test nie durchgeführt** — Negativtests a5ff7b5 sind Code-Tests, kein
+  Geräte-Nachweis)
+- **Blocker:** keine (APK-Aktualität belegt)
+- **Folienotizen:** Auth-Root-Cause siehe auth-rootcause.md; Fix-Entscheidung beim Fürsten

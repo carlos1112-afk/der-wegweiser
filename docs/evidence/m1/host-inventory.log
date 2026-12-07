@@ -1,0 +1,21 @@
+=== System-Info ===
+Linux sandbox 7.3.7-2-cachyos-bore #1 SMP PREEMPT_DYNAMIC Wed, 02 Dec 2026 10:26:17 +0000 x86_64 GNU/Linux
+LSB Version:	n/a
+Distributor ID:	cachyos
+Description:	CachyOS
+Release:	rolling
+Codename:	n/a
+=== Java ===
+openjdk version "27.0.1.1" 2026-11-17
+OpenJDK Runtime Environment (build 27.0.1.1)
+OpenJDK 64-Bit Server VM (build 27.0.1.1, mixed mode, sharing)
+=== Node.js ===
+v26.14.0
+12.2.3
+=== Android SDK ===
+adb nicht im PATH
+emulator nicht im PATH
+ANDROID_HOME=
+ANDROID_SDK_ROOT=
+=== KVM ===
+crw-rw-rw- 1 nobody nobody 10, 232  6. Dez 21:12 /dev/kvm

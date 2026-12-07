@@ -1,6 +1,9 @@
 # Logs
 logs
 *.log
+# Test-Evidenz ist Teil der Abnahme und wird versioniert (M1 Android)
+!docs/evidence/
+!docs/evidence/**
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
