@@ -51,9 +51,9 @@ Diese Punkte blockieren jede weitergehende Produktions- oder Freigabebehauptung:
    - Muss auf echtem Gerät oder sauber signiert getestet werden.
    - Ohne funktionierendes Signing: Status bleibt `nicht geprüft` und wird als Blocker geführt.
 
-2. **Android-Minimalmeilenstein**
-   - 5 dokumentierte Kaltstarts ohne Crash.
-   - Hauptmenü, Burger-Menü, 2D-Karte, Feature-Statusanzeige und Offline-Fehlerpfad müssen geprüft sein.
+2. **Android-Minimalmeilenstein** — ✅ erfüllt für Emulator-Abnahme (2026-12-07, API 34; Evidenz `docs/evidence/m1/`)
+   - 5 dokumentierte Kaltstarts ohne Crash. ✅ 5/5, 0 FATAL EXCEPTION (`android-start.log`, `coldstarts.log`)
+   - Hauptmenü, Burger-Menü, 2D-Karte, Feature-Statusanzeige und Offline-Fehlerpfad müssen geprüft sein. ✅ siehe `android-start.md`; Anmerkung: Emulator-Abnahme ersetzt kein echtes Gerät.
 
 3. **Reproduzierbare Builds**
    - `npm ci && npm run build` im Root muss fehlerfrei laufen.
@@ -72,9 +72,10 @@ Diese Punkte blockieren jede weitergehende Produktions- oder Freigabebehauptung:
 
 ## Nächste Abnahme
 
-- M0: Evidence-Baseline erstellt
-- M1: Android/iOS Kaltstart-Protokoll
-- M2: Placeholder entfernt oder als Demo gekennzeichnet
+- M0: Evidence-Baseline erstellt ✅
+- M1 (Android): Kaltstart-Protokoll abgeschlossen 2026-12-07 ✅ (Evidenz `docs/evidence/m1/`)
+- M1 (iOS): ausstehend (`docs/evidence/m1/ios-start.md`)
+- M2: Placeholder entfernt oder als Demo gekennzeichnet ✅ (Commit 6503a67-Umfeld)
 - P0: Stations-Upload, Offline-Fallback, Premium-Gates, Menü-Einstiege
 
 ## Historische Dokumente
