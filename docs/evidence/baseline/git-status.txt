@@ -1,0 +1,20 @@
+ M docs/OPEN_POINTS_ROUTING_2026-10-31.md
+ M functions/package-lock.json
+ M functions/package.json
+ M functions/src/routing/premiumRoute.ts
+ M functions/tests/cleanupRetention.test.ts
+ M package-lock.json
+ M package.json
+ M src/App.tsx
+ M src/components/AiAssistant/EmergencyRangeModal.tsx
+ M src/components/ChargingScanner/ScannerModal.tsx
+ M src/components/Map/ElevationRibbon.tsx
+ M src/components/Navigation/BurgerMenu.tsx
+ M src/components/Navigation/GpxImportModal.tsx
+ M src/components/Recording/RideSummaryModal.tsx
+ M src/services/dataRepository.ts
+ M src/types/navigation.ts
+?? docs/STATUS.md
+?? docs/evidence/
+?? scripts/build-evidence.sh
+?? scripts/evidence-baseline.sh

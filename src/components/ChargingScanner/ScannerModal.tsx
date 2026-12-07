@@ -16,9 +16,13 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({ userLocation, onStat
   const [plugType, setPlugType] = useState<PlugType>('unknown');
   const [isWeatherproof, setIsWeatherproof] = useState(true);
   const [isFree, setIsFree] = useState(true);
+  const [openingHoursInput, setOpeningHoursInput] = useState('');
+  const [hasStand, setHasStand] = useState(false);
+  const [hasWc, setHasWc] = useState(false);
   const [photoCaptured, setPhotoCaptured] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState(false);
-  const [stationSubmitted, setStationSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<'idle' | 'submitting' | 'confirmed' | 'local' | 'rejected'>('idle');
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   // Trigger Sound Effect ("KATSCHINGG!")
@@ -66,29 +70,58 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({ userLocation, onStat
   };
 
   const handleSubmit = async () => {
-    if (!stationName) return;
-    setSubmitError(null);
-    try {
-      await onStationAdded({
-        name: stationName.trim(),
-        lat: userLocation.lat,
-        lng: userLocation.lng,
-        plugType,
-        isWeatherproof,
-        isFree,
-        openingHours: '24/7',
-        nearbyAmenities: ['Fahrradständer', 'WC'],
-        photoUrl: photoCaptured || undefined,
-        verifiedByCount: 1,
-        createdByUserId: UserIdentity.getUserId(),
-        isVerifiedBikeInfrastructure: true,
-      });
-      setStationSubmitted(true);
-    } catch (error) {
-      console.error('[ScannerModal] Station konnte nicht gespeichert werden:', error);
-      setSubmitError('Der Stationsbeitrag konnte nicht gespeichert werden. Bitte prüfe die Verbindung und versuche es erneut.');
+    const nameTrimmed = stationName.trim();
+    if (!nameTrimmed) {
+      setSubmitError('Bitte gib einen Namen für die Ladesäule ein.');
       return;
     }
+    if (typeof userLocation.lat !== 'number' || typeof userLocation.lng !== 'number' || isNaN(userLocation.lat) || isNaN(userLocation.lng)) {
+      setSubmitError('Kein gültiger Standort für die Ladesäule vorhanden.');
+      return;
+    }
+    if (isSubmitting) return;
+
+    setSubmitError(null);
+    setIsSubmitting(true);
+    setSubmitStatus('submitting');
+
+    const amenities: string[] = [];
+    if (hasStand) amenities.push('Fahrradständer');
+    if (hasWc) amenities.push('WC');
+
+    // Build payload without any undefined properties
+    const stationPayload: Omit<ChargingStation, 'id' | 'createdAt'> = {
+      name: nameTrimmed,
+      lat: userLocation.lat,
+      lng: userLocation.lng,
+      plugType,
+      isWeatherproof,
+      isFree,
+      openingHours: openingHoursInput.trim() || '24/7',
+      nearbyAmenities: amenities,
+      verifiedByCount: 1,
+      createdByUserId: UserIdentity.getUserId(),
+      isVerifiedBikeInfrastructure: true,
+      syncStatus: 'pending',
+    };
+
+    if (photoCaptured) {
+      stationPayload.photoUrl = photoCaptured;
+    }
+
+    try {
+      const result = await onStationAdded(stationPayload) as unknown as ChargingStation | void;
+      const finalStatus = (result && (result as ChargingStation).syncStatus) === 'local' ? 'local' : 'confirmed';
+      setSubmitStatus(finalStatus);
+    } catch (error: any) {
+      console.error('[ScannerModal] Station konnte nicht gespeichert werden:', error);
+      setSubmitStatus('rejected');
+      setSubmitError(error?.message || 'Der Stationsbeitrag konnte nicht gespeichert werden. Bitte prüfe die Angaben.');
+      setIsSubmitting(false);
+      return;
+    }
+
+    setIsSubmitting(false);
 
     // Play "KATSCHINGG!" sound & launch confetti
     playKatchingSound();
@@ -142,7 +175,7 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({ userLocation, onStat
         </div>
 
         {/* Tokens Celebration Modal State */}
-        {stationSubmitted ? (
+        {submitStatus === 'confirmed' || submitStatus === 'local' ? (
           <div style={{ textAlign: 'center', padding: '30px 10px' }}>
             <Award size={64} className="glow-text-gold" style={{ margin: '0 auto 16px' }} />
             <h2 className="glow-text-gold" style={{ fontSize: '1.8rem', fontWeight: 'bold', marginBottom: '8px' }}>
@@ -151,8 +184,24 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({ userLocation, onStat
             <p style={{ fontSize: '1.2rem', color: 'var(--accent-neon-green)', fontWeight: 'bold' }}>
               Stationsbeitrag gespeichert
             </p>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: '8px' }}>
-              Danke für deinen Beitrag. Für Stationsmeldungen gibt es derzeit keine Token-Prämie.
+            <div style={{ marginTop: '12px' }}>
+              <span
+                style={{
+                  display: 'inline-block',
+                  padding: '6px 14px',
+                  borderRadius: '20px',
+                  fontSize: '0.85rem',
+                  fontWeight: 'bold',
+                  backgroundColor: submitStatus === 'confirmed' ? 'rgba(0, 255, 102, 0.2)' : 'rgba(255, 183, 0, 0.2)',
+                  color: submitStatus === 'confirmed' ? 'var(--accent-neon-green)' : 'var(--accent-gold)',
+                  border: `1px solid ${submitStatus === 'confirmed' ? 'var(--accent-neon-green)' : 'var(--accent-gold)'}`,
+                }}
+              >
+                {submitStatus === 'confirmed' ? '✓ Serverseitig bestätigt' : '⏳ Lokal gespeichert (wartet auf Sync)'}
+              </span>
+            </div>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: '12px' }}>
+              Danke für deinen Beitrag zur E-Bike Infrastruktur!
             </p>
           </div>
         ) : (
@@ -161,13 +210,14 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({ userLocation, onStat
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '20px' }}>
               <div>
                 <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>
-                  1. Name der Ladesäule / Ort
+                  1. Name der Ladesäule / Ort *
                 </label>
                 <input
                   type="text"
                   placeholder="z.B. Ladesäule Gasthof Lindengarten"
                   value={stationName}
                   onChange={(e) => setStationName(e.target.value)}
+                  disabled={isSubmitting}
                   style={{
                     width: '100%',
                     padding: '10px 14px',
@@ -183,12 +233,12 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({ userLocation, onStat
               {/* Photo Capture & Gemini Vision Analysis */}
               <div>
                 <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>
-                  2. Foto der Ladesäule aufnehmen (Foto-Dokumentation)
+                  2. Foto der Ladesäule aufnehmen (optional)
                 </label>
                 <div
                   style={{
                     position: 'relative',
-                    height: '140px',
+                    height: '120px',
                     borderRadius: '12px',
                     border: '2px dashed var(--accent-neon-green)',
                     display: 'flex',
@@ -221,6 +271,7 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({ userLocation, onStat
                         accept="image/*"
                         capture="environment"
                         onChange={handlePhotoCapture}
+                        disabled={isSubmitting}
                         style={{ display: 'none' }}
                       />
                     </label>
@@ -240,6 +291,7 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({ userLocation, onStat
                 <select
                   value={plugType}
                   onChange={(e) => setPlugType(e.target.value as PlugType)}
+                  disabled={isSubmitting}
                   style={{
                     width: '100%',
                     padding: '10px 14px',
@@ -266,6 +318,7 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({ userLocation, onStat
                   <button
                     type="button"
                     onClick={() => setIsWeatherproof(!isWeatherproof)}
+                    disabled={isSubmitting}
                     style={{
                       width: '100%',
                       padding: '8px',
@@ -287,6 +340,7 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({ userLocation, onStat
                   <button
                     type="button"
                     onClick={() => setIsFree(!isFree)}
+                    disabled={isSubmitting}
                     style={{
                       width: '100%',
                       padding: '8px',
@@ -301,16 +355,76 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({ userLocation, onStat
                   </button>
                 </div>
               </div>
+
+              {/* Optional Opening Hours & Amenities */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div>
+                  <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>
+                    Öffnungszeiten (optional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="z.B. 24/7 oder 08:00-20:00"
+                    value={openingHoursInput}
+                    onChange={(e) => setOpeningHoursInput(e.target.value)}
+                    disabled={isSubmitting}
+                    style={{
+                      width: '100%',
+                      padding: '8px 10px',
+                      backgroundColor: 'rgba(28, 28, 28, 0.8)',
+                      border: '1px solid var(--border-glass)',
+                      borderRadius: '6px',
+                      color: '#fff',
+                      fontSize: '0.85rem',
+                    }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>
+                    Ausstattung (optional)
+                  </label>
+                  <div style={{ display: 'flex', gap: '10px', marginTop: '6px' }}>
+                    <label style={{ fontSize: '0.75rem', color: '#fff', display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
+                      <input
+                        type="checkbox"
+                        checked={hasStand}
+                        onChange={(e) => setHasStand(e.target.checked)}
+                        disabled={isSubmitting}
+                      /> Ständer
+                    </label>
+                    <label style={{ fontSize: '0.75rem', color: '#fff', display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
+                      <input
+                        type="checkbox"
+                        checked={hasWc}
+                        onChange={(e) => setHasWc(e.target.checked)}
+                        disabled={isSubmitting}
+                      /> WC
+                    </label>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            {submitError && <p role="alert" style={{ color: '#ff7777', marginBottom: '10px' }}>{submitError}</p>}
+            {submitStatus === 'submitting' && (
+              <p style={{ color: 'var(--accent-cyan)', marginBottom: '10px', textAlign: 'center', fontWeight: 'bold' }}>
+                ⏳ Wird übermittelt ... (wartend)
+              </p>
+            )}
+
+            {submitStatus === 'rejected' && (
+              <div style={{ padding: '8px 12px', backgroundColor: 'rgba(255, 50, 50, 0.15)', border: '1px solid #ff5555', borderRadius: '8px', color: '#ff7777', marginBottom: '10px', fontSize: '0.85rem' }}>
+                ✖ Status: <strong>Abgelehnt</strong>. {submitError}
+              </div>
+            )}
+
             <button
               onClick={handleSubmit}
               className="btn-gold"
-              disabled={!stationName}
-              style={{ width: '100%', padding: '12px', fontWeight: 'bold', fontSize: '1rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}
+              disabled={!stationName.trim() || isSubmitting}
+              style={{ width: '100%', padding: '12px', fontWeight: 'bold', fontSize: '1rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', opacity: isSubmitting ? 0.6 : 1 }}
             >
-              <Sparkles size={18} /> Stationsbeitrag speichern
+              <Sparkles size={18} /> {isSubmitting ? 'Wird gespeichert ...' : 'Stationsbeitrag speichern'}
             </button>
           </>
         )}

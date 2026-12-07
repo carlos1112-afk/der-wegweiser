@@ -131,31 +131,62 @@ class LocalAndFirestoreRepository implements IDataRepository {
     return allStations;
   }
 
-  async addChargingStation(station: Omit<ChargingStation, 'id' | 'createdAt'>): Promise<ChargingStation> {
-    const id = `cs-${Date.now()}`;
+  async addChargingStation(station: Omit<ChargingStation, 'id' | 'createdAt'> & { id?: string }): Promise<ChargingStation> {
+    if (!station.name || !station.name.trim()) {
+      throw new Error('Name der Ladesäule ist erforderlich.');
+    }
+    if (typeof station.lat !== 'number' || typeof station.lng !== 'number' || isNaN(station.lat) || isNaN(station.lng)) {
+      throw new Error('Ungültiger Standort der Ladesäule.');
+    }
+    const ugcCheck = filterUgcText(station.name);
+    if (!ugcCheck.isClean) {
+      const rejectedStation: ChargingStation = {
+        ...station,
+        id: station.id ?? `cs-rejected-${Date.now()}`,
+        createdAt: new Date().toISOString(),
+        syncStatus: 'rejected',
+      };
+      throw new Error(ugcCheck.reason || 'Beitrag wurde von der Inhaltsprüfung abgelehnt.');
+    }
+
+    const latKey = Math.round(station.lat * 10000);
+    const lngKey = Math.round(station.lng * 10000);
+    const id = station.id ?? `cs-${latKey}-${lngKey}`;
     const createdAt = new Date().toISOString();
+
     const newStation: ChargingStation = {
       ...station,
       id,
       createdAt,
+      syncStatus: 'local',
     };
 
-    // Update LocalStorage cache immediately to ensure offline access
+    // Update LocalStorage cache immediately, avoiding duplicates by ID
     try {
       const saved = localStorage.getItem('der_wegweiser_stations');
-      const custom = saved ? JSON.parse(saved) : [];
-      custom.push(newStation);
+      const custom: ChargingStation[] = saved ? JSON.parse(saved) : [];
+      const existingIdx = custom.findIndex((s) => s.id === id);
+      if (existingIdx >= 0) {
+        custom[existingIdx] = { ...newStation, syncStatus: custom[existingIdx].syncStatus };
+      } else {
+        custom.push(newStation);
+      }
       localStorage.setItem('der_wegweiser_stations', JSON.stringify(custom));
     } catch (e) {
       console.warn('Could not update local stations cache', e);
     }
 
-    // Attempt to persist in Firestore
+    // Attempt to persist in Firestore without undefined values
     try {
       const docRef = doc(db, 'charging_stations', id);
-      await setDoc(docRef, newStation);
+      const docPayload = Object.fromEntries(
+        Object.entries(newStation).filter(([_, v]) => v !== undefined)
+      );
+      await setDoc(docRef, docPayload);
+      newStation.syncStatus = 'confirmed';
     } catch (error) {
       console.warn('Firestore addChargingStation failed, cached station locally:', error);
+      newStation.syncStatus = 'local';
     }
 
     return newStation;

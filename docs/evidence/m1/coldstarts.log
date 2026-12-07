@@ -1,0 +1,25 @@
+=== Kaltstart 1 (02:27:43) ===
+Start 1: OK - PID 6275
+  Activity:   * Task{27843ff #8 type=standard A=10190:app.derwegweiser.navi U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    topResumedActivity=ActivityRecord{19c8f1e u0 app.derwegweiser.navi/.MainActivity t8}
+    * Hist  #0: ActivityRecord{19c8f1e u0 app.derwegweiser.navi/.MainActivity t8}
+=== Kaltstart 2 (02:28:07) ===
+Start 2: OK - PID 6522
+  Activity:   * Task{8d9bc5c #9 type=standard A=10190:app.derwegweiser.navi U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    topResumedActivity=ActivityRecord{c36acf u0 app.derwegweiser.navi/.MainActivity t9}
+    * Hist  #0: ActivityRecord{c36acf u0 app.derwegweiser.navi/.MainActivity t9}
+=== Kaltstart 3 (02:28:30) ===
+Start 3: OK - PID 6667
+  Activity:   * Task{8a57aad #10 type=standard A=10190:app.derwegweiser.navi U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    topResumedActivity=ActivityRecord{a62dbc4 u0 app.derwegweiser.navi/.MainActivity t10}
+    * Hist  #0: ActivityRecord{a62dbc4 u0 app.derwegweiser.navi/.MainActivity t10}
+=== Kaltstart 4 (02:28:53) ===
+Start 4: OK - PID 6824
+  Activity:   * Task{c54805 #11 type=standard A=10190:app.derwegweiser.navi U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    topResumedActivity=ActivityRecord{506a77c u0 app.derwegweiser.navi/.MainActivity t11}
+    * Hist  #0: ActivityRecord{506a77c u0 app.derwegweiser.navi/.MainActivity t11}
+=== Kaltstart 5 (02:29:17) ===
+Start 5: OK - PID 6973
+  Activity:   * Task{3548c2d #12 type=standard A=10190:app.derwegweiser.navi U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    topResumedActivity=ActivityRecord{c054344 u0 app.derwegweiser.navi/.MainActivity t12}
+    * Hist  #0: ActivityRecord{c054344 u0 app.derwegweiser.navi/.MainActivity t12}

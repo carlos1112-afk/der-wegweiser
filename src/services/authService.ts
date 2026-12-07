@@ -22,11 +22,17 @@ export class AuthService {
 
   static {
     try {
-      if (auth && typeof onAuthStateChanged === 'function') {
-        onAuthStateChanged(auth, (user) => {
+      // Guard: ohne VITE_FIREBASE_API_KEY bleibt `auth` der Stub
+      // {currentUser:null} aus src/firebase.ts (siehe docs/evidence/m1/auth-rootcause.md).
+      // Der Stub ist keine Auth-Instanz (kein .app), daher Listener überspringen
+      // statt einen TypeError auszulösen.
+      if (auth && typeof (auth as { app?: unknown }).app !== 'undefined') {
+        onAuthStateChanged(auth as Parameters<typeof onAuthStateChanged>[0], (user) => {
           AuthService.currentUser = user;
           AuthService.listeners.forEach((cb) => cb(user));
         });
+      } else {
+        console.warn('[AuthService] Auth not initialized, skipping onAuthStateChanged');
       }
     } catch (err) {
       console.warn('[AuthService] Auth state listener initialization deferred:', err);
