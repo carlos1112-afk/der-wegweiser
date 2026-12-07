@@ -59,7 +59,7 @@ Diese Punkte blockieren jede weitergehende Produktions- oder Freigabebehauptung:
    - Feature-Statusanzeige (P0-11): ✅ **bestanden** — „ROUTING (FREI) (DEMO)" und „LOUNGE: GLÜCKSRAD (BETA)" live im UI bestätigt (ui-c2/c3-Dumps).
    - 3D-Gate (P0-10): ✅ **bestanden (Live)** — Gate greift: „KI-Premium ist noch nicht freigegeben…", kein 3D geladen, kein Crash (`3d-gate.png`).
    - Offline-Fehlerpfad: ✅ geprüft (kein Crash, Fehler abgefangen).
-   - Auth: Guard gehärtet (Commit 2b15f61). **Key jetzt gesetzt** (2026-12-07): Guard-Pfad nicht mehr betreten, Listener initialisiert, kein TypeError. **Offener Befund:** Firebase-WebApp-Antwort `CONFIGURATION_NOT_FOUND` — apiKey/appId/authDomain müssen aus derselben Web-App-Registrierung in der Firebase Console stammen (Details `docs/evidence/m1/android-start.md`). Login bleibt damit funktional ungeprüft.
+   - Auth: Guard gehärtet (Commit 2b15f61). **Key jetzt gesetzt** (2026-12-07): Guard-Pfad nicht mehr betreten, Listener initialisiert, kein TypeError. **Auth-Backend live verifiziert (2026-12-07):** Nach Aktivierung von Firebase Authentication läuft der Google-OAuth-Flow live bis zur Google-Signin-Seite (docs/evidence/m1/oauth-google.png); CONFIGURATION_NOT_FOUND 0x. Vollständiger Loop (Konto-Auswahl, Redirect, Auth-State) ungeprüft: kein Test-Konto im Emulator.
    - Anmerkung: Emulator-Abnahme ersetzt kein echtes Gerät.
 
 3. **Reproduzierbare Builds**

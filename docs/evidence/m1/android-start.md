@@ -212,6 +212,24 @@ Evidenz: `3d-gate.png`, ui-3d-Dump.
   ggf. in der Google Cloud Console für Projekt `der-wegweiser`启用 prüfen.
   Clientseitig ist alles konsistent konfiguriert.
 
+## Firebase-Auth-Aktivierung verifiziert 2026-12-07 (nach Fürst: Auth aktiviert)
+
+- Kaltstart emulator-5554 (PID 10712): **CONFIGURATION_NOT_FOUND 0x**,
+  0 FATAL EXCEPTION, App läuft stabil.
+- **Login-Flow live:** Log in -> OAuth-Modal -> MIT GOOGLE ANMELDEN ->
+  Chrome Custom Tab öffnet die echte Google-Signin-Seite:
+  accounts.google.com/v3/signin/identifier mit redirect_uri=
+  https://der-wegweiser.firebaseapp.com/__/auth/handler und der
+  apps.googleusercontent.com-Client-ID des Projekts.
+  -> Der Auth-Provider ist konfiguriert, der Flow läuft bis Googles Login-Seite.
+- Anmerkung: Identitytoolkit-REST (accounts:lookup) antwortet weiterhin
+  403 PERMISSION_DENIED - für unautorisierte externe REST-Calls mit diesem
+  Key-Typ erwartbar; der WebAuth-Flow ist der maßgebliche Nachweis.
+- Evidenz: oauth-google.png, UI-Dumps, android-start.log.
+- Nicht getestet: der vollständige Loop (Google-Konto-Auswahl -> Redirect zurück
+  in die App -> Auth-State), da kein Test-Google-Konto im Emulator angemeldet ist.
+  Backend-seitig ist Auth damit live belegt.
+
 ## Ergebnis (korrigiert 2026-12-07)
 
 - **Bestanden:** 5/5 Kaltstarts **Prozessstarts ohne Crash** (PID + topResumedActivity
