@@ -1,14 +1,14 @@
 npm notice run der-wegweiser@0.0.0 npx
 npm notice run 'cap' sync android
-✔ Copying web assets from dist to android/app/src/main/assets/public in 73.76ms
-✔ Creating capacitor.config.json in android/app/src/main/assets in 38.86ms
-✔ copy android in 138.93ms
-✔ Updating Android plugins in 3.61ms
+✔ Copying web assets from dist to android/app/src/main/assets/public in 60.23ms
+✔ Creating capacitor.config.json in android/app/src/main/assets in 688.57μs
+✔ copy android in 83.31ms
+✔ Updating Android plugins in 4.46ms
 [info] Found 5 Capacitor plugins for android:
        @capacitor-community/bluetooth-le@8.3.0
        @capacitor/filesystem@8.1.4
        @capacitor/geolocation@8.2.2
        @capacitor/local-notifications@8.3.1
        @capacitor/push-notifications@8.1.2
-✔ update android in 82.65ms
-[info] Sync finished in 0.253s
+✔ update android in 86.84ms
+[info] Sync finished in 0.209s

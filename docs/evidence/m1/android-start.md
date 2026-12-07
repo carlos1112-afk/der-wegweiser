@@ -166,6 +166,32 @@ Kostenlose Zielplanung bleibt separat verfügbar." Kein 3D/Cesium geladen,
 App läuft weiter (PID 9092), 0 FATAL EXCEPTION.
 Evidenz: `3d-gate.png`, ui-3d-Dump.
 
+## Firebase-Key-Verifizierung 2026-12-07 (nach Key-Eintrag durch den Fürsten)
+
+- `.env`: `VITE_FIREBASE_API_KEY` (Länge 39) und `VITE_FIREBASE_APP_ID` (Länge 41)
+  jetzt gesetzt (nur Längen/Namen geprüft, keine Werte ausgewertet).
+- Rebuild: `index-4JiwTHa7.js`, Chunk `firebase-B3PqnziS.js` mit gebackten
+  Env-Werten (apiKey LEN39, appId LEN41 im Chunk verifiziert).
+- Gradle: BUILD SUCCESSFUL (18 s), APK enthält neuen Chunk.
+- Live auf emulator-5554 (Install + Kaltstart, PID 10051):
+  - **„Auth not initialized, skipping" 0×** — der Guard-Pfad wird nicht mehr betreten,
+    `getAuth` initialisiert, da apiKey gesetzt.
+  - **`onAuthStateChanged is not a function` 0×.**
+  - 0 FATAL EXCEPTION, App läuft stabil.
+  - WebAuth-Flow aktiv: Request an `der-wegweiser.firebaseapp.com/__/auth/iframe.js`.
+- **Neuer Befund (Konfiguration, kein Code-Bug):** Firebase Auth iframe antwortet
+  `CONFIGURATION_NOT_FOUND` (HTTP 400):
+  `File: https://der-wegweiser.firebaseapp.com/__/auth/iframe.js - Msg: {"error":{"code":400,"message":"CONFIGURATION_NOT_FOUND"...}}`
+  Die Web-App-Konfiguration (authDomain `der-wegweiser.firebaseapp.com` / appId)
+  existiert so in der Firebase-Projekt-Konsole nicht. Der Key allein reicht nicht:
+  Es braucht die **korrekte Web-App-Registrierung** (apiKey + appId + authDomain
+  müssen zusammen aus derselben Web-App in der Firebase Console stammen).
+  Zusätzlich fehlen in `.env` `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_STORAGE_BUCKET`,
+  `VITE_FIREBASE_MESSAGING_SENDER_ID` (Default-Domäne wird Used).
+  Anmerkung: `FirebaseApp: Default FirebaseApp failed to initialize` im logcat ist
+  der native Android-Provider (google-services-Plugin) und für den Web/JS-Flow
+  der Capacitor-App irrelevant.
+
 ## Ergebnis (korrigiert 2026-12-07)
 
 - **Bestanden:** 5/5 Kaltstarts **Prozessstarts ohne Crash** (PID + topResumedActivity
