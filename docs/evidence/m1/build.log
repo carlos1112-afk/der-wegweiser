@@ -13,29 +13,29 @@ dist/assets/contracts-C-sDdJzs.js                0.31 kB │ gzip:   0.25 kB
 dist/assets/definitions-DlpntO5o.js              0.35 kB │ gzip:   0.25 kB
 dist/assets/rolldown-runtime-hePW80VL.js         0.71 kB │ gzip:   0.42 kB
 dist/assets/web-CA24ANZ5.js                      2.08 kB │ gzip:   0.85 kB
-dist/assets/firebase-x9Hqn02i.js                 2.43 kB │ gzip:   1.20 kB
-dist/assets/AnticipationModal-C6vQoojt.js        2.98 kB │ gzip:   1.41 kB
-dist/assets/EmergencyRangeModal-8mNrD4RL.js      4.21 kB │ gzip:   1.61 kB
+dist/assets/firebase-DRrmPRfM.js                 2.16 kB │ gzip:   1.03 kB
+dist/assets/AnticipationModal-BSJCrnjV.js        2.98 kB │ gzip:   1.41 kB
+dist/assets/EmergencyRangeModal-BFPMUUsN.js      4.21 kB │ gzip:   1.61 kB
 dist/assets/web-B5hvq7_O.js                      4.43 kB │ gzip:   1.28 kB
 dist/assets/consentService-BRdChRPw.js           4.56 kB │ gzip:   1.95 kB
-dist/assets/CesiumPremiumCanvas-O4VJyjES.js      5.26 kB │ gzip:   2.37 kB
-dist/assets/StationReviewModal-CIVPyeVP.js       7.16 kB │ gzip:   2.43 kB
-dist/assets/web-MDnktvNy.js                      7.68 kB │ gzip:   2.25 kB
+dist/assets/CesiumPremiumCanvas-C7tOB7Dg.js      5.26 kB │ gzip:   2.37 kB
+dist/assets/StationReviewModal-BmY2oPhd.js       7.16 kB │ gzip:   2.43 kB
+dist/assets/web-B09HAQAF.js                      7.68 kB │ gzip:   2.25 kB
 dist/assets/dist-CmmY6pGV.js                     7.75 kB │ gzip:   3.09 kB
-dist/assets/VoiceSettingsModal-ydHlE0AI.js       7.84 kB │ gzip:   2.05 kB
-dist/assets/RideSummaryModal-BC9x7B2c.js         7.84 kB │ gzip:   2.76 kB
+dist/assets/VoiceSettingsModal-CjAPNV7G.js       7.84 kB │ gzip:   2.05 kB
+dist/assets/RideSummaryModal-B7uyDcst.js         7.84 kB │ gzip:   2.76 kB
 dist/assets/web-BgpKSudb.js                      8.47 kB │ gzip:   2.82 kB
-dist/assets/AuthModal-BTD4tpyG.js                8.48 kB │ gzip:   2.45 kB
-dist/assets/GpxImportModal-BfnQsNzG.js           9.04 kB │ gzip:   3.36 kB
-dist/assets/ScannerModal-CUducZg2.js             9.95 kB │ gzip:   3.20 kB
-dist/assets/ConsentModal-OTxO1B3R.js            10.34 kB │ gzip:   2.87 kB
-dist/assets/BoschConnectModal-DQXTUwuV.js       12.61 kB │ gzip:   3.97 kB
-dist/assets/LegalModal-B6r8MXlk.js              19.97 kB │ gzip:   6.77 kB
-dist/assets/AnalyticsModal-D7ZXEOy5.js          20.48 kB │ gzip:   6.10 kB
-dist/assets/LoungeModal-5c-GfPU_.js             43.16 kB │ gzip:  10.96 kB
+dist/assets/AuthModal-BJbOvSfc.js                8.48 kB │ gzip:   2.45 kB
+dist/assets/GpxImportModal-B0M3HPu6.js           9.04 kB │ gzip:   3.36 kB
+dist/assets/ScannerModal-Cj64O9fa.js             9.95 kB │ gzip:   3.20 kB
+dist/assets/ConsentModal-DE3sZUUb.js            10.34 kB │ gzip:   2.87 kB
+dist/assets/BoschConnectModal-fR4UTwlu.js       12.61 kB │ gzip:   3.97 kB
+dist/assets/LegalModal-DTAfO9LL.js              19.97 kB │ gzip:   6.77 kB
+dist/assets/AnalyticsModal-BFFm9Mht.js          20.48 kB │ gzip:   6.10 kB
+dist/assets/LoungeModal-j_JMMNvB.js             43.16 kB │ gzip:  10.97 kB
 dist/assets/vendor-react-QguZ9A_Q.js           259.87 kB │ gzip:  82.94 kB
-dist/assets/index-BJYno97f.js                  302.98 kB │ gzip:  91.45 kB
+dist/assets/index-BLNluGNJ.js                  300.67 kB │ gzip:  90.79 kB
 dist/assets/vendor-firebase-Bjv7IcZc.js        599.92 kB │ gzip: 177.53 kB
 dist/assets/vendor-map-B4OGP79v.js           1,036.54 kB │ gzip: 280.77 kB
 
-✓ built in 1.25s
+✓ built in 711ms
