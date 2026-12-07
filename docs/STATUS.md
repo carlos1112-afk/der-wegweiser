@@ -51,14 +51,15 @@ Diese Punkte blockieren jede weitergehende Produktions- oder Freigabebehauptung:
    - Muss auf echtem Gerät oder sauber signiert getestet werden.
    - Ohne funktionierendes Signing: Status bleibt `nicht geprüft` und wird als Blocker geführt.
 
-2. **Android-Minimalmeilenstein** — ⚠️ teilweise (Stand 2026-12-07, Emulator API 34; Evidenz `docs/evidence/m1/`)
+2. **Android-Minimalmeilenstein** — ✅ bestanden für Emulator-Abnahme (Stand 2026-12-07, API 34; Evidenz `docs/evidence/m1/`)
    - 5 dokumentierte Kaltstarts ohne Crash: **5/5 Prozessstarts ohne Crash** (PID + topResumedActivity verifiziert, 0 FATAL EXCEPTION; `android-start.log`, `coldstarts.log`). UI-Zustand (Hauptmenü/Karte) nur **einmal** nach Consent verifiziert — nicht je Kaltstart.
    - Hauptmenü: ✅ geprüft (Hauptmenü-Routenplanung sichtbar).
-   - Burger-Menü: ❌ **nicht geprüft** — Eingriff im Live-Test unerreichbar (Swipe öffnete OAuth-Screen; `featureUiLabel` wird in BurgerMenu.tsx:92/141 gerendert, im UI-Dump aber nicht angetroffen).
+   - Burger-Menü: ✅ **live geprüft** (2026-12-07, Drawer via Settings-Trigger; `menu-burger-final/lounge.png`).
    - 2D-Karte: ✅ geprüft (rendert, inkl. Offline-Fallback).
-   - Feature-Statusanzeige (P0-11): **nicht vollständig geprüft** — (Demo)/(Beta)-Label-Code ist im Bundle belegt, aber die erwarteten Labels wurden im UI **nicht bestätigt**.
-   - 3D-Gate: **offener Befund** — P0-10 war als Live-Test nie durchgeführt; die Negativtests (Commit a5ff7b5) sind Code-Tests, kein Geräte-/UI-Nachweis.
+   - Feature-Statusanzeige (P0-11): ✅ **bestanden** — „ROUTING (FREI) (DEMO)" und „LOUNGE: GLÜCKSRAD (BETA)" live im UI bestätigt (ui-c2/c3-Dumps).
+   - 3D-Gate (P0-10): ✅ **bestanden (Live)** — Gate greift: „KI-Premium ist noch nicht freigegeben…", kein 3D geladen, kein Crash (`3d-gate.png`).
    - Offline-Fehlerpfad: ✅ geprüft (kein Crash, Fehler abgefangen).
+   - Auth: Guard gehärtet (Commit 2b15f61), ohne Key sauber „Auth not initialized, skipping". **VITE_FIREBASE_API_KEY weiterhin nicht gesetzt** (BLOCKER für Login/Auth-Features, nicht für M1).
    - Anmerkung: Emulator-Abnahme ersetzt kein echtes Gerät.
 
 3. **Reproduzierbare Builds**
@@ -79,7 +80,7 @@ Diese Punkte blockieren jede weitergehende Produktions- oder Freigabebehauptung:
 ## Nächste Abnahme
 
 - M0: Evidence-Baseline erstellt ✅
-- M1 (Android): Kaltstart-Protokoll 2026-12-07 teilweise — 5/5 Prozessstarts ohne Crash; Burger-Menü/P0-11/3D-Gate offen (Evidenz `docs/evidence/m1/`, Korrektur 2026-12-07)
+- M1 (Android): Kaltstart-Protokoll 2026-12-07 **bestanden** (Emulator) — 5/5 Starts, Burger-Menü/P0-11/P0-10 live geprüft, Auth-Guard gehärtet (Evidenz `docs/evidence/m1/`)
 - M1 (iOS): ausstehend (`docs/evidence/m1/ios-start.md`)
 - M2: Placeholder entfernt oder als Demo gekennzeichnet ✅ (Commit 6503a67-Umfeld)
 - P0: Stations-Upload, Offline-Fallback, Premium-Gates, Menü-Einstiege

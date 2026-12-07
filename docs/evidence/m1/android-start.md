@@ -124,6 +124,48 @@ der Stub `{currentUser:null}` → modularer Listener wirft TypeError (abgefangen
 Keine doppelten firebase-Versionen, kein Compat/Modular-Mix, kein Fix
 implementiert (Auftragsregel).
 
+## M1-Wiederholung 2026-12-07 nach Auth-Guard (Commit 2b15f61)
+
+### Auth-Guard live verifiziert
+
+Neuer Build `index-BoKjc8GS.js`, installiert auf emulator-5554.
+logcat bei Kaltstart:
+
+```
+W/Capacitor/Console: [AuthService] Auth not initialized, skipping onAuthStateChanged
+```
+
+Kein `onAuthStateChanged is not a function` mehr (3× „Auth not initialized" im
+`android-start.log`). 0 FATAL EXCEPTION. App läuft (PID erhalten).
+
+### Burger-Menü (P0-11) — live getestet
+
+Burger-Drawer erreichbar über den Settings-Trigger oben rechts
+(`onOpenSettings={() => setMainMenuOpen(true)}`, App.tsx:562; ui-b4/c2-Dumps).
+**Hinweis für spätere Tester:** Der linke Edge-Swipe und ein Tap auf das
+Menu-Icon im Karten-Viewport öffnen das OAuth-Modal (Login), nicht den Drawer.
+Der Settings-Button im Hauptmenü (274,38) ist der zuverlässige Trigger.
+
+Sichtbare Labels im Drawer (uiautomator, ui-c2/c3):
+
+| Label | Erwartet | Ist | Befund |
+|---|---|---|---|
+| Routing (Frei) | `(Demo)` | **„ROUTING (FREI) (DEMO)"** | ✅ korrekt |
+| Lounge Glücksrad | `(Beta)` | **„LOUNGE: GLÜCKSRAD (BETA)"** | ✅ korrekt |
+| KI-Heute-Tour | nicht freigeschaltet | „KI-ROUTENPLANUNG FÜR HEUTE DERZEIT NOCH NICHT FREIGESCHALTET" | ✅ ehrlich |
+| Erweiterte Planung | Premium-Gate | „ERWEITERTE ROUTENPLANUNG (PREMIUM) PREMIUMPLANUNG DERZEIT NOCH NICHT FREIGESCHALTET" | ✅ ehrlich |
+| DEMO-FAHRT | Demo-Kennzeichnung | „DEMO-FAHRT" sichtbar | ✅ |
+
+Evidenz: `menu-burger-final.png`, `menu-burger-lounge.png`, `menu-burger-bottom.png`.
+
+### 3D-Gate (P0-10) — live getestet
+
+3D-Button sichtbar („3D-Terrain umschalten", Karten-Steuerung). Tap auf
+(287,351) → **Gate greift:** Meldung „KI-Premium ist noch nicht freigegeben.
+Kostenlose Zielplanung bleibt separat verfügbar." Kein 3D/Cesium geladen,
+App läuft weiter (PID 9092), 0 FATAL EXCEPTION.
+Evidenz: `3d-gate.png`, ui-3d-Dump.
+
 ## Ergebnis (korrigiert 2026-12-07)
 
 - **Bestanden:** 5/5 Kaltstarts **Prozessstarts ohne Crash** (PID + topResumedActivity
