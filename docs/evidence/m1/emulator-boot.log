@@ -105,3 +105,13 @@ INFO         | Boot completed in 48237 ms
 INFO         | Increasing screen off timeout, logcat buffer size to 2M.
 ERROR        | Failed to find ColorBuffer: 260
 ERROR        | Failed to bind to texture: invalid color buffer.
+INFO         | Created VkInstance:0x55e4a2d08800 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55e4b5c8c000 for application:'Chromium' instance:0x55e4a2d08800. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Wait for emulator (pid 220008) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+
+WARNING      | Not saving state: current state does not support snapshotting. Reason: UNSUPPORTED_VK_APP
+INFO         | Deleting snapshot default_boot
+INFO         | Saving snapshot 'default_boot' took 121 ms
+INFO         | removeAll
+INFO         | Destroyed VkDevice:0x55e4b5c8c000
+INFO         | Destroyed VkInstance:0x55e4a2d08800 for application:'Chromium' engine:''.
