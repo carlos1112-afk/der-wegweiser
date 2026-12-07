@@ -1,0 +1,65 @@
+npm notice run der-wegweiser@0.0.0 npx
+npm notice run 'firebase' deploy --only functions --project der-wegweiser --non-interactive --force
+
+=== Deploying to 'der-wegweiser'...
+
+i  deploying functions
+Running command: npm --prefix "$RESOURCE_DIR" run build
+npm notice run functions@1.0.0 build
+npm notice run tsc
+✔  functions: Finished running predeploy script.
+i  functions: preparing codebase default for deployment
+i  functions: ensuring required API cloudfunctions.googleapis.com is enabled...
+i  functions: ensuring required API cloudbuild.googleapis.com is enabled...
+i  artifactregistry: ensuring required API artifactregistry.googleapis.com is enabled...
+i  functions: Loaded environment variables from functions/.env.der-wegweiser
+i  functions: Loading and analyzing source code for codebase default to determine what to deploy
+Serving at port 8230
+
+i  extensions: ensuring required API firebaseextensions.googleapis.com is enabled...
+i  functions: Loaded environment variables from functions/.env.der-wegweiser
+i  functions: preparing functions directory for uploading...
+i  functions: packaged /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/functions (353.98 KB) for uploading
+i  functions: ensuring required API cloudtasks.googleapis.com is enabled...
+i  functions: ensuring required API cloudscheduler.googleapis.com is enabled...
+i  functions: ensuring required API run.googleapis.com is enabled...
+i  functions: ensuring required API eventarc.googleapis.com is enabled...
+i  functions: ensuring required API pubsub.googleapis.com is enabled...
+i  functions: ensuring required API storage.googleapis.com is enabled...
+i  functions: generating the service identity for pubsub.googleapis.com...
+i  functions: generating the service identity for eventarc.googleapis.com...
+i  functions: ensuring required API secretmanager.googleapis.com is enabled...
+i  functions: Skipping the deploy of unchanged functions.
+✔  functions[deleteAccountData(europe-west3)] Skipped (No changes detected)
+✔  functions[redeemVoucher(europe-west3)] Skipped (No changes detected)
+✔  functions[issueGoogleMapsKey(europe-west3)] Skipped (No changes detected)
+✔  functions[issueCesiumIonToken(europe-west3)] Skipped (No changes detected)
+✔  functions[computeRoute(europe-west3)] Skipped (No changes detected)
+✔  functions[getTokenQuizChallenge(europe-west3)] Skipped (No changes detected)
+✔  functions[submitTokenQuizAnswer(europe-west3)] Skipped (No changes detected)
+✔  functions[getTokenWheelStatus(europe-west3)] Skipped (No changes detected)
+✔  functions[spinTokenWheel(europe-west3)] Skipped (No changes detected)
+✔  functions[aiProxy(europe-west3)] Skipped (No changes detected)
+✔  functions[indexPoiDestination(europe-west3)] Skipped (No changes detected)
+✔  functions[indexChargingStationDestination(europe-west3)] Skipped (No changes detected)
+✔  functions[indexChargingStationV2Destination(europe-west3)] Skipped (No changes detected)
+✔  functions[searchPlaces(europe-west3)] Skipped (No changes detected)
+✔  functions[computeFreeRoute(europe-west3)] Skipped (No changes detected)
+✔  functions[getRoutingCapabilities(europe-west3)] Skipped (No changes detected)
+✔  functions[quotePremiumRoute(europe-west3)] Skipped (No changes detected)
+✔  functions[getPremiumRouteResult(europe-west3)] Skipped (No changes detected)
+✔  functions[getPremiumRouteCandidate(europe-west3)] Skipped (No changes detected)
+✔  functions[listPremiumRouteArchive(europe-west3)] Skipped (No changes detected)
+✔  functions[cancelPremiumRoute(europe-west3)] Skipped (No changes detected)
+✔  functions[dispatchPendingPremiumRouteOutbox(europe-west3)] Skipped (No changes detected)
+✔  functions[reconcileExpiredPremiumRoutes(europe-west3)] Skipped (No changes detected)
+✔  functions[cleanupExpiredRouteArtifacts(europe-west3)] Skipped (No changes detected)
+✔  functions[createPremiumRoute(europe-west3)] Skipped (No changes detected)
+✔  functions[processPremiumRoute(europe-west3)] Skipped (No changes detected)
+⚠  functions: No cleanup policy detected for repositories in europe-west3. This may result in a small monthly bill as container images accumulate over time.
+i  functions: Configuring cleanup policy for repository in europe-west3. Images older than 1 days will be automatically deleted.
+i  functions: Configured cleanup policy for repository in europe-west3.
+
+✔  Deploy complete!
+
+Project Console: https://console.firebase.google.com/project/der-wegweiser/overview

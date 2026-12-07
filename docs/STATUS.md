@@ -77,6 +77,13 @@ Diese Punkte blockieren jede weitergehende Produktions- oder Freigabebehauptung:
    - Premium-/3D-Zugriff ohne Auth/Entitlement muss abgelehnt werden.
    - Unverbundene Menüeinstiege müssen verbunden, deaktiviert oder klar als Demo markiert sein.
 
+6. **Live-Routing (Stand 2026-12-07):** Firebase Functions sind deployed
+   (`docs/evidence/deploy/`),computeFreeRoute erreichbar. Der Live-Route-Test läuft
+   bis zum Server, wird aber vom App-Check-Gate abgewiesen („Unauthenticated"):
+   `VITE_APPCHECK_SITE_KEY` fehlt im Client. Fail-closed korrekt. `routingFree`
+   bleibt `demo`, bis der App-Check-Key gesetzt und der Test grün ist
+   (`docs/evidence/deploy/live-route-verification.md`).
+
 ## Nächste Abnahme
 
 - M0: Evidence-Baseline erstellt ✅

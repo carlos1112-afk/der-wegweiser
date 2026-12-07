@@ -1,0 +1,21 @@
+npm notice run der-wegweiser@0.0.0 npx
+npm notice run 'firebase' deploy --only hosting --project der-wegweiser --non-interactive
+
+=== Deploying to 'der-wegweiser'...
+
+i  deploying hosting
+i  hosting[der-wegweiser]: beginning deploy...
+i  hosting[der-wegweiser]: found 384 files in dist
+i  hosting: adding files to version [0/384] (0%)
+i  hosting: uploading new files [151/277] (54%)
+i  hosting: upload complete
+✔  hosting[der-wegweiser]: file upload complete
+i  hosting[der-wegweiser]: finalizing version...
+✔  hosting[der-wegweiser]: version finalized
+i  hosting[der-wegweiser]: releasing new version...
+✔  hosting[der-wegweiser]: release complete
+
+✔  Deploy complete!
+
+Project Console: https://console.firebase.google.com/project/der-wegweiser/overview
+Hosting URL: https://der-wegweiser.web.app
