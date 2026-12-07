@@ -80,21 +80,21 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-filesystem:processDebugManifest UP-TO-DATE
 > Task :capacitor-geolocation:extractDeepLinksDebug UP-TO-DATE
 > Task :capacitor-geolocation:processDebugManifest UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:processDebugManifest
 > Task :capacitor-local-notifications:extractDeepLinksDebug UP-TO-DATE
 > Task :capacitor-local-notifications:processDebugManifest UP-TO-DATE
 > Task :capacitor-push-notifications:extractDeepLinksDebug UP-TO-DATE
 > Task :capacitor-push-notifications:processDebugManifest UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
 > Task :capacitor-android:compileDebugLibraryResources UP-TO-DATE
 > Task :capacitor-android:parseDebugLocalResources UP-TO-DATE
 > Task :capacitor-android:generateDebugRFile UP-TO-DATE
 > Task :capacitor-community-bluetooth-le:compileDebugLibraryResources UP-TO-DATE
 > Task :capacitor-community-bluetooth-le:parseDebugLocalResources UP-TO-DATE
 > Task :capacitor-community-bluetooth-le:generateDebugRFile UP-TO-DATE
-> Task :capacitor-cordova-android-plugins:processDebugManifest
 > Task :capacitor-cordova-android-plugins:compileDebugLibraryResources
-> Task :app:processDebugMainManifest UP-TO-DATE
-> Task :app:processDebugManifest UP-TO-DATE
-> Task :app:processDebugManifestForPackage UP-TO-DATE
 > Task :capacitor-filesystem:compileDebugLibraryResources UP-TO-DATE
 > Task :capacitor-filesystem:parseDebugLocalResources UP-TO-DATE
 > Task :capacitor-filesystem:generateDebugRFile UP-TO-DATE
@@ -104,10 +104,10 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-local-notifications:compileDebugLibraryResources UP-TO-DATE
 > Task :capacitor-local-notifications:parseDebugLocalResources UP-TO-DATE
 > Task :capacitor-local-notifications:generateDebugRFile UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:parseDebugLocalResources
 > Task :capacitor-push-notifications:compileDebugLibraryResources UP-TO-DATE
 > Task :capacitor-push-notifications:parseDebugLocalResources UP-TO-DATE
 > Task :capacitor-push-notifications:generateDebugRFile UP-TO-DATE
-> Task :capacitor-cordova-android-plugins:parseDebugLocalResources
 > Task :capacitor-android:javaPreCompileDebug UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:generateDebugRFile
 > Task :capacitor-android:compileDebugJavaWithJavac UP-TO-DATE
@@ -123,10 +123,10 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-filesystem:compileDebugKotlin UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:compileDebugJavaWithJavac NO-SOURCE
 > Task :capacitor-filesystem:javaPreCompileDebug UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:bundleLibCompileToJarDebug
 > Task :capacitor-filesystem:compileDebugJavaWithJavac NO-SOURCE
 > Task :capacitor-filesystem:bundleLibCompileToJarDebug UP-TO-DATE
 > Task :capacitor-geolocation:checkKotlinGradlePluginConfigurationErrors SKIPPED
-> Task :capacitor-cordova-android-plugins:bundleLibCompileToJarDebug
 > Task :capacitor-geolocation:compileDebugKotlin UP-TO-DATE
 > Task :capacitor-geolocation:javaPreCompileDebug UP-TO-DATE
 > Task :capacitor-geolocation:compileDebugJavaWithJavac NO-SOURCE
@@ -177,10 +177,10 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-geolocation:bundleLibRuntimeToJarDebug UP-TO-DATE
 > Task :capacitor-local-notifications:bundleLibRuntimeToJarDebug UP-TO-DATE
 > Task :capacitor-push-notifications:bundleLibRuntimeToJarDebug UP-TO-DATE
-> Task :app:compressDebugAssets
 > Task :capacitor-android:bundleLibRuntimeToJarDebug UP-TO-DATE
-> Task :capacitor-cordova-android-plugins:bundleLibRuntimeToJarDebug
+> Task :app:compressDebugAssets
 > Task :app:desugarDebugFileDependencies UP-TO-DATE
+> Task :capacitor-cordova-android-plugins:bundleLibRuntimeToJarDebug
 > Task :app:dexBuilderDebug UP-TO-DATE
 > Task :app:processDebugJavaRes NO-SOURCE
 > Task :capacitor-android:processDebugJavaRes NO-SOURCE
@@ -188,8 +188,8 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-cordova-android-plugins:processDebugJavaRes NO-SOURCE
 > Task :capacitor-filesystem:processDebugJavaRes UP-TO-DATE
 > Task :capacitor-geolocation:processDebugJavaRes UP-TO-DATE
-> Task :capacitor-local-notifications:processDebugJavaRes UP-TO-DATE
 > Task :app:mergeDebugGlobalSynthetics UP-TO-DATE
+> Task :capacitor-local-notifications:processDebugJavaRes UP-TO-DATE
 > Task :capacitor-push-notifications:processDebugJavaRes NO-SOURCE
 > Task :app:mergeDebugJavaResource UP-TO-DATE
 > Task :app:checkDebugDuplicateClasses UP-TO-DATE
@@ -205,8 +205,8 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :app:mergeDebugJniLibFolders UP-TO-DATE
 > Task :capacitor-android:mergeDebugJniLibFolders UP-TO-DATE
 > Task :capacitor-android:mergeDebugNativeLibs NO-SOURCE
-> Task :capacitor-android:copyDebugJniLibsProjectOnly UP-TO-DATE
 > Task :app:mergeLibDexDebug UP-TO-DATE
+> Task :capacitor-android:copyDebugJniLibsProjectOnly UP-TO-DATE
 > Task :capacitor-community-bluetooth-le:mergeDebugJniLibFolders UP-TO-DATE
 > Task :capacitor-community-bluetooth-le:mergeDebugNativeLibs NO-SOURCE
 > Task :capacitor-community-bluetooth-le:copyDebugJniLibsProjectOnly UP-TO-DATE
@@ -256,9 +256,9 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-community-bluetooth-le:syncDebugLibJars UP-TO-DATE
 > Task :capacitor-community-bluetooth-le:bundleDebugAar UP-TO-DATE
 > Task :capacitor-community-bluetooth-le:assembleDebug UP-TO-DATE
-> Task :capacitor-cordova-android-plugins:checkDebugAarMetadata
 > Task :capacitor-cordova-android-plugins:stripDebugDebugSymbols NO-SOURCE
 > Task :capacitor-cordova-android-plugins:copyDebugJniLibsProjectAndLocalJars
+> Task :capacitor-cordova-android-plugins:checkDebugAarMetadata
 > Task :capacitor-cordova-android-plugins:extractDebugAnnotations
 > Task :capacitor-cordova-android-plugins:extractDeepLinksForAarDebug UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:mergeDebugGeneratedProguardFiles UP-TO-DATE
@@ -272,13 +272,13 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :capacitor-filesystem:extractDeepLinksForAarDebug UP-TO-DATE
 > Task :capacitor-filesystem:mergeDebugGeneratedProguardFiles UP-TO-DATE
 > Task :capacitor-filesystem:mergeDebugConsumerProguardFiles UP-TO-DATE
-> Task :capacitor-filesystem:prepareDebugArtProfile UP-TO-DATE
-> Task :capacitor-filesystem:prepareLintJarForPublish UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:mergeDebugJavaResource
-> Task :capacitor-filesystem:mergeDebugJavaResource UP-TO-DATE
+> Task :capacitor-filesystem:prepareDebugArtProfile UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:syncDebugLibJars
 > Task :capacitor-cordova-android-plugins:bundleDebugAar
 > Task :capacitor-cordova-android-plugins:assembleDebug
+> Task :capacitor-filesystem:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-filesystem:mergeDebugJavaResource UP-TO-DATE
 > Task :capacitor-filesystem:syncDebugLibJars UP-TO-DATE
 > Task :capacitor-filesystem:bundleDebugAar UP-TO-DATE
 > Task :capacitor-filesystem:assembleDebug UP-TO-DATE
@@ -325,5 +325,5 @@ WARNING: Using flatDir should be avoided because it doesn't support any meta-dat
 > Task :app:createDebugApkListingFileRedirect UP-TO-DATE
 > Task :app:assembleDebug
 
-BUILD SUCCESSFUL in 18s
+BUILD SUCCESSFUL in 20s
 249 actionable tasks: 27 executed, 222 up-to-date

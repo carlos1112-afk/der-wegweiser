@@ -192,6 +192,26 @@ Evidenz: `3d-gate.png`, ui-3d-Dump.
   der native Android-Provider (google-services-Plugin) und für den Web/JS-Flow
   der Capacitor-App irrelevant.
 
+## Konsistenter Config-Block 2026-12-07 (Console-Werte des Fürsten)
+
+- `.env` auf den vollständigen Console-Block gesetzt: apiKey (LEN39), appId (LEN41),
+  authDomain (LEN29), projectId, storageBucket (LEN33), messagingSenderId (LEN12),
+  measurementId (LEN12). Vorher inkonsistent: APP_ID LEN66 (falscher/alter Wert).
+- Rebuild: `index-BJYno97f.js`, Chunk `firebase-x9Hqn02i.js`; alle 7 .env-Werte
+  im Bundle nachweisbar (Präsenz-Check, keine Werte geloggt).
+- Live auf emulator-5554 (PID 10405): 0 FATAL, App läuft, „Auth not initialized" 0×.
+- **`CONFIGURATION_NOT_FOUND` bleibt trotzdem stehen** (1× im Log, Auth-iframe
+  `der-wegweiser.firebaseapp.com/__/auth/iframe.js`).
+- **Zusatzdiagnose:** Identitytoolkit-REST (`accounts:lookup`) mit demselben Key
+  antwortet `403 PERMISSION_DENIED — "Permission denied on the service" (ACCESS_DENIED)`.
+  Das heißt: Der Key allein ist nicht das Problem; das **Identity-Toolkit-/
+  Auth-Backend ist im Firebase-Projekt nicht aktiv** (Authentication-Produkt nicht
+  eingeschaltet oder API disabled).
+- **Nötige Aktion in der Firebase Console (Fürst):** Produkt „Authentication"
+  aktivieren und den Google-Anbieter einschalten; danach Identitytoolkit-API
+  ggf. in der Google Cloud Console für Projekt `der-wegweiser`启用 prüfen.
+  Clientseitig ist alles konsistent konfiguriert.
+
 ## Ergebnis (korrigiert 2026-12-07)
 
 - **Bestanden:** 5/5 Kaltstarts **Prozessstarts ohne Crash** (PID + topResumedActivity
