@@ -127,12 +127,9 @@ exports.deleteAccountData = (0, https_1.onCall)({ region: "europe-west3" }, asyn
             if ((error === null || error === void 0 ? void 0 : error.code) !== 'auth/user-not-found')
                 throw error;
         }
-        await jobRef.set({
-            uid,
-            status: 'completed',
-            completedAt: firestore_1.FieldValue.serverTimestamp(),
-            updatedAt: firestore_1.FieldValue.serverTimestamp(),
-        }, { merge: true });
+        // Successful cleanup removes the private deletion job; the persistent
+        // tombstone in account_deletion_locks still blocks late wallet workers.
+        await jobRef.delete();
         return { success: true, status: 'completed', jobId: uid };
     }
     catch (error) {
@@ -185,14 +182,9 @@ exports.redeemVoucher = (0, https_1.onCall)({ region: "europe-west3", enforceApp
                 cost: item.cost,
                 redeemedAt: firestore_1.FieldValue.serverTimestamp(),
             });
-            const ledgerRef = db.collection("token_ledger").doc();
-            transaction.set(ledgerRef, {
-                userId,
-                type: "voucher_redemption",
-                amount: -item.cost,
-                referenceId: redemptionId,
-                createdAt: firestore_1.FieldValue.serverTimestamp(),
-            });
+            // Wallet + idempotenter token_ledger-Beleg werden bereits atomar von
+            // prepareWalletMutation/commit() geschrieben (walletReceiptId(uid,spend,ref)).
+            // Kein zweiter, undokumentierter Ledger-Eintrag mit zufaelliger ID.
             return { success: true, code: item.code, message: "Item redeemed successfully." };
         });
         return result;
