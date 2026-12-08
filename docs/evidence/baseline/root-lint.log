@@ -1,0 +1,1042 @@
+npm notice run der-wegweiser@0.0.0 lint
+npm notice run oxlint
+
+  ! eslint(no-unused-vars): Identifier 'DEFAULT_MODEL' is imported but never used.
+    ,-[src/services/aiAssistantService.test.ts:9:3]
+  8 |   selectModelByTelemetry,
+  9 |   DEFAULT_MODEL,
+    :   ^^^^^^|^^^^^^
+    :         `-- 'DEFAULT_MODEL' is imported here
+ 10 |   type ModelId,
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Type 'ModelId' is imported but never used.
+    ,-[src/services/aiAssistantService.test.ts:10:8]
+  9 |   DEFAULT_MODEL,
+ 10 |   type ModelId,
+    :        ^^^|^^^
+    :           `-- 'ModelId' is imported here
+ 11 | } from './aiAssistantService';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'logger' is imported but never used.
+    ,-[src/services/CesiumKeyService.ts:17:10]
+ 16 | import { functions } from '../firebase';
+ 17 | import { logger } from '../utils/logger';
+    :          ^^^|^^
+    :             `-- 'logger' is imported here
+ 18 | 
+    `----
+  help: Consider removing this import.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/contexts/UILayoutContext.tsx:31:14]
+ 30 | 
+ 31 | export const useUILayout = () => {
+    :              ^^^^^^^^^^^
+ 32 |   const context = useContext(UILayoutContext);
+    `----
+
+  ! eslint(no-unused-vars): Catch parameter 'e' is caught but never used.
+     ,-[src/services/spatialTelemetrySanitizerService.ts:136:14]
+ 135 |       );
+ 136 |     } catch (e) {
+     :              |
+     :              `-- 'e' is declared here
+ 137 |       // Offline-Fallback: lokalen Raster-Cache befüllen.
+     `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Catch parameter 'e' is caught but never used.
+    ,-[src/services/surveyWallService.ts:47:13]
+ 46 |       }
+ 47 |     } catch(e) {
+    :             |
+    :             `-- 'e' is declared here
+ 48 |       // Fallback handled below
+    `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Variable 'rejectedStation' is declared but never used. Unused variables should start with a '_'.
+     ,-[src/services/dataRepository.ts:143:13]
+ 142 |     if (!ugcCheck.isClean) {
+ 143 |       const rejectedStation: ChargingStation = {
+     :             ^^^^^^^|^^^^^^^
+     :                    `-- 'rejectedStation' is declared here
+ 144 |         ...station,
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Catch parameter 'e' is caught but never used.
+     ,-[src/services/ble/bleManager.ts:225:18]
+ 224 |           }).catch(() => {});
+ 225 |         } catch (e) {}
+     :                  |
+     :                  `-- 'e' is declared here
+ 226 |       });
+     `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Catch parameter 'e' is caught but never used.
+     ,-[src/services/ble/bleManager.ts:464:19]
+ 463 |             }).catch(() => {});
+ 464 |           } catch(e) {}
+     :                   |
+     :                   `-- 'e' is declared here
+ 465 |         }
+     `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Variable 'torqueRaw' is declared but never used. Unused variables should start with a '_'.
+     ,-[src/services/ble/parsers/bafangParser.ts:215:15]
+ 214 |         result.speedKmH = value.getUint8(3); 
+ 215 |         const torqueRaw = value.getUint16(4, true); 
+     :               ^^^^|^^^^
+     :                   `-- 'torqueRaw' is declared here
+ 216 |         const powerRaw = value.getUint16(6, true);
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'voltage' is declared but never used. Unused variables should start with a '_'.
+     ,-[src/services/ble/parsers/bafangParser.ts:219:15]
+ 218 |         const battSoc = value.getUint8(9);
+ 219 |         const voltage = value.getUint16(10, true) / 10;
+     :               ^^^|^^^
+     :                  `-- 'voltage' is declared here
+ 220 |         const current = value.getUint16(12, true) / 10;
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'current' is declared but never used. Unused variables should start with a '_'.
+     ,-[src/services/ble/parsers/bafangParser.ts:220:15]
+ 219 |         const voltage = value.getUint16(10, true) / 10;
+ 220 |         const current = value.getUint16(12, true) / 10;
+     :               ^^^|^^^
+     :                  `-- 'current' is declared here
+ 221 |         const temp = value.getUint8(14) - 20;
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Catch parameter 'e' is caught but never used.
+    ,-[src/services/chargingStationImportService.ts:18:16]
+ 17 |         }
+ 18 |       } catch (e) {
+    :                |
+    :                `-- 'e' is declared here
+ 19 |         // ignore invalid cache
+    `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Identifier 'Play' is imported but never used.
+    ,-[src/components/ChargeAndEarn/LoungeModal.tsx:19:3]
+ 18 |   FileText,
+ 19 |   Play,
+    :   ^^|^
+    :     `-- 'Play' is imported here
+ 20 |   CreditCard,
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'ExternalLink' is imported but never used.
+    ,-[src/components/ChargeAndEarn/LoungeModal.tsx:22:3]
+ 21 |   Building2,
+ 22 |   ExternalLink,
+    :   ^^^^^^|^^^^^
+    :         `-- 'ExternalLink' is imported here
+ 23 |   MapPin,
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'X' is imported but never used.
+    ,-[src/components/ChargeAndEarn/LoungeModal.tsx:27:3]
+ 26 |   Check,
+ 27 |   X,
+    :   |
+    :   `-- 'X' is imported here
+ 28 | } from 'lucide-react';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'ConsentService' is imported but never used.
+    ,-[src/components/ChargeAndEarn/LoungeModal.tsx:32:10]
+ 31 | import { httpsCallable } from 'firebase/functions';
+ 32 | import { ConsentService } from '../../services/consentService';
+    :          ^^^^^^^|^^^^^^
+    :                 `-- 'ConsentService' is imported here
+ 33 | import { PartnerModal } from './PartnerModal';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'exportRouteToGpx' is imported but never used.
+    ,-[src/components/Analytics/AnalyticsModal.tsx:19:10]
+ 18 | import type { Route } from '../../types/navigation';
+ 19 | import { exportRouteToGpx } from '../../services/gpxExportService';
+    :          ^^^^^^^^|^^^^^^^
+    :                  `-- 'exportRouteToGpx' is imported here
+ 20 | import {
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Parameter 'currentRoute' is declared but never used. Unused parameters should start with a '_'.
+    ,-[src/components/Analytics/AnalyticsModal.tsx:44:82]
+ 43 | 
+ 44 | export const AnalyticsModal: React.FC<AnalyticsModalProps> = ({ isOpen, onClose, currentRoute, onOpenRoute }) => {
+    :                                                                                  ^^^^^^|^^^^^
+    :                                                                                        `-- 'currentRoute' is declared here
+ 45 |   const [activeTab, setActiveTab] = useState<'overview' | 'routes' | 'tokens' | 'offline'>('routes');
+    `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Variable 't' is declared but never used. Unused variables should start with a '_'.
+    ,-[src/components/Auth/AuthModal.tsx:14:11]
+ 13 | export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
+ 14 |   const { t } = useTranslation();
+    :           |
+    :           `-- 't' is declared here
+ 15 |   const [currentUser, setCurrentUser] = useState<User | null>(AuthService.getCurrentUser());
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Catch parameter 'err' is caught but never used.
+     ,-[src/components/Auth/AuthModal.tsx:121:14]
+ 120 |       await AuthService.signOut();
+ 121 |     } catch (err: any) {
+     :              ^|^
+     :               `-- 'err' is declared here
+ 122 |       setErrorMessage('Abmeldung fehlgeschlagen.');
+     `----
+  help: Consider handling this error.
+
+  ! eslint(no-control-regex): Unexpected control characters
+    ,-[src/utils/validation.ts:42:15]
+ 41 |   .refine(
+ 42 |     (q) => !/[\x00-\x1f\x7f]/.test(q),
+    :               ^^|^ ^^|^
+    :                 |    `-- 'U+001F' is a control character.
+    :                 `-- 'U+0000' is a control character.
+ 43 |     'Suchbegriff enthält unzulässige Steuerzeichen',
+    `----
+  help: Avoid matching control characters in regular expressions. If intentional, consider using a Unicode escape instead.
+
+  ! eslint(no-unsafe-finally): Unsafe `finally` block.
+    ,-[functions/scripts/verifyPremiumMutations.mjs:49:54]
+ 48 |   writeFileSync(source, original);
+ 49 |   if (hash(readFileSync(source)) !== hash(original)) throw new Error('Source restoration failed.');
+    :                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 50 |   console.log(`Source restored: SHA-256 ${hash(original)}`);
+    `----
+  help: Control flow inside `try` or `catch` blocks will be overwritten by this statement.
+
+  ! eslint(no-unused-vars): Identifier 'User' is imported but never used.
+    ,-[.gemini/skills/building-data-apps/examples/react_chat_panel.jsx:17:21]
+ 16 | import remarkGfm from 'remark-gfm';
+ 17 | import { Send, Bot, User, Loader2, BrainCircuit, ChevronDown, ChevronRight, X } from 'lucide-react';
+    :                     ^^|^
+    :                       `-- 'User' is imported here
+ 18 | 
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Catch parameter 'e' is caught but never used.
+     ,-[.gemini/skills/building-data-apps/examples/react_chat_panel.jsx:138:24]
+ 137 |                 });
+ 138 |               } catch (e) {
+     :                        |
+     :                        `-- 'e' is declared here
+ 139 |                 console.error('JSON parse fail:', dataStr);
+     `----
+  help: Consider handling this error.
+
+  ! react(only-export-components): Fast refresh only works when a file has exports. Move your component(s) to a separate file.
+    ,-[tests/fixtures/cesiumRenderHarness/main.tsx:15:10]
+ 14 | 
+ 15 | function Harness() {
+    :          ^^^^^^^
+ 16 |   return (
+    `----
+
+  ! eslint(no-unused-vars): Parameter 'col' is declared but never used. Unused parameters should start with a '_'.
+    ,-[functions/tests/issueCesiumIonToken.test.ts:33:52]
+ 32 |   getFirestore: jest.fn(() => ({
+ 33 |     collection: mockCollection.mockImplementation((col: string) => ({
+    :                                                    ^|^
+    :                                                     `-- 'col' is declared here
+ 34 |       doc: (docId: string) => ({
+    `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Parameter 'docId' is declared but never used. Unused parameters should start with a '_'.
+    ,-[functions/tests/issueCesiumIonToken.test.ts:34:13]
+ 33 |     collection: mockCollection.mockImplementation((col: string) => ({
+ 34 |       doc: (docId: string) => ({
+    :             ^^|^^
+    :               `-- 'docId' is declared here
+ 35 |         get: mockGet,
+    `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Identifier 'useTranslation' is imported but never used.
+   ,-[src/components/Map/MapView.tsx:2:10]
+ 1 | import { useState, useEffect, useRef, useCallback } from 'react';
+ 2 | import { useTranslation } from 'react-i18next';
+   :          ^^^^^^^|^^^^^^
+   :                 `-- 'useTranslation' is imported here
+ 3 | import * as maplibregl from 'maplibre-gl';
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Parameter 'isSimulating' is declared but never used. Unused parameters should start with a '_'.
+     ,-[src/components/Map/MapView.tsx:242:3]
+ 241 |   onPlanRouteToStation,
+ 242 |   isSimulating,
+     :   ^^^^^^|^^^^^
+     :         `-- 'isSimulating' is declared here
+ 243 |   onToggleSimulation,
+     `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Parameter 'onToggleSimulation' is declared but never used. Unused parameters should start with a '_'.
+     ,-[src/components/Map/MapView.tsx:243:3]
+ 242 |   isSimulating,
+ 243 |   onToggleSimulation,
+     :   ^^^^^^^^^|^^^^^^^^
+     :            `-- 'onToggleSimulation' is declared here
+ 244 |   onCardOpenChange,
+     `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Variable 'routeWaypoints' is declared but never used. Unused variables should start with a '_'.
+     ,-[src/components/Map/MapView.tsx:271:9]
+ 270 |   const routePolyline = currentRoute?.pathCoordinates || [];
+ 271 |   const routeWaypoints = getRouteWaypoints(currentRoute);
+     :         ^^^^^^^|^^^^^^
+     :                `-- 'routeWaypoints' is declared here
+ 272 | 
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'handleMapClick' is declared but never used. Unused variables should start with a '_'.
+     ,-[src/components/Map/MapView.tsx:533:9]
+ 532 | 
+ 533 |   const handleMapClick = useCallback((lat: number, lng: number) => {
+     :         ^^^^^^^|^^^^^^
+     :                `-- 'handleMapClick' is declared here
+ 534 |     if (currentRoute) return;
+     `----
+  help: Consider removing this declaration.
+
+  ! react-hooks(exhaustive-deps): The ref's value `.current` is accessed directly in the effect cleanup function.
+     ,-[src/components/Map/MapView.tsx:383:7]
+ 382 |       userMarkerRef.current?.remove();
+ 383 |       stationMarkersRef.current.forEach((m) => m.remove());
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^
+ 384 |       stationMarkersRef.current.clear();
+     `----
+  help: The ref value will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by react, copy it to a variable inside the effect and use that variable in the cleanup function.
+
+  ! react-hooks(exhaustive-deps): The ref's value `.current` is accessed directly in the effect cleanup function.
+     ,-[src/components/Map/MapView.tsx:384:7]
+ 383 |       stationMarkersRef.current.forEach((m) => m.remove());
+ 384 |       stationMarkersRef.current.clear();
+     :       ^^^^^^^^^^^^^^^^^^^^^^^^^
+ 385 |       map.remove();
+     `----
+  help: The ref value will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by react, copy it to a variable inside the effect and use that variable in the cleanup function.
+
+  ! react-hooks(exhaustive-deps): React hook useEffect depends on `routePolyline`, which changes every render
+     ,-[src/components/Map/MapView.tsx:450:21]
+ 269 |   const isCardOpen = Boolean((!currentRoute && selectedDestination) || selectedStationState);
+ 270 |   const routePolyline = currentRoute?.pathCoordinates || [];
+     :         ^^^^^^|^^^^^^
+     :               `-- `routePolyline` is declared here
+ 271 |   const routeWaypoints = getRouteWaypoints(currentRoute);
+ 272 | 
+ 273 |   const { currentManeuver, isOffRoute, offRouteDistanceM, positionUncertain } = useRouteTracker(
+ 274 |     userLocation, currentRoute,
+ 275 |     () => { if (onAutoReroute) onAutoReroute(); }
+ 276 |   );
+ 277 | 
+ 278 |   const currentHeadingDeg = heading ?? 0;
+ 279 | 
+ 280 |   const planSelectedDestination = async (mode: 'standard' | 'premium' | 'offline') => {
+ 281 |     if (!selectedDestination || !onPlanRouteToPoint || isPlanningDestination) return;
+ 282 |     setIsPlanningDestination(true);
+ 283 |     try {
+ 284 |       await onPlanRouteToPoint(selectedDestination.lat, selectedDestination.lng, mode);
+ 285 |     } finally {
+ 286 |       setIsPlanningDestination(false);
+ 287 |     }
+ 288 |   };
+ 289 | 
+ 290 |   // Neuer Premium-Submodus → neuer Versuch, kein alter Fehler aus dem vorherigen Submodus.
+ 291 |   useEffect(() => {
+ 292 |     setCesiumError(null);
+ 293 |   }, [tileTheme]);
+ 294 | 
+ 295 |   useEffect(() => {
+ 296 |     if (currentRoute) setSelectedDestination(null);
+ 297 |   }, [currentRoute]);
+ 298 | 
+ 299 |   // Sync external selectedDestination prop (from SearchInput) into internal state
+ 300 |   useEffect(() => {
+ 301 |     if (externalSelectedDestination) {
+ 302 |       setSelectedStationState(null);
+ 303 |       setSelectedDestination({ lat: externalSelectedDestination.lat, lng: externalSelectedDestination.lng });
+ 304 |       if (mapRef.current && isMaplibreActive) {
+ 305 |         mapRef.current.flyTo({ center: [externalSelectedDestination.lng, externalSelectedDestination.lat], zoom: 15, speed: 1.5 });
+ 306 |       }
+ 307 |     }
+ 308 |   }, [externalSelectedDestination, isMaplibreActive]);
+ 309 | 
+ 310 |   useEffect(() => {
+ 311 |     if (onCardOpenChange) onCardOpenChange(isCardOpen);
+ 312 |   }, [isCardOpen, onCardOpenChange]);
+ 313 | 
+ 314 |   // ── MapLibre: add/update overlay layers ──────────────────────────────────────
+ 315 | 
+ 316 |   const addMapOverlays = useCallback((map: maplibregl.Map) => {
+ 317 |     // Route source + layers
+ 318 |     if (!map.getSource('route')) {
+ 319 |       map.addSource('route', { type: 'geojson', data: buildRouteGeoJSON(routePolyline, currentRoute) });
+ 320 |       map.addLayer({ id: 'route-glow', type: 'line', source: 'route',
+ 321 |         filter: ['==', ['get', 'layer'], 'glow'],
+ 322 |         paint: { 'line-color': '#00E6A3', 'line-width': 10, 'line-opacity': 0.35, 'line-blur': 4 },
+ 323 |         layout: { 'line-cap': 'round', 'line-join': 'round' } });
+ 324 |       map.addLayer({ id: 'route-main', type: 'line', source: 'route',
+ 325 |         filter: ['==', ['get', 'layer'], 'segment'],
+ 326 |         paint: { 'line-color': ['coalesce', ['get', 'color'], '#00E6A3'], 'line-width': 5, 'line-opacity': 0.95 },
+ 327 |         layout: { 'line-cap': 'round', 'line-join': 'round' } });
+ 328 |     }
+ 329 |     // Accuracy circle source + layer
+ 330 |     if (!map.getSource('accuracy')) {
+ 331 |       const accData = buildAccuracyGeoJSON(userLocation, accuracy ?? 0);
+ 332 |       map.addSource('accuracy', { type: 'geojson', data: accData });
+ 333 |       map.addLayer({ id: 'accuracy-fill', type: 'fill', source: 'accuracy',
+ 334 |         paint: { 'fill-color': '#00E6A3', 'fill-opacity': 0.12 } });
+ 335 |       map.addLayer({ id: 'accuracy-border', type: 'line', source: 'accuracy',
+ 336 |         paint: { 'line-color': '#00E6A3', 'line-width': 1, 'line-opacity': 0.5 } });
+ 337 |     }
+ 338 |   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+ 339 | 
+ 340 |   // ── MapLibre: init (once) ────────────────────────────────────────────────────
+ 341 | 
+ 342 |   useEffect(() => {
+ 343 |     if (!mlContainerRef.current || mapRef.current) return;
+ 344 | 
+ 345 |     const map = new maplibregl.Map({
+ 346 |       container: mlContainerRef.current,
+ 347 |       style: getMapLibreStyle('cycle'),
+ 348 |       center: [userLocation.lng, userLocation.lat],
+ 349 |       zoom: 15,
+ 350 |       pitch: 0,
+ 351 |       bearing: 0,
+ 352 |       attributionControl: false,
+ 353 |     });
+ 354 | 
+ 355 |     map.on('load', () => {
+ 356 |       setMapStyleReady(true);
+ 357 |       addMapOverlays(map);
+ 358 | 
+ 359 |       // User marker
+ 360 |       const el = document.createElement('div');
+ 361 |       el.className = 'user-location-marker';
+ 362 |       userMarkerRef.current = new maplibregl.Marker({ element: el, anchor: 'center' })
+ 363 |         .setLngLat([userLocation.lng, userLocation.lat])
+ 364 |         .addTo(map);
+ 365 |     });
+ 366 | 
+ 367 |     map.on('style.load', () => {
+ 368 |       setMapStyleReady(true);
+ 369 |       addMapOverlays(map);
+ 370 |     });
+ 371 | 
+ 372 |     map.on('dragstart', () => setIsAutoFollow(false));
+ 373 |     map.on('zoomstart', () => setIsAutoFollow(false));
+ 374 |     map.on('click', (e) => {
+ 375 |       if (currentRoute) return;
+ 376 |       setSelectedStationState(null);
+ 377 |       setSelectedDestination({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+ 378 |     });
+ 379 | 
+ 380 |     mapRef.current = map;
+ 381 |     return () => {
+ 382 |       userMarkerRef.current?.remove();
+ 383 |       stationMarkersRef.current.forEach((m) => m.remove());
+ 384 |       stationMarkersRef.current.clear();
+ 385 |       map.remove();
+ 386 |       mapRef.current = null;
+ 387 |     };
+ 388 |   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+ 389 | 
+ 390 |   // ── MapLibre: style switch on theme change ────────────────────────────────────
+ 391 | 
+ 392 |   useEffect(() => {
+ 393 |     const map = mapRef.current;
+ 394 |     if (!map || !isMaplibreActive) return;
+ 395 |     setMapStyleReady(false);
+ 396 |     map.setStyle(getMapLibreStyle(tileTheme));
+ 397 |   }, [tileTheme, isMaplibreActive]);
+ 398 | 
+ 399 |   // Resize MapLibre when it becomes visible again
+ 400 |   useEffect(() => {
+ 401 |     if (!isMaplibreActive || !mapRef.current) return;
+ 402 |     setTimeout(() => mapRef.current?.resize(), 50);
+ 403 |   }, [isMaplibreActive]);
+ 404 | 
+ 405 |   // ── MapLibre: update user position + bearing ──────────────────────────────────
+ 406 | 
+ 407 |   useEffect(() => {
+ 408 |     const map = mapRef.current;
+ 409 |     if (!map || !isMaplibreActive) return;
+ 410 | 
+ 411 |     userMarkerRef.current?.setLngLat([userLocation.lng, userLocation.lat]);
+ 412 | 
+ 413 |     const el = userMarkerRef.current?.getElement();
+ 414 |     if (el) {
+ 415 |       el.style.transform = `rotate(${heading ?? 0}deg)`;
+ 416 |     }
+ 417 | 
+ 418 |     if (isAutoFollow) {
+ 419 |       map.easeTo({ center: [userLocation.lng, userLocation.lat], duration: 500 });
+ 420 |     }
+ 421 | 
+ 422 |     if (isCourseUp) {
+ 423 |       map.easeTo({ bearing: -(heading ?? 0), duration: 300 });
+ 424 |     }
+ 425 |   }, [userLocation, heading, isAutoFollow, isCourseUp, isMaplibreActive]);
+ 426 | 
+ 427 |   // ── MapLibre: 3D pitch toggle ─────────────────────────────────────────────────
+ 428 | 
+ 429 |   useEffect(() => {
+ 430 |     const map = mapRef.current;
+ 431 |     if (!map || !isMaplibreActive) return;
+ 432 |     const targetPitch = is3DMode ? 45 : 0;
+ 433 |     map.easeTo({ pitch: targetPitch, duration: 500 });
+ 434 | 
+ 435 |     const apply = () => applyTerrain(map, tileTheme, is3DMode);
+ 436 |     if (map.isStyleLoaded()) {
+ 437 |       apply();
+ 438 |     } else {
+ 439 |       map.once('style.load', apply);
+ 440 |     }
+ 441 |   }, [is3DMode, tileTheme, isMaplibreActive]);
+ 442 | 
+ 443 |   // ── MapLibre: update route GeoJSON ────────────────────────────────────────────
+ 444 | 
+ 445 |   useEffect(() => {
+ 446 |     const map = mapRef.current;
+ 447 |     if (!map || !isMaplibreActive || !mapStyleReady) return;
+ 448 |     const src = map.getSource('route') as maplibregl.GeoJSONSource | undefined;
+ 449 |     if (src) src.setData(buildRouteGeoJSON(routePolyline, currentRoute));
+ 450 |   }, [currentRoute, routePolyline, mapStyleReady, isMaplibreActive]);
+     :                     ^^^^^^|^^^^^^
+     :                           `-- it will always cause this hook to re-evaluate
+ 451 | 
+     `----
+  help: Try memoizing this variable with `useRef` or `useCallback`.
+
+  ! react-hooks(exhaustive-deps): The ref's value `.current` is accessed directly in the effect cleanup function.
+     ,-[src/components/Map/CesiumPremiumCanvas.tsx:135:9]
+ 134 |         handler?.destroy();
+ 135 |         stationEntitiesRef.current.clear();
+     :         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 136 |         const viewer = viewerRef.current;
+     `----
+  help: The ref value will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by react, copy it to a variable inside the effect and use that variable in the cleanup function.
+
+  ! eslint(no-unused-vars): Parameter 'isNavigating' is declared but never used. Unused parameters should start with a '_'.
+    ,-[src/components/Map/ElevationRibbon.tsx:17:3]
+ 16 |   telemetry,
+ 17 |   isNavigating,
+    :   ^^^^^^|^^^^^
+    :         `-- 'isNavigating' is declared here
+ 18 | }) => {
+    `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Parameter 'col' is declared but never used. Unused parameters should start with a '_'.
+    ,-[functions/tests/issueGoogleMapsKey.test.ts:33:52]
+ 32 |   getFirestore: jest.fn(() => ({
+ 33 |     collection: mockCollection.mockImplementation((col: string) => ({
+    :                                                    ^|^
+    :                                                     `-- 'col' is declared here
+ 34 |       doc: (docId: string) => ({
+    `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Parameter 'docId' is declared but never used. Unused parameters should start with a '_'.
+    ,-[functions/tests/issueGoogleMapsKey.test.ts:34:13]
+ 33 |     collection: mockCollection.mockImplementation((col: string) => ({
+ 34 |       doc: (docId: string) => ({
+    :             ^^|^^
+    :               `-- 'docId' is declared here
+ 35 |         get: mockGet,
+    `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Parameter 'init' is declared but never used. Unused parameters should start with a '_'.
+    ,-[tests/services/offlineMapService.test.ts:80:62]
+ 79 |     };
+ 80 |     (global as any).fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+    :                                                              ^^|^
+    :                                                                `-- 'init' is declared here
+ 81 |       const url = typeof input === 'string' ? input : (input as Request).url;
+    `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Variable 'mockGlobals' is declared but never used. Unused variables should start with a '_'.
+     ,-[tests/services/offlineMapService.test.ts:307:11]
+ 306 |     // Set up mock globals needed by sw.js
+ 307 |     const mockGlobals = {
+     :           ^^^^^|^^^^^
+     :                `-- 'mockGlobals' is declared here
+ 308 |       self: mockSelf,
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Parameter 'name' is declared but never used. Unused parameters should start with a '_'.
+     ,-[tests/services/offlineMapService.test.ts:310:22]
+ 309 |       caches: {
+ 310 |         open: async (name: string) => ({
+     :                      ^^|^
+     :                        `-- 'name' is declared here
+ 311 |           match: async (req: any) => mockCacheStorage[req.url],
+     `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-eval): eval can be harmful.
+     ,-[tests/services/offlineMapService.test.ts:334:5]
+ 333 |     // Execute sw.js
+ 334 |     eval(wrapper);
+     :     ^^^^
+ 335 | 
+     `----
+  help: Avoid eval(). For JSON parsing use JSON.parse(); for dynamic property access use bracket notation (obj[key]); for other cases refactor to avoid evaluating strings as code.
+
+  ! eslint(no-unused-vars): Parameter 'isNavigating' is declared but never used. Unused parameters should start with a '_'.
+    ,-[src/components/Navigation/BottomActionBar.tsx:16:3]
+ 15 |   onOpenSearch,
+ 16 |   isNavigating
+    :   ^^^^^^|^^^^^
+    :         `-- 'isNavigating' is declared here
+ 17 | }) => {
+    `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Variable 't' is declared but never used. Unused variables should start with a '_'.
+    ,-[src/components/Navigation/BottomActionBar.tsx:18:11]
+ 17 | }) => {
+ 18 |   const { t } = useTranslation();
+    :           |
+    :           `-- 't' is declared here
+ 19 |   const [isFocused, setIsFocused] = useState(false);
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'addDoc' is declared but never used. Unused variables should start with a '_'.
+    ,-[tests/firestore.rules.test.mjs:50:51]
+ 49 | 
+ 50 | const { doc, setDoc, getDoc, collection, getDocs, addDoc, updateDoc, deleteDoc } =
+    :                                                   ^^^|^^
+    :                                                      `-- 'addDoc' is declared here
+ 51 |   await import('firebase/firestore');
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Identifier 'describe' is imported but never used.
+   ,-[src/components/Navigation/GpxImportModal.test.tsx:2:10]
+ 1 | // @vitest-environment jsdom
+ 2 | import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+   :          ^^^^|^^^
+   :              `-- 'describe' is imported here
+ 3 | import { cleanup } from '@testing-library/react';
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'WeatherHUD' is imported but never used.
+    ,-[src/App.tsx:11:10]
+ 10 | import { BatteryHUD } from './components/BatteryHUD/BatteryHUD';
+ 11 | import { WeatherHUD } from './components/WeatherHUD/WeatherHUD';
+    :          ^^^^^|^^^^
+    :               `-- 'WeatherHUD' is imported here
+ 12 | import { GpxRecorderHUD } from './components/Recording/GpxRecorderHUD';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Type 'UserMemoryPattern' is imported but never used.
+    ,-[src/App.tsx:14:58]
+ 13 | import { OledBlackMode } from './components/DisplayModes/OledBlackMode';
+ 14 | import type { Route, ChargingStation, LiveBikeTelemetry, UserMemoryPattern } from './types/navigation';
+    :                                                          ^^^^^^^^|^^^^^^^^
+    :                                                                  `-- 'UserMemoryPattern' is imported here
+ 15 | import { dataRepository } from './services/dataRepository';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Camera' is imported but never used.
+    ,-[src/App.tsx:31:10]
+ 30 | import { Menu } from 'lucide-react';
+ 31 | import { Camera, Gamepad2, Sparkles, Navigation, BarChart3, EyeOff, Volume2, Sun, Moon, UploadCloud, ShieldCheck, User as UserIcon, LogIn, Play, Pause, Zap, BatteryCharging, Send, X } from 'lucide-react';
+    :          ^^^|^^
+    :             `-- 'Camera' is imported here
+ 32 | import { useGeolocation } from './hooks/useGeolocation';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Gamepad2' is imported but never used.
+    ,-[src/App.tsx:31:18]
+ 30 | import { Menu } from 'lucide-react';
+ 31 | import { Camera, Gamepad2, Sparkles, Navigation, BarChart3, EyeOff, Volume2, Sun, Moon, UploadCloud, ShieldCheck, User as UserIcon, LogIn, Play, Pause, Zap, BatteryCharging, Send, X } from 'lucide-react';
+    :                  ^^^^|^^^
+    :                      `-- 'Gamepad2' is imported here
+ 32 | import { useGeolocation } from './hooks/useGeolocation';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Sparkles' is imported but never used.
+    ,-[src/App.tsx:31:28]
+ 30 | import { Menu } from 'lucide-react';
+ 31 | import { Camera, Gamepad2, Sparkles, Navigation, BarChart3, EyeOff, Volume2, Sun, Moon, UploadCloud, ShieldCheck, User as UserIcon, LogIn, Play, Pause, Zap, BatteryCharging, Send, X } from 'lucide-react';
+    :                            ^^^^|^^^
+    :                                `-- 'Sparkles' is imported here
+ 32 | import { useGeolocation } from './hooks/useGeolocation';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Navigation' is imported but never used.
+    ,-[src/App.tsx:31:38]
+ 30 | import { Menu } from 'lucide-react';
+ 31 | import { Camera, Gamepad2, Sparkles, Navigation, BarChart3, EyeOff, Volume2, Sun, Moon, UploadCloud, ShieldCheck, User as UserIcon, LogIn, Play, Pause, Zap, BatteryCharging, Send, X } from 'lucide-react';
+    :                                      ^^^^^|^^^^
+    :                                           `-- 'Navigation' is imported here
+ 32 | import { useGeolocation } from './hooks/useGeolocation';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'BarChart3' is imported but never used.
+    ,-[src/App.tsx:31:50]
+ 30 | import { Menu } from 'lucide-react';
+ 31 | import { Camera, Gamepad2, Sparkles, Navigation, BarChart3, EyeOff, Volume2, Sun, Moon, UploadCloud, ShieldCheck, User as UserIcon, LogIn, Play, Pause, Zap, BatteryCharging, Send, X } from 'lucide-react';
+    :                                                  ^^^^|^^^^
+    :                                                      `-- 'BarChart3' is imported here
+ 32 | import { useGeolocation } from './hooks/useGeolocation';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Volume2' is imported but never used.
+    ,-[src/App.tsx:31:69]
+ 30 | import { Menu } from 'lucide-react';
+ 31 | import { Camera, Gamepad2, Sparkles, Navigation, BarChart3, EyeOff, Volume2, Sun, Moon, UploadCloud, ShieldCheck, User as UserIcon, LogIn, Play, Pause, Zap, BatteryCharging, Send, X } from 'lucide-react';
+    :                                                                     ^^^|^^^
+    :                                                                        `-- 'Volume2' is imported here
+ 32 | import { useGeolocation } from './hooks/useGeolocation';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Sun' is imported but never used.
+    ,-[src/App.tsx:31:78]
+ 30 | import { Menu } from 'lucide-react';
+ 31 | import { Camera, Gamepad2, Sparkles, Navigation, BarChart3, EyeOff, Volume2, Sun, Moon, UploadCloud, ShieldCheck, User as UserIcon, LogIn, Play, Pause, Zap, BatteryCharging, Send, X } from 'lucide-react';
+    :                                                                              ^|^
+    :                                                                               `-- 'Sun' is imported here
+ 32 | import { useGeolocation } from './hooks/useGeolocation';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Moon' is imported but never used.
+    ,-[src/App.tsx:31:83]
+ 30 | import { Menu } from 'lucide-react';
+ 31 | import { Camera, Gamepad2, Sparkles, Navigation, BarChart3, EyeOff, Volume2, Sun, Moon, UploadCloud, ShieldCheck, User as UserIcon, LogIn, Play, Pause, Zap, BatteryCharging, Send, X } from 'lucide-react';
+    :                                                                                   ^^|^
+    :                                                                                     `-- 'Moon' is imported here
+ 32 | import { useGeolocation } from './hooks/useGeolocation';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'UploadCloud' is imported but never used.
+    ,-[src/App.tsx:31:89]
+ 30 | import { Menu } from 'lucide-react';
+ 31 | import { Camera, Gamepad2, Sparkles, Navigation, BarChart3, EyeOff, Volume2, Sun, Moon, UploadCloud, ShieldCheck, User as UserIcon, LogIn, Play, Pause, Zap, BatteryCharging, Send, X } from 'lucide-react';
+    :                                                                                         ^^^^^|^^^^^
+    :                                                                                              `-- 'UploadCloud' is imported here
+ 32 | import { useGeolocation } from './hooks/useGeolocation';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'ShieldCheck' is imported but never used.
+    ,-[src/App.tsx:31:102]
+ 30 | import { Menu } from 'lucide-react';
+ 31 | import { Camera, Gamepad2, Sparkles, Navigation, BarChart3, EyeOff, Volume2, Sun, Moon, UploadCloud, ShieldCheck, User as UserIcon, LogIn, Play, Pause, Zap, BatteryCharging, Send, X } from 'lucide-react';
+    :                                                                                                      ^^^^^|^^^^^
+    :                                                                                                           `-- 'ShieldCheck' is imported here
+ 32 | import { useGeolocation } from './hooks/useGeolocation';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'UserIcon' is imported but never used.
+    ,-[src/App.tsx:31:123]
+ 30 | import { Menu } from 'lucide-react';
+ 31 | import { Camera, Gamepad2, Sparkles, Navigation, BarChart3, EyeOff, Volume2, Sun, Moon, UploadCloud, ShieldCheck, User as UserIcon, LogIn, Play, Pause, Zap, BatteryCharging, Send, X } from 'lucide-react';
+    :                                                                                                                           ^^^^|^^^
+    :                                                                                                                               `-- 'UserIcon' is imported here
+ 32 | import { useGeolocation } from './hooks/useGeolocation';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'LogIn' is imported but never used.
+    ,-[src/App.tsx:31:133]
+ 30 | import { Menu } from 'lucide-react';
+ 31 | import { Camera, Gamepad2, Sparkles, Navigation, BarChart3, EyeOff, Volume2, Sun, Moon, UploadCloud, ShieldCheck, User as UserIcon, LogIn, Play, Pause, Zap, BatteryCharging, Send, X } from 'lucide-react';
+    :                                                                                                                                     ^^|^^
+    :                                                                                                                                       `-- 'LogIn' is imported here
+ 32 | import { useGeolocation } from './hooks/useGeolocation';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Play' is imported but never used.
+    ,-[src/App.tsx:31:140]
+ 30 | import { Menu } from 'lucide-react';
+ 31 | import { Camera, Gamepad2, Sparkles, Navigation, BarChart3, EyeOff, Volume2, Sun, Moon, UploadCloud, ShieldCheck, User as UserIcon, LogIn, Play, Pause, Zap, BatteryCharging, Send, X } from 'lucide-react';
+    :                                                                                                                                            ^^|^
+    :                                                                                                                                              `-- 'Play' is imported here
+ 32 | import { useGeolocation } from './hooks/useGeolocation';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Pause' is imported but never used.
+    ,-[src/App.tsx:31:146]
+ 30 | import { Menu } from 'lucide-react';
+ 31 | import { Camera, Gamepad2, Sparkles, Navigation, BarChart3, EyeOff, Volume2, Sun, Moon, UploadCloud, ShieldCheck, User as UserIcon, LogIn, Play, Pause, Zap, BatteryCharging, Send, X } from 'lucide-react';
+    :                                                                                                                                                  ^^|^^
+    :                                                                                                                                                    `-- 'Pause' is imported here
+ 32 | import { useGeolocation } from './hooks/useGeolocation';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Zap' is imported but never used.
+    ,-[src/App.tsx:31:153]
+ 30 | import { Menu } from 'lucide-react';
+ 31 | import { Camera, Gamepad2, Sparkles, Navigation, BarChart3, EyeOff, Volume2, Sun, Moon, UploadCloud, ShieldCheck, User as UserIcon, LogIn, Play, Pause, Zap, BatteryCharging, Send, X } from 'lucide-react';
+    :                                                                                                                                                         ^|^
+    :                                                                                                                                                          `-- 'Zap' is imported here
+ 32 | import { useGeolocation } from './hooks/useGeolocation';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'BatteryCharging' is imported but never used.
+    ,-[src/App.tsx:31:158]
+ 30 | import { Menu } from 'lucide-react';
+ 31 | import { Camera, Gamepad2, Sparkles, Navigation, BarChart3, EyeOff, Volume2, Sun, Moon, UploadCloud, ShieldCheck, User as UserIcon, LogIn, Play, Pause, Zap, BatteryCharging, Send, X } from 'lucide-react';
+    :                                                                                                                                                              ^^^^^^^|^^^^^^^
+    :                                                                                                                                                                     `-- 'BatteryCharging' is imported here
+ 32 | import { useGeolocation } from './hooks/useGeolocation';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Send' is imported but never used.
+    ,-[src/App.tsx:31:175]
+ 30 | import { Menu } from 'lucide-react';
+ 31 | import { Camera, Gamepad2, Sparkles, Navigation, BarChart3, EyeOff, Volume2, Sun, Moon, UploadCloud, ShieldCheck, User as UserIcon, LogIn, Play, Pause, Zap, BatteryCharging, Send, X } from 'lucide-react';
+    :                                                                                                                                                                               ^^|^
+    :                                                                                                                                                                                 `-- 'Send' is imported here
+ 32 | import { useGeolocation } from './hooks/useGeolocation';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'X' is imported but never used.
+    ,-[src/App.tsx:31:181]
+ 30 | import { Menu } from 'lucide-react';
+ 31 | import { Camera, Gamepad2, Sparkles, Navigation, BarChart3, EyeOff, Volume2, Sun, Moon, UploadCloud, ShieldCheck, User as UserIcon, LogIn, Play, Pause, Zap, BatteryCharging, Send, X } from 'lucide-react';
+    :                                                                                                                                                                                     |
+    :                                                                                                                                                                                     `-- 'X' is imported here
+ 32 | import { useGeolocation } from './hooks/useGeolocation';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'AppLifecycleService' is imported but never used.
+    ,-[src/App.tsx:35:10]
+ 34 | import { useAppLifecycle } from './hooks/useAppLifecycle';
+ 35 | import { AppLifecycleService } from './services/appLifecycleService';
+    :          ^^^^^^^^^|^^^^^^^^^
+    :                   `-- 'AppLifecycleService' is imported here
+ 36 | import { ConsentService } from './services/consentService';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Variable 'isSearchActive' is declared but never used. Unused variables should start with a '_'.
+    ,-[src/App.tsx:85:44]
+ 84 | export function App() {
+ 85 |   const { isMainMenuOpen, setMainMenuOpen, isSearchActive, setSearchActive } = useUILayout();
+    :                                            ^^^^^^^|^^^^^^
+    :                                                   `-- 'isSearchActive' is declared here
+ 86 | 
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'isPushDismissed' is declared but never used. Unused variables should start with a '_'.
+     ,-[src/App.tsx:212:10]
+ 211 |   // Auto-hiding Push to E-Bike button state during navigation (3 min auto-hide + manual dismiss)
+ 212 |   const [isPushDismissed, setIsPushDismissed] = useState(false);
+     :          ^^^^^^^|^^^^^^^
+     :                 `-- 'isPushDismissed' is declared here
+ 213 |   const [ebikePushMessage, setEbikePushMessage] = useState<string | null>(null);
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'ebikePushMessage' is declared but never used. Unused variables should start with a '_'.
+     ,-[src/App.tsx:213:10]
+ 212 |   const [isPushDismissed, setIsPushDismissed] = useState(false);
+ 213 |   const [ebikePushMessage, setEbikePushMessage] = useState<string | null>(null);
+     :          ^^^^^^^^|^^^^^^^
+     :                  `-- 'ebikePushMessage' is declared here
+ 214 | 
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'handlePushToEBikeNav' is declared but never used. Unused variables should start with a '_'.
+     ,-[src/App.tsx:229:9]
+ 228 | 
+ 229 |   const handlePushToEBikeNav = async () => {
+     :         ^^^^^^^^^^|^^^^^^^^^
+     :                   `-- 'handlePushToEBikeNav' is declared here
+ 230 |     if (!currentRoute) return;
+     `----
+  help: Consider removing this declaration.
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'simulatedLocation'
+     ,-[src/App.tsx:287:6]
+ 241 |     if (!isSimulatingRoute || !currentRoute || !currentRoute.pathCoordinates || currentRoute.pathCoordinates.length < 2) {
+ 242 |       if (simulatedLocation) setSimulatedLocation(null);
+     :           ^^^^^^^^|^^^^^^^^
+     :                   `-- useEffect uses `simulatedLocation` here
+ 243 |       return;
+ 244 |     }
+ 245 | 
+ 246 |     const coords = currentRoute.pathCoordinates;
+ 247 |     const intervalMs = simSpeedMultiplier >= 10 ? 120 : simSpeedMultiplier >= 4 ? 250 : 600;
+ 248 |     const stepIncrement = simSpeedMultiplier >= 10 ? 3 : simSpeedMultiplier >= 4 ? 2 : 1;
+ 249 | 
+ 250 |     const interval = setInterval(() => {
+ 251 |       setSimulatedCoordIndex((prevIndex) => {
+ 252 |         const nextIndex = (prevIndex + stepIncrement) % coords.length;
+ 253 |         const currentCoord = coords[nextIndex];
+ 254 |         const lookAhead = coords[(nextIndex + 1) % coords.length];
+ 255 | 
+ 256 |         // Calculate bearing between sequential waypoints
+ 257 |         const y = Math.sin(((lookAhead[1] - currentCoord[1]) * Math.PI) / 180) * Math.cos((lookAhead[0] * Math.PI) / 180);
+ 258 |         const x =
+ 259 |           Math.cos((currentCoord[0] * Math.PI) / 180) * Math.sin((lookAhead[0] * Math.PI) / 180) -
+ 260 |           Math.sin((currentCoord[0] * Math.PI) / 180) *
+ 261 |             Math.cos((lookAhead[0] * Math.PI) / 180) *
+ 262 |             Math.cos(((lookAhead[1] - currentCoord[1]) * Math.PI) / 180);
+ 263 |         const bearing = ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+ 264 | 
+ 265 |         const simulatedSpeed = simSpeedMultiplier >= 10 ? 68.0 : simSpeedMultiplier >= 4 ? 42.5 : 24.5;
+ 266 | 
+ 267 |         setSimulatedLocation({
+ 268 |           lat: currentCoord[0],
+ 269 |           lng: currentCoord[1],
+ 270 |           heading: Math.round(bearing),
+ 271 |           speedKmH: simulatedSpeed,
+ 272 |         });
+ 273 | 
+ 274 |         // Live telemetry updates during ride simulation
+ 275 |         setTelemetry((t) => ({
+ 276 |           ...t,
+ 277 |           speedKmH: simulatedSpeed,
+ 278 |           motorPowerWatts: simSpeedMultiplier >= 10 ? 340 : 190,
+ 279 |           riderPowerWatts: simSpeedMultiplier >= 10 ? 210 : 115,
+ 280 |         }));
+ 281 | 
+ 282 |         return nextIndex;
+ 283 |       });
+ 284 |     }, intervalMs);
+ 285 | 
+ 286 |     return () => clearInterval(interval);
+ 287 |   }, [isSimulatingRoute, currentRoute, simSpeedMultiplier]);
+     :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 288 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! eslint(no-unused-vars): Catch parameter 'parseErr' is caught but never used.
+    ,-[scripts/check_dependencies.js:58:12]
+ 57 |     assert(high === 0 && crit === 0, `Vulnerability check: ${high} high, ${crit} critical`);
+ 58 |   } catch (parseErr) {
+    :            ^^^^|^^^
+    :                `-- 'parseErr' is declared here
+ 59 |     assert(false, `npm audit encountered error: ${e.message}`);
+    `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Identifier 'test' is imported but never used.
+   ,-[tests/services/aiAssistantService.test.ts:1:10]
+ 1 | import { test, it, describe, afterEach, beforeEach, vi, expect } from 'vitest';
+   :          ^^|^
+   :            `-- 'test' is imported here
+ 2 | import { AiAssistantService } from '../../src/services/aiAssistantService';
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'beforeEach' is imported but never used.
+   ,-[tests/services/aiAssistantService.test.ts:1:41]
+ 1 | import { test, it, describe, afterEach, beforeEach, vi, expect } from 'vitest';
+   :                                         ^^^^^|^^^^
+   :                                              `-- 'beforeEach' is imported here
+ 2 | import { AiAssistantService } from '../../src/services/aiAssistantService';
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Parameter 'importOriginal' is declared but never used. Unused parameters should start with a '_'.
+   ,-[tests/services/dataRepository.test.ts:7:38]
+ 6 | 
+ 7 | vi.mock('firebase/firestore', async (importOriginal) => {
+   :                                      ^^^^^^^|^^^^^^
+   :                                             `-- 'importOriginal' is declared here
+ 8 |   return {
+   `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Parameter 'importOriginal' is declared but never used. Unused parameters should start with a '_'.
+    ,-[tests/services/dataRepository.test.ts:20:32]
+ 19 | 
+ 20 | vi.mock('firebase/app', async (importOriginal) => {
+    :                                ^^^^^^^|^^^^^^
+    :                                       `-- 'importOriginal' is declared here
+ 21 |   return {
+    `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Parameter 'update' is declared but never used. Unused parameters should start with a '_'.
+     ,-[tests/services/ble/bleManager.test.ts:180:10]
+ 179 |         { isConnected: true, speedKmH: 0, cadenceRpm: 0, riderPowerWatts: 0, motorAssistMode: 'off', batteryPercent: 100 },
+ 180 |         (update) => {
+     :          ^^^|^^
+     :             `-- 'update' is declared here
+ 181 |           receivedUpdates++;
+     `----
+  help: Consider removing this parameter.
+
+  ! eslint(no-unused-vars): Identifier 'afterEach' is imported but never used.
+   ,-[tests/services/surveyWallService.test.ts:1:44]
+ 1 | import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+   :                                            ^^^^|^^^^
+   :                                                `-- 'afterEach' is imported here
+ 2 | import { SurveyWallService } from '../../src/services/surveyWallService';
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'UserIdentity' is imported but never used.
+   ,-[tests/services/surveyWallService.test.ts:3:10]
+ 2 | import { SurveyWallService } from '../../src/services/surveyWallService';
+ 3 | import { UserIdentity } from '../../src/services/userIdentity';
+   :          ^^^^^^|^^^^^
+   :                `-- 'UserIdentity' is imported here
+ 4 | 
+   `----
+  help: Consider removing this import.
+
+Found 82 warnings and 0 errors.
+Finished in 44ms on 208 files with 104 rules using 6 threads.

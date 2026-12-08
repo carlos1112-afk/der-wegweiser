@@ -1,0 +1,479 @@
+npm notice run der-wegweiser@0.0.0 test
+npm notice run vitest run
+
+ RUN  v5.0.4 /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit
+
+ ✓ src/services/coPilotService.test.ts (27 tests) 18ms
+ ✓ src/services/consentService.test.ts (25 tests) 18ms
+ ✓ src/services/PremiumKeyService.test.ts (24 tests) 25ms
+stdout | tests/services/offlineMapService.test.ts > OfflineMapService > prefetches a route corridor successfully
+[OfflineMapService] Auto-prefetching bounded route corridor tiles in background...
+
+stderr | tests/services/offlineMapService.test.ts > OfflineMapService > handles malformed localStorage data in getDownloadedRegions
+[OfflineMapService] Could not parse stored offline regions: SyntaxError: Unexpected token 'i', "invalid-json" is not valid JSON
+    at JSON.parse (<anonymous>)
+    at OfflineMapService.getDownloadedRegions (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/offlineMapService.ts:207:29)
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/tests/services/offlineMapService.test.ts:225:45
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:1632:35
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:26
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3334:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3329:10)
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3314:20
+    at new Promise (<anonymous>)
+
+(node:234) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/services/offlineMapService.test.ts (10 tests) 64ms
+stderr | tests/services/dataRepository.test.ts > dataRepository > getChargingStations > should fallback to local storage if Firestore fails
+Firestore getChargingStations failed, falling back to LocalStorage cache: Error: Network error
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/tests/services/dataRepository.test.ts:106:42
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:1632:35
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:26
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3334:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3329:10)
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3314:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3272:10)
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3895:64
+
+ ✓ tests/services/dataRepository.test.ts (20 tests) 17ms
+stdout | src/services/ai/aiGatewayAdapters.test.ts > AiGatewayService: Provider-Auswahl > dispatch liefert bei funktionierendem firebase_ai die KI-Antwort
+🧠 [AI Gateway] Provider gewechselt auf: firebase_ai (URL: http://127.0.0.1:8000/v1)
+
+ ✓ src/services/ai/aiGatewayAdapters.test.ts (24 tests) 20ms
+ ✓ tests/services/routingContracts.test.ts (22 tests) 20ms
+ ✓ src/services/CesiumKeyService.test.ts (20 tests) 21ms
+(node:313) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/services/routeArchiveService.test.ts (6 tests) 24ms
+stdout | tests/services/ble/bleManager.test.ts > BleManager > Connection Paths > connects via Native BleClient when Capacitor is native platform
+[BleManager] BleClient Connected to GENERIC Bike: Test Bike
+
+stdout | tests/services/ble/bleManager.test.ts > BleManager > Connection Paths > connects via Web Bluetooth when Capacitor is not native platform
+[BleManager] GATT Connected to GENERIC Bike: Web Bike
+
+stderr | tests/services/ble/bleManager.test.ts > BleManager > Assist Mode > fails to set assist mode when not connected (Native)
+[BleManager] Kann Unterstützungsstufe nicht ändern: Keine echte BLE-Hardware verbunden.
+
+stderr | tests/services/ble/bleManager.test.ts > BleManager > Assist Mode > fails to set assist mode when not connected (Web)
+[BleManager] Kann Unterstützungsstufe nicht ändern: Keine echte BLE-Hardware verbunden.
+
+ ✓ tests/services/ble/bleManager.test.ts (14 tests) 12ms
+stderr | src/services/PremiumKeyService.mutation.test.ts > Exakte Fehlermeldungen und Codes > PAYMENT_REQUIRED (402)
+[PremiumKeyService] App Check token nicht verfügbar: TypeError: Cannot read properties of undefined (reading 'token')
+    at issueGoogleMapsKey (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.ts:97:35)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at Module.getGoogleMapsKey (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.ts:177:15)
+    at errOf (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.mutation.test.ts:41:11)
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.mutation.test.ts:102:15
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20
+
+stderr | src/services/PremiumKeyService.mutation.test.ts > Exakte Fehlermeldungen und Codes > FORBIDDEN (403)
+[PremiumKeyService] App Check token nicht verfügbar: TypeError: Cannot read properties of undefined (reading 'token')
+    at issueGoogleMapsKey (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.ts:97:35)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at Module.getGoogleMapsKey (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.ts:177:15)
+    at errOf (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.mutation.test.ts:41:11)
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.mutation.test.ts:108:15
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20
+
+stderr | src/services/PremiumKeyService.mutation.test.ts > Exakte Fehlermeldungen und Codes > HTTP_ERROR enthält den Status
+[PremiumKeyService] App Check token nicht verfügbar: TypeError: Cannot read properties of undefined (reading 'token')
+    at issueGoogleMapsKey (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.ts:97:35)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at Module.getGoogleMapsKey (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.ts:177:15)
+    at errOf (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.mutation.test.ts:41:11)
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.mutation.test.ts:114:15
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20
+
+stderr | src/services/PremiumKeyService.mutation.test.ts > Exakte Fehlermeldungen und Codes > INVALID_RESPONSE
+[PremiumKeyService] App Check token nicht verfügbar: TypeError: Cannot read properties of undefined (reading 'token')
+    at issueGoogleMapsKey (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.ts:97:35)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at Module.getGoogleMapsKey (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.ts:177:15)
+    at errOf (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.mutation.test.ts:41:11)
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.mutation.test.ts:120:15
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20
+
+stderr | src/services/PremiumKeyService.mutation.test.ts > Exakte Fehlermeldungen und Codes > RATE_LIMIT_EXCEEDED Text, und ohne Fetch beim 6. Aufruf
+[PremiumKeyService] App Check token nicht verfügbar: TypeError: Cannot read properties of undefined (reading 'token')
+    at issueGoogleMapsKey (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.ts:97:35)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at Module.getGoogleMapsKey (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.ts:177:15)
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.mutation.test.ts:128:7
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20
+
+stderr | src/services/PremiumKeyService.mutation.test.ts > Exakte Fehlermeldungen und Codes > RATE_LIMIT_EXCEEDED Text, und ohne Fetch beim 6. Aufruf
+[PremiumKeyService] App Check token nicht verfügbar: TypeError: Cannot read properties of undefined (reading 'token')
+    at issueGoogleMapsKey (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.ts:97:35)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at Module.getGoogleMapsKey (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.ts:177:15)
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.mutation.test.ts:128:7
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20
+
+stderr | src/services/PremiumKeyService.mutation.test.ts > Exakte Fehlermeldungen und Codes > RATE_LIMIT_EXCEEDED Text, und ohne Fetch beim 6. Aufruf
+[PremiumKeyService] App Check token nicht verfügbar: TypeError: Cannot read properties of undefined (reading 'token')
+    at issueGoogleMapsKey (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.ts:97:35)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at Module.getGoogleMapsKey (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.ts:177:15)
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.mutation.test.ts:128:7
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20
+
+stderr | src/services/PremiumKeyService.mutation.test.ts > Exakte Fehlermeldungen und Codes > RATE_LIMIT_EXCEEDED Text, und ohne Fetch beim 6. Aufruf
+[PremiumKeyService] App Check token nicht verfügbar: TypeError: Cannot read properties of undefined (reading 'token')
+    at issueGoogleMapsKey (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.ts:97:35)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at Module.getGoogleMapsKey (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.ts:177:15)
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.mutation.test.ts:128:7
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20
+
+stderr | src/services/PremiumKeyService.mutation.test.ts > Exakte Fehlermeldungen und Codes > RATE_LIMIT_EXCEEDED Text, und ohne Fetch beim 6. Aufruf
+[PremiumKeyService] App Check token nicht verfügbar: TypeError: Cannot read properties of undefined (reading 'token')
+    at issueGoogleMapsKey (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.ts:97:35)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at Module.getGoogleMapsKey (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.ts:177:15)
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/PremiumKeyService.mutation.test.ts:128:7
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20
+
+ ✓ src/services/PremiumKeyService.mutation.test.ts (12 tests) 17ms
+ ✓ src/utils/validation.test.ts (28 tests) 13ms
+stderr | tests/scenarios/resilience-privacy.test.ts
+[AuthService] Auth state listener initialization deferred: Error: [vitest] No "onAuthStateChanged" export is defined on the "firebase/auth" mock. Did you forget to return it from "vi.mock"?
+If you need to partially mock a module, you can use "importOriginal" helper inside:
+
+    at VitestMocker.createError (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/index.CPNMO3h-.js:64:17)
+    at Object.get (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/index.CPNMO3h-.js:341:16)
+    at AuthService.<static_initializer> (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/authService.ts:25:26)
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/authService.ts:9:1
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at VitestModuleEvaluator._runInlinedModule (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/module-evaluator.js:261:4)
+    at VitestModuleRunner.directRequest (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vite/dist/node/module-runner.js:1263:59)
+    at VitestModuleRunner.cachedRequest (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vite/dist/node/module-runner.js:1170:73)
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/userIdentity.ts:1:1
+    at VitestModuleEvaluator._runInlinedModule (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/module-evaluator.js:261:4) {
+  codeFrame: 'vi.mock(import("firebase/auth"), async (importOriginal) => {\n' +
+    '  const actual = await importOriginal()\n' +
+    '  return {\n' +
+    '    ...actual,\n' +
+    '    // your mocked methods\n' +
+    '  }\n' +
+    '})'
+}
+
+ ✓ tests/scenarios/navigation.test.ts (13 tests) 32ms
+ ✓ tests/scenarios/resilience-privacy.test.ts (18 tests) 30ms
+ ✓ src/appCheck.test.ts (11 tests) 7ms
+ ↓ tests/scripts/cesiumPremiumCanvas.render.test.ts (1 test | 1 skipped)
+ ✓ tests/scenarios/ble-parsers.test.ts (12 tests) 6ms
+ ✓ tests/scripts/anthropicFederationExchange.test.ts (12 tests) 218ms
+ ✓ src/components/Map/CesiumPremiumCanvas.test.tsx (12 tests) 672ms
+ ✓ tests/services/premiumRouteService.test.ts (6 tests) 13ms
+ ✓ src/services/gpxImportService.test.ts (12 tests) 26ms
+(node:624) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | tests/services/aiAssistantService.test.ts
+[AuthService] Auth state listener initialization deferred: TypeError: getModularInstance(...).onAuthStateChanged is not a function
+    at onAuthStateChanged (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@firebase/auth/dist/node-esm/totp-C7PFgVcO.js:6885:37)
+    at AuthService.<static_initializer> (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/authService.ts:26:9)
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/authService.ts:9:1
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at VitestModuleEvaluator._runInlinedModule (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/module-evaluator.js:261:4)
+    at VitestModuleRunner.directRequest (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vite/dist/node/module-runner.js:1263:59)
+    at VitestModuleRunner.cachedRequest (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vite/dist/node/module-runner.js:1170:73)
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/userIdentity.ts:1:1
+    at VitestModuleEvaluator._runInlinedModule (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/module-evaluator.js:261:4)
+    at VitestModuleRunner.directRequest (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vite/dist/node/module-runner.js:1263:59)
+
+ ✓ tests/services/freeRouteService.test.ts (6 tests) 21ms
+stderr | tests/services/aiAssistantService.test.ts > AiAssistantService > queryGenaiAgent > returns null if dispatch throws an error
+[AiAssistantService] AI Gateway call failed for gemini-2.0-flash: Error: API Error
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/tests/services/aiAssistantService.test.ts:38:64
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:1632:35
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:26
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3334:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3329:10)
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3314:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3272:10)
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3895:64
+
+ ✓ tests/services/aiAssistantService.test.ts (10 tests) 10ms
+ ✓ tests/services/navigationProgress.test.ts (5 tests) 8ms
+stdout | src/services/ai/aiGatewayService.test.ts > AiGatewayService: voiceDialogue mit Navigation-Kontext > überträgt aktuelle Straße, nächste Abbiegung und Fortschritt in den Prompt
+🧠 [AI Gateway] Provider gewechselt auf: firebase_ai (URL: http://127.0.0.1:8000/v1)
+
+stdout | src/services/ai/aiGatewayService.test.ts > AiGatewayService: voiceDialogue mit Navigation-Kontext > liefert deterministische Fallback-Antwort, wenn KI nicht erreichbar ist
+🧠 [AI Gateway] Provider gewechselt auf: firebase_ai (URL: http://127.0.0.1:8000/v1)
+
+stderr | src/services/ai/aiGatewayService.test.ts > AiGatewayService: voiceDialogue mit Navigation-Kontext > liefert deterministische Fallback-Antwort, wenn KI nicht erreichbar ist
+⚠️ [AI Gateway] voiceDialogue Fallback: Error: provider down
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/ai/aiGatewayService.test.ts:43:35
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:1632:35
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:26
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3334:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3329:10)
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3314:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3272:10)
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3895:64
+
+stdout | src/services/ai/aiGatewayService.test.ts > AiGatewayService: voiceDialogue mit Navigation-Kontext > behandelt unbekannten Akkustand ehrlich
+🧠 [AI Gateway] Provider gewechselt auf: firebase_ai (URL: http://127.0.0.1:8000/v1)
+
+stdout | src/services/ai/aiGatewayService.test.ts > AiGatewayService: generateTurnByTurnDescription (KI Turn-by-Turn) > liefert KI-generierte Ansage und ruft dispatch mit Navigations-Prompt auf
+🧠 [AI Gateway] Provider gewechselt auf: firebase_ai (URL: http://127.0.0.1:8000/v1)
+
+stdout | src/services/ai/aiGatewayService.test.ts > AiGatewayService: generateTurnByTurnDescription (KI Turn-by-Turn) > fällt auf deterministische Fallback-Ansage zurück, wenn KI scheitert
+🧠 [AI Gateway] Provider gewechselt auf: firebase_ai (URL: http://127.0.0.1:8000/v1)
+
+stderr | src/services/ai/aiGatewayService.test.ts > AiGatewayService: generateTurnByTurnDescription (KI Turn-by-Turn) > fällt auf deterministische Fallback-Ansage zurück, wenn KI scheitert
+⚠️ [AI Gateway] generateTurnByTurnDescription Fallback: Error: down
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/ai/aiGatewayService.test.ts:89:35
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:1632:35
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:26
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3334:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3329:10)
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3314:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3272:10)
+    at file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3895:64
+
+stdout | src/services/ai/aiGatewayService.test.ts > AiGatewayService: generateTurnByTurnDescription (KI Turn-by-Turn) > verwirft leere KI-Antworten und nutzt den Fallback
+🧠 [AI Gateway] Provider gewechselt auf: firebase_ai (URL: http://127.0.0.1:8000/v1)
+
+ ✓ src/services/ai/aiGatewayService.test.ts (6 tests) 10ms
+ ✓ tests/scripts/copyMaplibreWorker.test.ts (9 tests) 110ms
+ ✓ src/components/Map/mapSources.test.ts (13 tests) 8ms
+stderr | src/services/aiAssistantService.test.ts
+[AuthService] Auth state listener initialization deferred: TypeError: getModularInstance(...).onAuthStateChanged is not a function
+    at onAuthStateChanged (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@firebase/auth/dist/node-esm/totp-C7PFgVcO.js:6885:37)
+    at AuthService.<static_initializer> (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/authService.ts:26:9)
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/authService.ts:9:1
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at VitestModuleEvaluator._runInlinedModule (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/module-evaluator.js:261:4)
+    at VitestModuleRunner.directRequest (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vite/dist/node/module-runner.js:1263:59)
+    at VitestModuleRunner.cachedRequest (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vite/dist/node/module-runner.js:1170:73)
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/userIdentity.ts:1:1
+    at VitestModuleEvaluator._runInlinedModule (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/module-evaluator.js:261:4)
+    at VitestModuleRunner.directRequest (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vite/dist/node/module-runner.js:1263:59)
+
+ ✓ src/services/aiAssistantService.test.ts (8 tests) 5ms
+ ✓ tests/scripts/checkBundleEnv.test.ts (11 tests) 161ms
+stderr | src/services/accountDeletionService.test.ts > AccountDeletionService > does not report success for storage errors or unavailable database enumeration
+[Consent] Lokale Daten beim Widerruf nicht vollständig löschbar: Error: blocked
+    at Object.clear (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/accountDeletionService.test.ts:62:79)
+    at ConsentService.withdraw (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/consentService.ts:152:22)
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/accountDeletionService.ts:27:102
+    at attempt (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/accountDeletionService.ts:24:19)
+    at AccountDeletionService.clearLocalData (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/accountDeletionService.ts:27:11)
+    at AccountDeletionService.deleteAccount (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/accountDeletionService.ts:19:16)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+ ✓ src/services/accountDeletionService.test.ts (5 tests) 11ms
+ ✓ src/firebase.test.ts (4 tests) 19ms
+stderr | src/components/ChargeAndEarn/LoungeModal.test.tsx > LoungeModal - Redemption Flow > prevents redemption when balance is insufficient
+An update to LoungeModal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to LoungeModal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to LoungeModal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to LoungeModal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/components/ChargeAndEarn/LoungeModal.test.tsx > LoungeModal - Redemption Flow > prevents redemption when balance is insufficient
+An update to LoungeModal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to LoungeModal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/components/ChargeAndEarn/LoungeModal.test.tsx > LoungeModal - Redemption Flow > allows redemption when balance is sufficient
+An update to LoungeModal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to LoungeModal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to LoungeModal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to LoungeModal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/components/ChargeAndEarn/LoungeModal.test.tsx > LoungeModal - Redemption Flow > prevents double-redemption by displaying the code after first redemption
+An update to LoungeModal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to LoungeModal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to LoungeModal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to LoungeModal inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/components/ChargeAndEarn/LoungeModal.test.tsx (4 tests) 467ms
+ ✓ tests/scenarios/rideArchiveRecording.test.ts (3 tests) 215ms
+stderr | tests/services/generatedRouteRetention.test.ts
+[AuthService] Auth state listener initialization deferred: TypeError: getModularInstance(...).onAuthStateChanged is not a function
+    at onAuthStateChanged (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@firebase/auth/dist/node-esm/totp-C7PFgVcO.js:6885:37)
+    at AuthService.<static_initializer> (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/authService.ts:26:9)
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/authService.ts:9:1
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at VitestModuleEvaluator._runInlinedModule (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/module-evaluator.js:261:4)
+    at VitestModuleRunner.directRequest (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vite/dist/node/module-runner.js:1263:59)
+    at VitestModuleRunner.cachedRequest (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vite/dist/node/module-runner.js:1170:73)
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/userIdentity.ts:1:1
+    at VitestModuleEvaluator._runInlinedModule (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/module-evaluator.js:261:4)
+    at VitestModuleRunner.directRequest (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vite/dist/node/module-runner.js:1263:59)
+
+(node:838) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/services/generatedRouteRetention.test.ts (2 tests) 8ms
+ ✓ tests/scenarios/android-contract.test.ts (7 tests) 4ms
+ ✓ tests/scenarios/routeArchiveUi.test.ts (3 tests) 282ms
+ ✓ tests/services/gpxRecorderService.test.ts (4 tests) 6ms
+ ↓ tests/scenarios/known-gaps.test.ts (11 tests | 11 todo)
+ ✓ src/components/Search/SearchInput.test.tsx (5 tests) 302ms
+ ✓ tests/services/indexedDbArchiveStore.test.ts (3 tests) 107ms
+ ✓ tests/services/authService.test.ts (1 test) 4ms
+ ✓ src/components/Navigation/GpxImportModal.test.tsx (3 tests) 305ms
+stderr | tests/services/surveyWallService.test.ts
+[AuthService] Auth state listener initialization deferred: TypeError: getModularInstance(...).onAuthStateChanged is not a function
+    at onAuthStateChanged (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/@firebase/auth/dist/node-esm/totp-C7PFgVcO.js:6885:37)
+    at AuthService.<static_initializer> (/home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/authService.ts:26:9)
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/authService.ts:9:1
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at VitestModuleEvaluator._runInlinedModule (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/module-evaluator.js:261:4)
+    at VitestModuleRunner.directRequest (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vite/dist/node/module-runner.js:1263:59)
+    at VitestModuleRunner.cachedRequest (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vite/dist/node/module-runner.js:1170:73)
+    at /home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/src/services/userIdentity.ts:1:1
+    at VitestModuleEvaluator._runInlinedModule (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vitest/dist/module-evaluator.js:261:4)
+    at VitestModuleRunner.directRequest (file:///home/first199/REICHSGEBIET/REPOS/der-wegweiser-pr116-coderabbit/node_modules/vite/dist/node/module-runner.js:1263:59)
+
+ ✓ tests/services/surveyWallService.test.ts (2 tests) 18ms
+ ✓ tests/scenarios/routePreview.test.ts (1 test) 175ms
+ ✓ tests/scripts/cesiumAssetsBuild.test.ts (2 tests) 2540ms
+   ✓ Cesium-Asset-Kopie im Production-Build (vite-plugin-cesium) (2)
+     ✓ baut fehlerfrei und kopiert Cesiums statische Assets nach dist/cesium/ 2413ms
+
+ Test Files  43 passed | 2 skipped (45)
+      Tests  445 passed | 1 skipped | 11 todo (457)
+   Start at  09:16:49
+   Duration  5.96s (environment 41%, tests 30%, import 18%, transform 9%, worker 2%)
+
+    Isolate  45 workers spawned · ~292ms startup each (spawn + environment, per file)
+             at least ~2.33s faster with isolate: false — reuses workers across files instead of one per file
+

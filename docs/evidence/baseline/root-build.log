@@ -1,0 +1,41 @@
+npm notice run der-wegweiser@0.0.0 prebuild
+npm notice run node scripts/copy_maplibre_worker.mjs
+copy_maplibre_worker: 2 Dateien nach public/maplibre/ kopiert.
+npm notice run der-wegweiser@0.0.0 build
+npm notice run tsc -b && vite build
+vite v8.2.0 building client environment for production...
+[2Ktransforming...✓ 2044 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                  1.55 kB │ gzip:   0.59 kB
+dist/assets/index-DmrYjKhS.css                  95.24 kB │ gzip:  13.91 kB
+dist/assets/contracts-C-sDdJzs.js                0.31 kB │ gzip:   0.25 kB
+dist/assets/definitions-DlpntO5o.js              0.35 kB │ gzip:   0.25 kB
+dist/assets/rolldown-runtime-hePW80VL.js         0.71 kB │ gzip:   0.42 kB
+dist/assets/firebase-BU3hASpl.js                 1.65 kB │ gzip:   0.85 kB
+dist/assets/web-CA24ANZ5.js                      2.08 kB │ gzip:   0.85 kB
+dist/assets/AnticipationModal-DdP8_qP1.js        2.98 kB │ gzip:   1.41 kB
+dist/assets/EmergencyRangeModal-Dt9YreX8.js      4.21 kB │ gzip:   1.61 kB
+dist/assets/web-B5hvq7_O.js                      4.43 kB │ gzip:   1.28 kB
+dist/assets/consentService-BRdChRPw.js           4.56 kB │ gzip:   1.95 kB
+dist/assets/CesiumPremiumCanvas-DRBz_J6g.js      5.26 kB │ gzip:   2.37 kB
+dist/assets/StationReviewModal-DlsyKczp.js       7.16 kB │ gzip:   2.43 kB
+dist/assets/web-CCEe2bmn.js                      7.68 kB │ gzip:   2.25 kB
+dist/assets/dist-CmmY6pGV.js                     7.75 kB │ gzip:   3.09 kB
+dist/assets/VoiceSettingsModal-izYg_7pc.js       7.84 kB │ gzip:   2.05 kB
+dist/assets/RideSummaryModal-BZbHtnoe.js         7.84 kB │ gzip:   2.76 kB
+dist/assets/web-BgpKSudb.js                      8.47 kB │ gzip:   2.82 kB
+dist/assets/AuthModal-BQT8r-wH.js                8.48 kB │ gzip:   2.45 kB
+dist/assets/GpxImportModal-BSyON0XS.js           9.04 kB │ gzip:   3.36 kB
+dist/assets/ScannerModal-BYpNNoMX.js             9.95 kB │ gzip:   3.20 kB
+dist/assets/ConsentModal-CGbjRD11.js            10.34 kB │ gzip:   2.87 kB
+dist/assets/BoschConnectModal-HFmA9_t3.js       12.61 kB │ gzip:   3.97 kB
+dist/assets/LegalModal-GEyuzJQ2.js              19.97 kB │ gzip:   6.77 kB
+dist/assets/AnalyticsModal-p1Cv6Kja.js          20.48 kB │ gzip:   6.10 kB
+dist/assets/LoungeModal-qdJLGlCr.js             43.16 kB │ gzip:  10.96 kB
+dist/assets/vendor-react-QguZ9A_Q.js           259.87 kB │ gzip:  82.94 kB
+dist/assets/index-CfE1bFSS.js                  297.79 kB │ gzip:  89.54 kB
+dist/assets/vendor-firebase-Bjv7IcZc.js        599.92 kB │ gzip: 177.53 kB
+dist/assets/vendor-map-B4OGP79v.js           1,036.54 kB │ gzip: 280.77 kB
+
+✓ built in 963ms

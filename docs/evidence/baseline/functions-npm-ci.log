@@ -1,0 +1,34 @@
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: @babel/helper-create-class-features-plugin@8.0.6
+npm warn Found: @babel/core@7.29.7
+npm warn node_modules/@babel/core
+npm warn   peer @babel/core@"^7.0.0" from @babel/helper-module-transforms@7.29.7
+npm warn   node_modules/@babel/helper-module-transforms
+npm warn     @babel/helper-module-transforms@"^7.29.7" from @babel/core@7.29.7
+npm warn   25 more (@babel/plugin-syntax-async-generators, ...)
+npm warn
+npm warn Could not resolve dependency:
+npm warn peer @babel/core@"^7.11.0 || ^8.0.0-0" from babel-jest@30.5.2
+npm warn node_modules/babel-jest
+npm warn   babel-jest@"30.5.2" from jest-config@30.5.2
+npm warn   node_modules/jest-config
+npm warn   1 more (ts-jest)
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: @babel/helper-create-class-features-plugin@8.0.6
+npm warn Found: @babel/core@7.29.7
+npm warn node_modules/@babel/core
+npm warn   peer @babel/core@"^7.0.0" from @babel/helper-module-transforms@7.29.7
+npm warn   node_modules/@babel/helper-module-transforms
+npm warn     @babel/helper-module-transforms@"^7.29.7" from @babel/core@7.29.7
+npm warn   25 more (@babel/plugin-syntax-async-generators, ...)
+npm warn
+npm warn Could not resolve dependency:
+npm warn peerOptional @babel/core@">=7.0.0-beta.0 <9" from ts-jest@29.4.14
+npm warn node_modules/ts-jest
+npm warn   dev ts-jest@"^29.4.14" from the root project
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: @babel/helper-create-class-features-plugin@8.0.6
+npm warn Found: peer @babel/core@"^8.0.0" from the root project
+npm warn
+npm warn Could not resolve dependency:
+npm warn peer @babel/core@"^8.0.0" from the root project

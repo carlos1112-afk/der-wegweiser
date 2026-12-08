@@ -168,3 +168,9 @@ INFO         | Boot completed in 39729 ms
 INFO         | Increasing screen off timeout, logcat buffer size to 2M.
 ERROR        | Failed to find ColorBuffer: 210
 ERROR        | Failed to bind to texture: invalid color buffer.
+INFO         | Wait for emulator (pid 418934) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+
+INFO         | ipv6:%5B::1%5D:34007: Got goaway [2] err=UNAVAILABLE:GOAWAY received; Error code: 2; Debug Text: Cancelling all calls {http2_error:2}
+[1165901:1165901:20261207,223756.518156:WARNING crashpad_client_linux.cc:440] prctl: Invalid argument (22)
+WARNING      | Netsim Wifi ipv6:%5B::1%5D:34007 is gone due to Cancelling all calls
+[1165913:1165913:20261207,223756.631411:WARNING crashpad_client_linux.cc:440] prctl: Invalid argument (22)
