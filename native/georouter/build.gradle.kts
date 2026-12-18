@@ -6,6 +6,7 @@ plugins {
 
 kotlin {
     jvmToolchain(21)
+    jvm()
     androidTarget()
     iosArm64()
     iosSimulatorArm64()

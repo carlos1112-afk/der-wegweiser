@@ -14,6 +14,7 @@ application {
 
 dependencies {
     implementation(project(":shared"))
+    implementation(project(":georouter"))
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.netty)
     implementation(libs.ktor.server.content.negotiation)

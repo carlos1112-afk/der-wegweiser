@@ -250,7 +250,10 @@ enum class ExecutionMode {
 @Serializable
 enum class Engine {
     @SerialName("brouter") BROUTER,
-    @SerialName("openrouteservice") OPENROUTESERVICE
+    @SerialName("openrouteservice") OPENROUTESERVICE,
+    // S1-Migration: Valhalla ist die Server-Engine in hot-chinchilla; ehrlich ergänzt,
+    // kein Mapping auf ORS. Bestehende Hash-Vektoren (brouter/ors) bleiben unverändert.
+    @SerialName("valhalla") VALHALLA
 }
 
 @Serializable
