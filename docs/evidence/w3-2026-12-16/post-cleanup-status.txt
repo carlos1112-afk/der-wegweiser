@@ -1,0 +1,14 @@
+$ adb devices -l (after shutdown)
+List of devices attached
+
+
+$ emulator -list-avds (after temporary AVD cleanup)
+
+$ sha256sum native/androidApp/build/outputs/apk/debug/androidApp-debug.apk
+a2b54b509f99ac899d2ba9462ed4a4f6993a420e10929bd21771464d89fe55a5  native/androidApp/build/outputs/apk/debug/androidApp-debug.apk
+
+Temporary AVD paths remaining:
+removed docs/evidence/w3-2026-12-16/avd
+removed /tmp/wegweiser-w3-avd
+removed /tmp/wegweiser_w3_api37.avd
+removed /tmp/wegweiser_w3_api37.ini

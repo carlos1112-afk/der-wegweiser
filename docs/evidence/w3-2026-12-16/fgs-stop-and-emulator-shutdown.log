@@ -1,0 +1,8 @@
+$ adb shell run-as de.wegweiser.app.debug /system/bin/am startservice --user 0 -n de.wegweiser.app.debug/de.wegweiser.app.device.NavigationForegroundService -a de.wegweiser.app.action.STOP_NAVIGATION
+Starting service: Intent { act=de.wegweiser.app.action.STOP_NAVIGATION cmp=de.wegweiser.app.debug/de.wegweiser.app.device.NavigationForegroundService }
+
+$ adb shell dumpsys notification --noredact (app FGS notification after stop)
+
+$ adb emu kill
+OK: killing emulator, bye bye
+OK

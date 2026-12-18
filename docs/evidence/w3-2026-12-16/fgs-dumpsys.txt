@@ -1,0 +1,40 @@
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{682e541 u0 de.wegweiser.app.debug/de.wegweiser.app.device.NavigationForegroundService c:de.wegweiser.app.debug}
+    intent={cmp=de.wegweiser.app.debug/de.wegweiser.app.device.NavigationForegroundService}
+    packageName=de.wegweiser.app.debug
+    processName=de.wegweiser.app.debug
+    targetSdkVersion=35
+    baseDir=/data/app/~~H3HJcZ6zm76UMqzOGkxyIw==/de.wegweiser.app.debug-tSAJa9Z62TOu2VpIS2Ks5g==/base.apk
+    dataDir=/data/user/0/de.wegweiser.app.debug
+    app=ProcessRecord{f902ee2 3923:de.wegweiser.app.debug/u0a235}
+    useNewWiuLogic_forCapabilities()=true
+    useNewWiuLogic_forStart()=true
+    useNewBfslLogic()=true
+    mAllowWiu_noBinding=PROC_STATE_TOP
+    mAllowWiu_inBindService=DENIED
+    mAllowWiu_byBindings=DENIED
+    getFgsAllowWiu_legacy=PROC_STATE_TOP
+    getFgsAllowWiu_new=PROC_STATE_TOP
+    getFgsAllowWiu_forStart=PROC_STATE_TOP
+    getFgsAllowWiu_forCapabilities=PROC_STATE_TOP
+    allowUiJobScheduling=true
+    recentCallingPackage=de.wegweiser.app.debug
+    recentCallingUid=10235
+    mAllowStart_noBinding=PROC_STATE_TOP
+    mAllowStart_inBindService=DENIED
+    mAllowStart_byBindings=DENIED
+    getFgsAllowStart_legacy=PROC_STATE_TOP
+    getFgsAllowStart_new=PROC_STATE_TOP
+    getFgsAllowStart=PROC_STATE_TOP
+    startForegroundCount=0
+    infoAllowStartForeground=[callingPackage: de.wegweiser.app.debug; callingUid: 10235; uidState: TOP ; uidBFSL: [BFSL]; BFGS denied: false; intent: Intent { xflg=0x4 cmp=de.wegweiser.app.debug/de.wegweiser.app.device.NavigationForegroundService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; allowWiu:12; targetSdkVersion:35; callerTargetSdkVersion:35; startForegroundCount:0; bindFromPackage:null; isBindService:false]
+    createTime=-3s772ms startingBgTimeout=--
+    lastActivity=-492ms restartTime=-492ms createdFromFg=false
+    startRequested=true delayedStop=false stopIfKilled=false callStart=false lastStartId=1
+ startCommandResult=0
+    executeNesting=1 executeFg=false executingStart=-484ms
+    restartCount=1 restartDelay=-1m59s373ms nextRestartTime=-2s457ms crashCount=2
+    Delivered Starts:
+    #0 id=1 dur=-484ms dc=2
+      intent=Intent { xflg=0x4 cmp=de.wegweiser.app.debug/de.wegweiser.app.device.NavigationForegroundService }

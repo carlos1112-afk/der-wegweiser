@@ -1,0 +1,50 @@
+$ adb shell run-as de.wegweiser.app.debug /system/bin/am start-foreground-service --user 0 -n de.wegweiser.app.debug/de.wegweiser.app.device.NavigationForegroundService
+Starting service: Intent { cmp=de.wegweiser.app.debug/de.wegweiser.app.device.NavigationForegroundService }
+
+$ adb shell dumpsys activity services | grep service component
+    restartCount=0 restartDelay=+9s884ms nextRestartTime=+9s884ms crashCount=0
+
+  * ServiceRecord{b655d47 u0 de.wegweiser.app.debug/de.wegweiser.app.device.NavigationForegroundService c:com.android.shell}
+    intent={cmp=de.wegweiser.app.debug/de.wegweiser.app.device.NavigationForegroundService}
+    packageName=de.wegweiser.app.debug
+    processName=de.wegweiser.app.debug
+    targetSdkVersion=35
+    baseDir=/data/app/~~nms9EG4z18GPslTp7L5VvA==/de.wegweiser.app.debug-iczRAJd3XfqN6inm2mRVYg==/base.apk
+    dataDir=/data/user/0/de.wegweiser.app.debug
+    app=ProcessRecord{7da1dbb 3732:de.wegweiser.app.debug/u0a235}
+    useNewWiuLogic_forCapabilities()=true
+    useNewWiuLogic_forStart()=true
+    useNewBfslLogic()=true
+    mAllowWiu_noBinding=PROC_STATE_TOP
+    mAllowWiu_inBindService=DENIED
+    mAllowWiu_byBindings=DENIED
+    getFgsAllowWiu_legacy=PROC_STATE_TOP
+    getFgsAllowWiu_new=PROC_STATE_TOP
+    getFgsAllowWiu_forStart=PROC_STATE_TOP
+    getFgsAllowWiu_forCapabilities=PROC_STATE_TOP
+    allowUiJobScheduling=false
+    recentCallingPackage=com.android.shell
+--
+    getFgsAllowStart=PROC_STATE_TOP
+    startForegroundCount=1
+    infoAllowStartForeground=[callingPackage: de.wegweiser.app.debug; callingUid: 10235; uidState: TOP ; uidBFSL: [BFSL]; BFGS denied: false; intent: Intent { cmp=de.wegweiser.app.debug/de.wegweiser.app.device.NavigationForegroundService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; allowWiu:12; targetSdkVersion:35; callerTargetSdkVersion:35; startForegroundCount:0; bindFromPackage:null; isBindService:false]; startForegroundDelayMs:25042
+    isForeground=true foregroundId=4211 types=0x00000008 foregroundNoti=Notification(channel=wegweiser_navigation shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|NO_CLEAR|FOREGROUND_SERVICE color=0x00000000 actions=1 vis=PRIVATE)
+    createTime=-30s23ms startingBgTimeout=--
+    lastActivity=-5s50ms restartTime=-5s50ms createdFromFg=true
+    startRequested=true delayedStop=false stopIfKilled=false callStart=true lastStartId=1
+ startCommandResult=1
+
+  * ServiceRecord{5011069 u0 com.google.android.gms/.chimera.PersistentDirectBootAwareApiService c:com.google.android.gms}
+    intent={act=com.google.android.chimera.BoundService.START dat=chimera-action:com.google.android.gms.clearcut.service.START cmp=com.google.android.gms/.chimera.PersistentDirectBootAwareApiService}
+    packageName=com.google.android.gms
+    processName=com.google.android.gms.persistent
+    targetSdkVersion=37
+    baseDir=/apex/com.google.android.gmssystem/priv-app/PrebuiltGmsCoreVic@CE2A.260420.051.A2/PrebuiltGmsCoreVic.apk
+    dataDir=/data/user/0/com.google.android.gms
+    app=ProcessRecord{810da9f 1491:com.google.android.gms.persistent/u0a228}
+    useNewWiuLogic_forCapabilities()=true
+    useNewWiuLogic_forStart()=true
+    useNewBfslLogic()=true
+    mAllowWiu_noBinding=DENIED
+
+$ adb shell dumpsys notification | grep notification text

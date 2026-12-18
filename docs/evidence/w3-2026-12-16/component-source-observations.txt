@@ -1,0 +1,33 @@
+BLE port source evidence (not hardware/runtime proof):
+22: * readSupportedMetrics returns null until a real GATT characteristic is read —
+25:class AndroidBlePort(private val context: Context) : BlePort {
+31:    override fun scan(callback: (BleScanResult) -> Unit): CloseablePort {
+58:        scanner.startScan(null, settings, scanCallback)
+67:    override suspend fun readSupportedMetrics(address: String): BikeMetrics? {
+70:        return null
+
+Speech port source evidence (not runtime proof):
+24:class AndroidSpeechPort(private val context: Context) : SpeechPort {
+33:        tts = TextToSpeech(context) { status ->
+52:            audioManager.requestAudioFocus(req) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+55:            audioManager.requestAudioFocus(
+87:        return if (!SpeechRecognizer.isRecognitionAvailable(context)) {
+90:            val recognizer = SpeechRecognizer.createSpeechRecognizer(context)
+120:                    recognizer.startListening(intent)
+
+Manifest declarations:
+6:    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+7:    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+8:    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+9:    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+11:    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+12:    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+13:    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+14:    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+15:    <uses-permission android:name="android.permission.WAKE_LOCK" />
+38:            android:name=".device.NavigationForegroundService"
+40:            android:foregroundServiceType="location" />
+
+Wake-word search results in Android source:
+
+Android app test source tree:

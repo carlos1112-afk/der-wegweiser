@@ -1,0 +1,35 @@
+$ adb shell dumpsys location (last-location lines before service start)
+      last location=null
+      last location=null
+      last location=null
+      last location=null
+
+$ adb shell pm grant de.wegweiser.app.debug android.permission.ACCESS_COARSE_LOCATION
+
+$ adb shell pm grant de.wegweiser.app.debug android.permission.ACCESS_FINE_LOCATION
+
+$ adb shell pm grant de.wegweiser.app.debug android.permission.POST_NOTIFICATIONS
+
+$ adb shell am start-foreground-service -n de.wegweiser.app.debug/de.wegweiser.app.device.NavigationForegroundService
+Starting service: Intent { cmp=de.wegweiser.app.debug/de.wegweiser.app.device.NavigationForegroundService }
+Error: Requires permission not exported from uid 10235
+
+$ adb shell dumpsys activity services | grep NavigationForegroundService
+      intent=Intent { act=com.google.android.gms.phenotype.UPDATE xflg=0x4 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }
+
+  * ServiceRecord{b655d47 u0 de.wegweiser.app.debug/de.wegweiser.app.device.NavigationForegroundService c:com.android.shell}
+    intent={cmp=de.wegweiser.app.debug/de.wegweiser.app.device.NavigationForegroundService}
+    packageName=de.wegweiser.app.debug
+    processName=de.wegweiser.app.debug
+    targetSdkVersion=35
+    baseDir=/data/app/~~nms9EG4z18GPslTp7L5VvA==/de.wegweiser.app.debug-iczRAJd3XfqN6inm2mRVYg==/base.apk
+    dataDir=/data/user/0/de.wegweiser.app.debug
+    app=null
+    useNewWiuLogic_forCapabilities()=true
+    useNewWiuLogic_forStart()=true
+    useNewBfslLogic()=true
+    mAllowWiu_noBinding=DENIED
+    mAllowWiu_inBindService=DENIED
+    mAllowWiu_byBindings=DENIED
+
+$ adb shell dumpsys notification | grep -A6 -B5 Warte

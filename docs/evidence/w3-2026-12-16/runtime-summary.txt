@@ -1,0 +1,24 @@
+Welle 3 evidence snapshot (2026-12-16)
+
+APK SHA-256:
+ef763d37044e635ef235e6d9cb8dc9235beb2f237d2f2d9be87552db67509ff  native/androidApp/build/outputs/apk/debug/androidApp-debug.apk
+
+Activity proof from activity-dumpsys.txt:
+  topResumedActivity=ActivityRecord{103747821 u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity t9}
+  ResumedActivity: ActivityRecord{103747821 u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity t9}
+
+FGS proof from fgs-services-dumpsys.txt:
+  * ServiceRecord{b655d47 u0 de.wegweiser.app.debug/de.wegweiser.app.device.NavigationForegroundService c:com.android.shell}
+  startForegroundCount=1
+  isForeground=true foregroundId=4211 types=0x00000008
+
+Actual notification extras from notification-dumpsys-noredact.txt:
+  android.title=String (Der Wegweiser – Navigation)
+  android.text=String (Warte auf Standort)
+
+Location caveat from location-dumpsys-after-fgs.txt:
+  Emulator reported its own default virtual coordinate 39.237255,-123.150032 with satellites=0. No `adb emu geo fix` was run. This is not hardware GPS evidence and must not be used as a product metric or as proof of real GPS acquisition. Observed notification remained “Warte auf Standort”; no tracking success is claimed.
+
+Install and startup: `install-launch.log`; emulator identity and boot state: `device-info.txt`. The emulator was stopped after capturing evidence; see `fgs-stop-and-emulator-shutdown.log`.
+
+Interpretation: emulator smoke evidence for native app launch and an active Android location FGS only. BLE metrics, speech behavior, real GPS, background/display-off use, and hardware acceptance remain unverified.

@@ -1,0 +1,22 @@
+$ emulator -list-avds
+w3_native_api37
+
+$ adb devices -l
+List of devices attached
+emulator-5554          device product:sdk_gphone64_x86_64 model:sdk_gphone64_x86_64 device:emu64xa transport_id:2
+
+
+$ adb shell getprop sys.boot_completed
+1
+
+$ adb shell getprop ro.build.version.release
+17
+
+$ adb shell getprop ro.build.version.sdk
+37
+
+$ adb shell getprop ro.product.model
+sdk_gphone64_x86_64
+
+$ adb shell getprop ro.product.cpu.abi
+x86_64

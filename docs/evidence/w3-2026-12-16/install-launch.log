@@ -1,0 +1,62 @@
+$ sha256sum native/androidApp/build/outputs/apk/debug/androidApp-debug.apk
+ef763d37044e635ef2356e0d9cb8dc9235beb2f237d2f2d9be87552db67509ff  native/androidApp/build/outputs/apk/debug/androidApp-debug.apk
+
+$ adb devices -l
+List of devices attached
+emulator-5554          device product:sdk_gphone64_x86_64 model:sdk_gphone64_x86_64 device:emu64xa transport_id:2
+
+
+$ adb shell getprop ro.build.version.release
+17
+
+$ adb shell getprop ro.build.version.sdk
+37
+
+$ adb shell getprop ro.product.model
+sdk_gphone64_x86_64
+
+$ adb install -r APK
+Performing Streamed Install
+Success
+
+$ adb shell am start -n de.wegweiser.app.debug/de.wegweiser.app.MainActivity
+Starting: Intent { cmp=de.wegweiser.app.debug/de.wegweiser.app.MainActivity }
+
+$ adb shell dumpsys activity activities (filtered)
+  * Task{ba9ceea #9 type=standard A=10235:de.wegweiser.app.debug U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    topResumedActivity=ActivityRecord{103747821 u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity t9}
+    * Hist  #0: ActivityRecord{103747821 u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity t9}
+      packageName=de.wegweiser.app.debug processName=de.wegweiser.app.debug
+      app=ProcessRecord{7da1dbb 3732:de.wegweiser.app.debug/u0a235}
+      Intent { flg=0x10000000 xflg=0x5 cmp=de.wegweiser.app.debug/de.wegweiser.app.MainActivity }
+      rootOfTask=true task=Task{ba9ceea #9 type=standard A=10235:de.wegweiser.app.debug}
+      taskAffinity=10235:de.wegweiser.app.debug
+      mActivityComponent=de.wegweiser.app.debug/de.wegweiser.app.MainActivity
+      baseDir=/data/app/~~nms9EG4z18GPslTp7L5VvA==/de.wegweiser.app.debug-iczRAJd3XfqN6inm2mRVYg==/base.apk
+      dataDir=/data/user/0/de.wegweiser.app.debug
+      windows=[Window{cc9824f u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity}]
+    Resumed: ActivityRecord{103747821 u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity t9}
+  ResumedActivity: ActivityRecord{103747821 u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity t9}
+  topDisplayFocusedRootTask=Task{ba9ceea #9 type=standard A=10235:de.wegweiser.app.debug}
+  deepestLastOrientationSource=ActivityRecord{103747821 u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity t9}
+  mImeLayeringTarget=Window{cc9824f u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity}
+  mImeInputTarget=Window{cc9824f u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity}
+  mImeControlTarget=Window{cc9824f u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity}
+  mImeParent=ActivityRecord{103747821 u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity t9}
+  mCurrentFocus=Window{cc9824f u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity}
+  mFocusedApp=ActivityRecord{103747821 u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity t9}
+  mObscuringWindow=Window{cc9824f u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity}
+      mPreferredTopFocusableRootTask=Task{ba9ceea #9 type=standard A=10235:de.wegweiser.app.debug}
+      mLastFocusedRootTask=Task{ba9ceea #9 type=standard A=10235:de.wegweiser.app.debug}
+      * Task{ba9ceea #9 type=standard A=10235:de.wegweiser.app.debug U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+        * ActivityRecord{103747821 u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity t9}
+    mFocusedWindow=Window{cc9824f u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity}
+    mTopFullscreenOpaqueWindowState=Window{cc9824f u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity}
+    mSystemUiControllingWindow=Window{cc9824f u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity}
+    mSystemBarColorApps={ActivityRecord{103747821 u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity t9}}
+      Window{cc9824f u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity}
+      Window{cc9824f u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity}:
+        mControlTarget=Window{cc9824f u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity}
+        mControlTarget=Window{cc9824f u0 de.wegweiser.app.debug/de.wegweiser.app.MainActivity}
+        (fullscreen) Task{ba9ceea #9 type=standard A=10235:de.wegweiser.app.debug}
+  VisibleActivityProcess:[ ProcessRecord{7da1dbb 3732:de.wegweiser.app.debug/u0a235}]

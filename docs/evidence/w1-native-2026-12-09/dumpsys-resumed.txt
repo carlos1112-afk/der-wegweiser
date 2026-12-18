@@ -1,0 +1,3 @@
+topResumedActivity=ActivityRecord{… de.wegweiser.app.debug/de.wegweiser.app.MainActivity t8}
+ResumedActivity: ActivityRecord{… de.wegweiser.app.debug/de.wegweiser.app.MainActivity t8}
+(captured 2026-12-09 ~12:15 Europe/Berlin, emulator-5554 API 34)

@@ -1,0 +1,25 @@
+# Wegweiser native — local Postgres/PostGIS for Welle 1+
+# Usage: docker compose -f native/docker-compose.yml up -d
+# No production secrets here. Override via .env (gitignored).
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: wegweiser-postgis
+    environment:
+      POSTGRES_DB: wegweiser
+      POSTGRES_USER: wegweiser
+      POSTGRES_PASSWORD: wegweiser_dev_only
+    ports:
+      - "5432:5432"
+    volumes:
+      - wegweiser_pgdata:/var/lib/postgresql/data
+      - ./server/src/main/resources/db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wegweiser -d wegweiser"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  wegweiser_pgdata:

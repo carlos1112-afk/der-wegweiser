@@ -62,3 +62,10 @@ reports/
 
 # MapLibre-Worker, wird beim Build aus node_modules kopiert
 public/maplibre/
+.alma-snapshots
+
+# Native Welle-1 build (keep sources)
+native/.gradle/
+native/**/build/
+native/local.properties
+native/.env

@@ -1,0 +1,1 @@
+2026-12-16 Europe/Berlin: ./gradlew :shared:jvmTest :server:test BUILD SUCCESSFUL. Android SDK path /home/first199/Android/Sdk missing; assembleDebug not rerun this session.
