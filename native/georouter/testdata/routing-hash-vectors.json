@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "vectors": [
+    {
+      "name": "destination_full_personalized_unknown_fields_timestamp_zero",
+      "requestJson": {
+        "kind": "destination",
+        "version": 1,
+        "requestId": "req-vector-destination",
+        "planning": "standard",
+        "start": {
+          "lat": 52.52,
+          "lng": 13.405,
+          "source": "gps",
+          "observedAt": 0,
+          "accuracyM": 5,
+          "confirmed": true,
+          "extraStart": "drop"
+        },
+        "destination": {
+          "lat": 52.53,
+          "lng": 13.405,
+          "extraDestination": "drop"
+        },
+        "mandatoryStops": [
+          {
+            "lat": 52.525,
+            "lng": 13.405,
+            "name": "drop"
+          }
+        ],
+        "interests": [
+          "Aussicht"
+        ],
+        "criteria": {
+          "hard": [
+            "avoid_unpaved",
+            "avoid_ferries"
+          ],
+          "surfacePreference": "gravel",
+          "wishes": "Grüße 🌍 \"quoted\"",
+          "weights": {
+            "asphalt": 0.5,
+            "nature": 0.25,
+            "flat": 1
+          }
+        },
+        "profile": {
+          "bike": "bicycle",
+          "batteryPercent": 42.5,
+          "batteryCapacityWh": 625,
+          "confirmedAt": 0,
+          "consentVersion": "3"
+        },
+        "unknownTop": "drop"
+      },
+      "candidateJson": {
+        "version": 1,
+        "id": "cand-vector-1",
+        "requestId": "req-vector-destination",
+        "execution": "online",
+        "geometry": [
+          {
+            "lat": 52.52,
+            "lng": 13.405
+          },
+          {
+            "lat": 52.525,
+            "lng": 13.405
+          },
+          {
+            "lat": 52.53,
+            "lng": 13.405
+          }
+        ],
+        "metrics": {
+          "distanceM": {
+            "value": 1112,
+            "quality": "known",
+            "source": "test:distance"
+          },
+          "ascentM": {
+            "value": null,
+            "quality": "unknown",
+            "source": null
+          },
+          "durationS": {
+            "value": null,
+            "quality": "unknown",
+            "source": null
+          },
+          "energyWh": {
+            "value": null,
+            "quality": "unknown",
+            "source": null
+          }
+        },
+        "maneuvers": [],
+        "provenance": {
+          "engine": "brouter",
+          "engineVersion": "1.7.10",
+          "dataVersion": "test-data",
+          "profile": "trekking"
+        },
+        "criteriaFindings": [
+          {
+            "criterion": "avoid_ferries",
+            "status": "satisfied",
+            "source": "test:finding"
+          },
+          {
+            "criterion": "avoid_unpaved",
+            "status": "satisfied",
+            "source": "test:finding"
+          }
+        ]
+      },
+      "expectedRequestCanonical": "{\"criteria\":{\"hard\":[\"avoid_ferries\",\"avoid_unpaved\"],\"surfacePreference\":\"gravel\",\"weights\":{\"asphalt\":0.5,\"flat\":1,\"nature\":0.25},\"wishes\":\"Grüße 🌍 \\\"quoted\\\"\"},\"destination\":{\"lat\":52.53,\"lng\":13.405},\"interests\":[\"Aussicht\"],\"kind\":\"destination\",\"mandatoryStops\":[{\"lat\":52.525,\"lng\":13.405}],\"planning\":\"standard\",\"profile\":{\"batteryCapacityWh\":625,\"batteryPercent\":42.5,\"bike\":\"bicycle\",\"confirmedAt\":0,\"consentVersion\":\"3\"},\"requestId\":\"req-vector-destination\",\"start\":{\"accuracyM\":5,\"confirmed\":true,\"lat\":52.52,\"lng\":13.405,\"observedAt\":0,\"source\":\"gps\"},\"version\":1}",
+      "expectedRequestHash": "85f1bb10d088ab5edf19602b72ba395ec1dd7dd8ad345d9c3f754f62ea291a1e",
+      "expectedContentCanonical": "{\"criteriaFindings\":[{\"criterion\":\"avoid_ferries\",\"source\":\"test:finding\",\"status\":\"satisfied\"},{\"criterion\":\"avoid_unpaved\",\"source\":\"test:finding\",\"status\":\"satisfied\"}],\"execution\":\"online\",\"geometry\":[{\"lat\":52.52,\"lng\":13.405},{\"lat\":52.525,\"lng\":13.405},{\"lat\":52.53,\"lng\":13.405}],\"id\":\"cand-vector-1\",\"maneuvers\":[],\"metrics\":{\"ascentM\":{\"quality\":\"unknown\",\"source\":null,\"value\":null},\"distanceM\":{\"quality\":\"known\",\"source\":\"test:distance\",\"value\":1112},\"durationS\":{\"quality\":\"unknown\",\"source\":null,\"value\":null},\"energyWh\":{\"quality\":\"unknown\",\"source\":null,\"value\":null}},\"provenance\":{\"dataVersion\":\"test-data\",\"engine\":\"brouter\",\"engineVersion\":\"1.7.10\",\"profile\":\"trekking\"},\"requestId\":\"req-vector-destination\",\"version\":1}",
+      "expectedContentHash": "5a568e49e8b5c63f451cfb22f4558f358d09673173d1bea1dc1ad1b86a4a9a4f"
+    },
+    {
+      "name": "roundtrip_minimal_defaults",
+      "requestJson": {
+        "kind": "roundtrip",
+        "version": 1,
+        "requestId": "req-vector-roundtrip",
+        "planning": "standard",
+        "start": {
+          "lat": 52.52,
+          "lng": 13.405,
+          "source": "manual",
+          "observedAt": 1700000000000,
+          "accuracyM": null,
+          "confirmed": true
+        },
+        "targetDistanceM": 6672,
+        "mandatoryStops": [],
+        "interests": [],
+        "criteria": {
+          "hard": [],
+          "wishes": "",
+          "weights": {
+            "asphalt": 0,
+            "nature": 0,
+            "flat": 1
+          }
+        },
+        "profile": {
+          "bike": "bicycle",
+          "batteryPercent": null,
+          "batteryCapacityWh": null,
+          "confirmedAt": 1700000000000,
+          "consentVersion": "3"
+        }
+      },
+      "candidateJson": {
+        "version": 1,
+        "id": "cand-vector-2",
+        "requestId": "req-vector-roundtrip",
+        "execution": "local",
+        "geometry": [
+          {
+            "lat": 52.52,
+            "lng": 13.405
+          },
+          {
+            "lat": 52.55,
+            "lng": 13.405
+          },
+          {
+            "lat": 52.52,
+            "lng": 13.405
+          }
+        ],
+        "metrics": {
+          "distanceM": {
+            "value": 6672,
+            "quality": "known",
+            "source": "test:distance"
+          },
+          "ascentM": {
+            "value": 120.5,
+            "quality": "estimated",
+            "source": "test:ascent"
+          },
+          "durationS": {
+            "value": null,
+            "quality": "unknown",
+            "source": null
+          },
+          "energyWh": {
+            "value": null,
+            "quality": "unknown",
+            "source": null
+          }
+        },
+        "maneuvers": [],
+        "provenance": {
+          "engine": "brouter",
+          "engineVersion": "1.7.10",
+          "dataVersion": "test-data",
+          "profile": "trekking"
+        },
+        "criteriaFindings": []
+      },
+      "expectedRequestCanonical": "{\"criteria\":{\"hard\":[],\"surfacePreference\":\"any\",\"weights\":{\"asphalt\":0,\"flat\":1,\"nature\":0},\"wishes\":\"\"},\"interests\":[],\"kind\":\"roundtrip\",\"mandatoryStops\":[],\"planning\":\"standard\",\"profile\":{\"batteryCapacityWh\":null,\"batteryPercent\":null,\"bike\":\"bicycle\",\"confirmedAt\":1700000000000,\"consentVersion\":\"3\"},\"requestId\":\"req-vector-roundtrip\",\"start\":{\"accuracyM\":null,\"confirmed\":true,\"lat\":52.52,\"lng\":13.405,\"observedAt\":1700000000000,\"source\":\"manual\"},\"targetDistanceM\":6672,\"version\":1}",
+      "expectedRequestHash": "b33a808055a94572d84bc30b4443cda4bebead292c9e37e952094f09916c9adb",
+      "expectedContentCanonical": "{\"criteriaFindings\":[],\"execution\":\"local\",\"geometry\":[{\"lat\":52.52,\"lng\":13.405},{\"lat\":52.55,\"lng\":13.405},{\"lat\":52.52,\"lng\":13.405}],\"id\":\"cand-vector-2\",\"maneuvers\":[],\"metrics\":{\"ascentM\":{\"quality\":\"estimated\",\"source\":\"test:ascent\",\"value\":120.5},\"distanceM\":{\"quality\":\"known\",\"source\":\"test:distance\",\"value\":6672},\"durationS\":{\"quality\":\"unknown\",\"source\":null,\"value\":null},\"energyWh\":{\"quality\":\"unknown\",\"source\":null,\"value\":null}},\"provenance\":{\"dataVersion\":\"test-data\",\"engine\":\"brouter\",\"engineVersion\":\"1.7.10\",\"profile\":\"trekking\"},\"requestId\":\"req-vector-roundtrip\",\"version\":1}",
+      "expectedContentHash": "2f1846afe9e702861d060aecdf5a652dcff7a09cc3ff625079c48f9092714042"
+    }
+  ]
+}

@@ -19,3 +19,5 @@ rootProject.name = "wegweiser-native"
 include(":shared")
 include(":androidApp")
 include(":server")
+include(":router")
+include(":georouter")
