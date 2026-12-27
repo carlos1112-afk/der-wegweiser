@@ -50,6 +50,7 @@ object GeoRouterPlanning {
         destinationLat: Double,
         destinationLon: Double,
         nowEpochMs: Long,
+        mandatoryStops: List<Coordinate> = emptyList(),
     ): RouteRequestV1.Destination = RouteRequestV1.Destination(
         version = 1,
         requestId = requestId,
@@ -63,7 +64,7 @@ object GeoRouterPlanning {
             confirmed = true,
         ),
         destination = Coordinate(destinationLat, destinationLon),
-        mandatoryStops = emptyList(),
+        mandatoryStops = mandatoryStops,
         interests = emptyList(),
         criteria = defaultCriteria(),
         profile = profile(nowEpochMs),

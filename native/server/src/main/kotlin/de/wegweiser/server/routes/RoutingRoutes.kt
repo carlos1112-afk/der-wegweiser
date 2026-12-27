@@ -48,8 +48,9 @@ fun Route.routingRoutes(routing: GeoRoutingService) {
             call.respond(HttpStatusCode.BadRequest, PlanRouteResponse(ok = false, errorCode = "invalid_destination", errorMessage = it.message))
             return@post
         }
-        if (body.via.isNotEmpty()) {
-            call.respond(HttpStatusCode.BadRequest, PlanRouteResponse(ok = false, errorCode = "via_not_supported", errorMessage = "via points not yet supported"))
+        val via = body.via.mapNotNull { runCatching { Coordinate(it.lat, it.lon) }.getOrNull() }
+        if (via.size != body.via.size) {
+            call.respond(HttpStatusCode.BadRequest, PlanRouteResponse(ok = false, errorCode = "invalid_via", errorMessage = "via point out of range"))
             return@post
         }
         val now = System.currentTimeMillis()
@@ -60,6 +61,7 @@ fun Route.routingRoutes(routing: GeoRoutingService) {
             destinationLat = destination.lat,
             destinationLon = destination.lng,
             nowEpochMs = now,
+            mandatoryStops = via,
         )
         val result = routing.plan(request)
         result.fold(
