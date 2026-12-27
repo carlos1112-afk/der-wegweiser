@@ -47,7 +47,19 @@ actual fun platformArchiveStore(): ArchiveStore = object : ArchiveStore {
     }
 
     override suspend fun writeText(id: String, content: String) {
-        withContext(Dispatchers.IO) { file(id).writeText(content) }
+        withContext(Dispatchers.IO) {
+            // Atomar: erst .tmp schreiben, dann umbenennen; kein halber Eintrag bei Abbruch.
+            val target = file(id)
+            val tmp = File(target.parentFile, target.name + ".tmp")
+            tmp.writeText(content)
+            if (!tmp.renameTo(target)) {
+                target.delete()
+                if (!tmp.renameTo(target)) {
+                    tmp.delete()
+                    throw java.io.IOException("archive write failed: $id")
+                }
+            }
+        }
     }
 
     override suspend fun delete(id: String): Boolean = withContext(Dispatchers.IO) {

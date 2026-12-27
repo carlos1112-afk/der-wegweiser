@@ -143,6 +143,26 @@ class FileRouteArchiveTest {
     }
 
     @Test
+    fun tamperedRideTrackFailsIntegrity() = runTest {
+        val store = FakeArchiveStore()
+        val archive = archive(store)
+        val route = validateWithReferenceSha(destinationRequest())
+        val session = NavigationSessionV1(
+            sessionId = "sess-tamper",
+            originalRequest = destinationRequest(),
+            originalRoute = route
+        )
+        // Eindeutige Track-Koordinate, die in der Route-Geometrie nicht vorkommt.
+        val track = listOf(GpsTrackPoint(11.111, 22.222, TEST_TIME, 7.5))
+        val entry = archive.saveRide(session, track)
+        // Gültiges JSON, aber ausschließlich die Track-Koordinate manipuliert.
+        val json = store.files.getValue(entry.id)
+        store.files[entry.id] = json.replace("22.222", "23.333")
+        assertNull(archive.loadRide(entry.id))
+        assertEquals(0, archive.list(ArchiveType.RIDE).size)
+    }
+
+    @Test
     fun deleteRemovesEntry() = runTest {
         val store = FakeArchiveStore()
         val archive = archive(store)

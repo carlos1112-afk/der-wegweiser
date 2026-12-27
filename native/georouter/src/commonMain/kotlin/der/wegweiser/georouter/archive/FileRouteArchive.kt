@@ -17,7 +17,9 @@ internal data class ArchiveEnvelope(
     val kind: ArchiveKind,
     val type: ArchiveType,
     val savedAtMs: Long,
-    val payload: String
+    val payload: String,
+    // Deckt den gesamten Inhalt inkl. Fahr-Track ab. Ohne passenden Hash gilt der Eintrag als defekt.
+    val contentHash: String
 )
 
 @Serializable
@@ -79,7 +81,15 @@ class FileRouteArchive(
     private suspend fun persist(kind: ArchiveKind, type: ArchiveType, payload: String): ArchiveEntry {
         val at = nowMs()
         val id = "arch-" + PureSha256.hashHex("$kind|$type|$at|$payload").take(32)
-        val envelope = ArchiveEnvelope(id = id, kind = kind, type = type, savedAtMs = at, payload = payload)
+        val contentHash = PureSha256.hashHex("v1|${kind.name}|${type.name}|$at|$payload")
+        val envelope = ArchiveEnvelope(
+            id = id,
+            kind = kind,
+            type = type,
+            savedAtMs = at,
+            payload = payload,
+            contentHash = contentHash,
+        )
         store.writeText(id, RoutingJson.encodeToString(ArchiveEnvelope.serializer(), envelope))
         return entryOf(envelope)
     }
@@ -88,6 +98,10 @@ class FileRouteArchive(
         val text = store.readText(id) ?: return@runCatching null
         val envelope = RoutingJson.decodeFromString(ArchiveEnvelope.serializer(), text)
         require(envelope.version == 1 && envelope.id == id) { "archive envelope inconsistent" }
+        val expected = PureSha256.hashHex(
+            "v1|${envelope.kind.name}|${envelope.type.name}|${envelope.savedAtMs}|${envelope.payload}",
+        )
+        require(envelope.contentHash == expected) { "archive content hash mismatch" }
         envelope
     }.getOrNull()
 
