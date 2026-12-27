@@ -1,20 +1,19 @@
 package de.wegweiser.server.adapters
 
-import de.wegweiser.core.data.RouteArchivePort
-import de.wegweiser.core.routing.ValidatedRouteV1
-import de.wegweiser.core.validation.RouteValidation
-import de.wegweiser.core.validation.ValidationOutcome
+import der.wegweiser.georouter.contracts.RoutingJson
+import der.wegweiser.georouter.contracts.ValidatedRouteV1
+import der.wegweiser.georouter.validation.RouteValidator
 import javax.sql.DataSource
-import kotlinx.serialization.json.Json
 
 /**
- * A8: Persistenz validierter Routen. Speichert NUR, was RouteValidation erneut akzeptiert —
- * eine Luftlinie/Track-only-Attrappe wird nie archiviert. JSON als content_hash-Schluessel.
+ * A3.5b: Persistenz validierter Routen auf georouter-Typen (eine Wahrheit).
+ * Speichert NUR integritätsgeprüfte [ValidatedRouteV1]; contentHash als Schlüssel.
+ * Serialisierung über RoutingJson/ValidatedRouteSerializer (prüft Hash-Formate beim Laden).
  */
 class PostgresRouteArchive(
     private val dataSource: DataSource,
-    private val json: Json = Json { ignoreUnknownKeys = true },
-) : RouteArchivePort {
+    private val nowMs: () -> Long = System::currentTimeMillis,
+) {
     fun migrate() {
         dataSource.connection.use { conn ->
             conn.createStatement().use { st ->
@@ -27,17 +26,10 @@ class PostgresRouteArchive(
         }
     }
 
-    override suspend fun saveValidated(route: ValidatedRouteV1) {
-        // Fail-closed: erneut validieren, sonst keine Archivierung (Luftlinie/ohne Provenienz).
-        val outcome = RouteValidation.validate(
-            candidate = route.candidate,
-            requestId = route.requestId,
-            contentHash = route.contentHash,
-            nowEpochMs = route.validatedAtEpochMs,
-            requireTurnByTurn = false,
-        )
-        require(outcome is ValidationOutcome.Ok) { "route not valid for archive" }
-        val encoded = json.encodeToString(ValidatedRouteV1.serializer(), route)
+    suspend fun saveValidated(route: ValidatedRouteV1) {
+        // Fail-closed: nur hash-integer Routen archivieren.
+        require(RouteValidator.verifyIntegrity(route)) { "route not valid for archive" }
+        val encoded = RoutingJson.encodeToString(ValidatedRouteV1.serializer(), route)
         dataSource.connection.use { conn ->
             conn.prepareStatement(
                 "INSERT INTO route_archive (content_hash, request_id, route_json, created_at_epoch_ms) " +
@@ -46,13 +38,13 @@ class PostgresRouteArchive(
                 ps.setString(1, route.contentHash)
                 ps.setString(2, route.requestId)
                 ps.setString(3, encoded)
-                ps.setLong(4, route.validatedAtEpochMs)
+                ps.setLong(4, nowMs())
                 ps.executeUpdate()
             }
         }
     }
 
-    override suspend fun listRecent(limit: Int): List<ValidatedRouteV1> =
+    suspend fun listRecent(limit: Int): List<ValidatedRouteV1> =
         dataSource.connection.use { conn ->
             conn.prepareStatement(
                 "SELECT route_json FROM route_archive ORDER BY created_at_epoch_ms DESC LIMIT ?",
@@ -61,8 +53,9 @@ class PostgresRouteArchive(
                 ps.executeQuery().use { rs ->
                     val out = mutableListOf<ValidatedRouteV1>()
                     while (rs.next()) {
-                        runCatching { json.decodeFromString(ValidatedRouteV1.serializer(), rs.getString(1)) }
-                            .getOrNull()?.let { out.add(it) }
+                        runCatching {
+                            RoutingJson.decodeFromString(ValidatedRouteV1.serializer(), rs.getString(1))
+                        }.getOrNull()?.let { out.add(it) }
                     }
                     out
                 }

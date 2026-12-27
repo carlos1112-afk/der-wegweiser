@@ -1,8 +1,8 @@
 package de.wegweiser.server.routes
 
-import de.wegweiser.core.data.RouteArchivePort
-import de.wegweiser.core.routing.ValidatedRouteV1
+import der.wegweiser.georouter.contracts.ValidatedRouteV1
 import de.wegweiser.server.adapters.DevAuthPort
+import de.wegweiser.server.adapters.PostgresRouteArchive
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.response.respond
@@ -17,9 +17,9 @@ data class RecentRoutesResponse(
     val errorCode: String? = null,
 )
 
-/** A8: Read-only letzte validierte Routen. 503 ohne DB/Archiv, 403 ohne Identitaet. */
+/** A3.5b: Read-only letzte validierte (georouter-)Routen. 503 ohne DB/Archiv, 403 ohne Identitaet. */
 fun Route.routeArchiveRoutes(
-    archive: RouteArchivePort?,
+    archive: PostgresRouteArchive?,
     identity: suspend (ApplicationCall) -> String? = { DevAuthPort().currentUserId() },
 ) {
     get("/v1/route/recent") {

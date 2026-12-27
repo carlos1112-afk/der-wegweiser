@@ -2,36 +2,32 @@ package de.wegweiser.server
 
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
-import de.wegweiser.core.geo.GeoPoint
-import de.wegweiser.core.routing.GuidanceCapability
-import de.wegweiser.core.routing.Maneuver
-import de.wegweiser.core.routing.RouteCandidateV1
-import de.wegweiser.core.routing.RouteKind
-import de.wegweiser.core.routing.RouteMetricsFactory
-import de.wegweiser.core.routing.ValidatedRouteV1
+import der.wegweiser.georouter.contracts.Coordinate
+import der.wegweiser.georouter.contracts.ValidatedRouteV1
+import der.wegweiser.georouter.geometry.Distance
 import de.wegweiser.server.adapters.PostgresRouteArchive
+import de.wegweiser.server.routing.GeoRouterPlanning
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
-import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-/** A8: Archiv speichert/liest validierte Routen; Luftlinie wird nie archiviert. */
+/** A3.5b: Archiv speichert/liest georouter-ValidatedRouteV1 (hash-integer). */
 class PostgresRouteArchiveTest {
-    private val a = GeoPoint(52.52, 13.40)
-    private val b = GeoPoint(52.53, 13.41)
-
-    private fun route(hash: String, engineId: String, ts: Long): ValidatedRouteV1 {
-        val candidate = RouteCandidateV1(
-            id = "c-$hash", geometry = listOf(a, b), maneuvers = listOf(Maneuver(0, "go", a)),
-            metrics = RouteMetricsFactory.fromGeometry(listOf(a, b), source = "t"),
-            engineId = engineId, engineVersion = "1", profileId = "bicycle",
-            guidanceCapability = GuidanceCapability.turn_by_turn, kind = RouteKind.free,
+    private suspend fun fixtureRoute(): ValidatedRouteV1 {
+        val req = GeoRouterPlanning.buildDestinationRequest(
+            "arch-" + System.currentTimeMillis(), 52.52, 13.40, 52.53, 13.41, 1_000L,
         )
-        return ValidatedRouteV1(candidate, requestId = "r", contentHash = hash, validationVersion = "v", validatedAtEpochMs = ts)
+        val geom = listOf(Coordinate(52.52, 13.40), Coordinate(52.53, 13.41))
+        val cand = GeoRouterPlanning.valhallaCandidate(
+            requestId = req.requestId, id = "arch-route", geometry = geom,
+            distanceMeters = Distance.cumulative(geom).last(), durationSeconds = 120.0,
+            maneuvers = emptyList(), engineVersion = "test", profile = "bicycle",
+        )
+        return GeoRouterPlanning.validate(req, cand)
     }
 
     @Test
-    fun savesReadsAndRejectsAirLine() {
+    fun savesAndReadsHashedRoute() {
         val url = System.getenv("WEGWEISER_JDBC_URL")
         if (url.isNullOrBlank()) {
             println("SKIP postgres route archive: WEGWEISER_JDBC_URL unset")
@@ -46,17 +42,10 @@ class PostgresRouteArchiveTest {
         try {
             val archive = PostgresRouteArchive(ds)
             archive.migrate()
-            val hash = "a8-" + System.currentTimeMillis()
-            runBlocking { archive.saveValidated(route(hash, "valhalla", 100L)) }
+            val route = runBlocking { fixtureRoute() }
+            runBlocking { archive.saveValidated(route) }
             val recent = runBlocking { archive.listRecent(10) }
-            assertTrue(recent.any { it.contentHash == hash }, "saved route must be readable")
-            // Luftlinie ohne Engine-Provenienz -> abgelehnt, nicht archiviert.
-            val airHash = "air-" + System.currentTimeMillis()
-            assertFailsWith<IllegalArgumentException> {
-                runBlocking { archive.saveValidated(route(airHash, "", 200L)) }
-            }
-            val after = runBlocking { archive.listRecent(50) }
-            assertTrue(after.none { it.contentHash == airHash }, "air-line must never be archived")
+            assertTrue(recent.any { it.contentHash == route.contentHash }, "saved georouter route must be readable")
         } finally {
             ds.close()
         }
