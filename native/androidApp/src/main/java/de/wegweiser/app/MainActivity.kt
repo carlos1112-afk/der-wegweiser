@@ -46,6 +46,12 @@ import de.wegweiser.core.speech.SpeechCommandDispatcher
 import de.wegweiser.core.ui.HudProfile
 import de.wegweiser.core.ui.HudProfiles
 import de.wegweiser.core.validation.RouteValidation
+import der.wegweiser.router.Route
+import der.wegweiser.router.Router
+import der.wegweiser.router.RouterBackHandler
+import der.wegweiser.router.RouterHost
+import der.wegweiser.georouter.platform.HttpClient
+import de.wegweiser.app.planning.PlannerScreen
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -55,10 +61,17 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Color(0xFF7CFFB2))) {
                 Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF0B0F0E)) {
-                    ShellScreen(
-                        onStart = { NavigationForegroundService.start(this) },
-                        onStop = { NavigationForegroundService.stop(this) },
-                    )
+                    // WP-B1: App-Navigation über den selbst gebauten Router (Back/Deep-Links aktiv).
+                    val router = remember { Router() }
+                    RouterBackHandler(router)
+                    RouterHost(router) { route ->
+                        ScreenContent(
+                            route = route,
+                            router = router,
+                            onStart = { NavigationForegroundService.start(this) },
+                            onStop = { NavigationForegroundService.stop(this) },
+                        )
+                    }
                 }
             }
         }
@@ -66,14 +79,48 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun ShellScreen(onStart: () -> Unit, onStop: () -> Unit) {
+private fun ScreenContent(route: Route, router: Router, onStart: () -> Unit, onStop: () -> Unit) {
+    val http = remember { HttpClient(timeoutMs = 20_000L) }
+    val baseUrl = "http://10.0.2.2:8080"
+    when (route) {
+        is Route.StartScreen -> ShellScreen(
+            onStart = onStart,
+            onStop = onStop,
+            onSettings = { router.push(Route.Settings) },
+            onArchive = { router.push(Route.RouteArchive) },
+            onPlan = { router.push(Route.SimpleRoutePlanner()) },
+        )
+        is Route.Settings -> SettingsScreen(router)
+        is Route.RouteArchive -> ArchiveScreen(router)
+        is Route.SimpleRoutePlanner -> PlannerScreen(http, baseUrl, router)
+        else -> PlaceholderScreen(route::class.simpleName ?: "Screen", router)
+    }
+}
+
+@Composable
+private fun PlaceholderScreen(title: String, router: Router) {
+    Column(
+        modifier = Modifier.fillMaxSize().background(Color(0xFF0B0F0E)).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(title, color = Color(0xFF7CFFB2), fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+        Text("Noch nicht implementiert (Platzhalter).", color = Color(0xFF9AA7A1), fontFamily = FontFamily.Monospace)
+        Button(
+            onClick = { router.pop() },
+            modifier = Modifier.height(48.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C2822), contentColor = Color(0xFF7CFFB2)),
+        ) { Text("Zurück") }
+    }
+}
+
+@Composable
+private fun ShellScreen(onStart: () -> Unit, onStop: () -> Unit, onSettings: () -> Unit, onArchive: () -> Unit, onPlan: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var profile by remember { mutableStateOf(HudProfile.beeline) }
     var status by remember { mutableStateOf("") }
     var bleInfo by remember { mutableStateOf("BLE: —") }
     val tokens = HudProfiles.tokens(profile)
-    // B1: HUD-Zustand aus echtem Ride-State, nicht hartkodiert.
     val ride = RideState.hud
     val fg = Color(tokens.foreground)
     val bg = Color(tokens.background)
@@ -131,7 +178,24 @@ private fun ShellScreen(onStart: () -> Unit, onStop: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3F1D1D)),
             ) { Text("Beenden") }
         }
-        // B3: Sprach-Dispatch (Mikrofon -> Parser -> Aktion).
+        // WP-B1: Navigation zu weiteren Screens über den Router.
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Button(
+                onClick = onSettings,
+                modifier = Modifier.height(48.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C2822), contentColor = fg),
+            ) { Text("Einstellungen") }
+            Button(
+                onClick = onArchive,
+                modifier = Modifier.height(48.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C2822), contentColor = fg),
+            ) { Text("Archiv") }
+            Button(
+                onClick = onPlan,
+                modifier = Modifier.height(48.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C2822), contentColor = fg),
+            ) { Text("Route planen") }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Button(
                 onClick = {
@@ -165,7 +229,6 @@ private fun ShellScreen(onStart: () -> Unit, onStop: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C2822), contentColor = fg),
             ) { Text("Zoom −") }
         }
-        // B4: BLE-Scan (Trainer finden). Metrik-Lesen bleibt AndroidBlePort.readSupportedMetrics.
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Button(
                 onClick = {

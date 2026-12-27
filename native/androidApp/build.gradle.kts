@@ -50,6 +50,8 @@ android {
 
 dependencies {
     implementation(project(":shared"))
+    implementation(project(":georouter"))
+    implementation(project(":router"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
