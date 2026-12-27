@@ -1,10 +1,9 @@
 package de.wegweiser.server.routes
 
-import de.wegweiser.core.data.RoutingEngineResult
-import de.wegweiser.core.geo.GeoPoint
-import de.wegweiser.core.routing.RoutePlanRequestV1
-import de.wegweiser.core.routing.ValidatedRouteV1
-import de.wegweiser.server.routing.RoutingService
+import der.wegweiser.georouter.contracts.Coordinate
+import der.wegweiser.georouter.contracts.ValidatedRouteV1
+import de.wegweiser.server.routing.GeoRouterPlanning
+import de.wegweiser.server.routing.GeoRoutingService
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
@@ -34,57 +33,45 @@ data class PlanRouteResponse(
     val errorMessage: String? = null,
 )
 
-fun Route.routingRoutes(routing: RoutingService) {
+/** A3.4: Plant über georouter (RouteValidator, gehashte Route). via-Zwischenpunkte noch nicht unterstützt (fail-closed). */
+fun Route.routingRoutes(routing: GeoRoutingService) {
     post("/v1/route/plan") {
         val body = runCatching { call.receive<PlanRouteBody>() }.getOrElse {
-            call.respond(
-                HttpStatusCode.BadRequest,
-                PlanRouteResponse(ok = false, errorCode = "bad_request", errorMessage = "invalid JSON body"),
-            )
+            call.respond(HttpStatusCode.BadRequest, PlanRouteResponse(ok = false, errorCode = "bad_request", errorMessage = "invalid JSON body"))
             return@post
         }
-        val origin = runCatching { GeoPoint(body.originLat, body.originLon) }.getOrElse {
-            call.respond(
-                HttpStatusCode.BadRequest,
-                PlanRouteResponse(ok = false, errorCode = "invalid_origin", errorMessage = it.message),
-            )
+        val origin = runCatching { Coordinate(body.originLat, body.originLon) }.getOrElse {
+            call.respond(HttpStatusCode.BadRequest, PlanRouteResponse(ok = false, errorCode = "invalid_origin", errorMessage = it.message))
             return@post
         }
-        val destination = runCatching { GeoPoint(body.destinationLat, body.destinationLon) }.getOrElse {
-            call.respond(
-                HttpStatusCode.BadRequest,
-                PlanRouteResponse(ok = false, errorCode = "invalid_destination", errorMessage = it.message),
-            )
+        val destination = runCatching { Coordinate(body.destinationLat, body.destinationLon) }.getOrElse {
+            call.respond(HttpStatusCode.BadRequest, PlanRouteResponse(ok = false, errorCode = "invalid_destination", errorMessage = it.message))
             return@post
         }
-        val via = body.via.mapNotNull { runCatching { GeoPoint(it.lat, it.lon) }.getOrNull() }
-        if (via.size != body.via.size) {
-            call.respond(
-                HttpStatusCode.BadRequest,
-                PlanRouteResponse(ok = false, errorCode = "invalid_via", errorMessage = "via point out of range"),
-            )
+        if (body.via.isNotEmpty()) {
+            call.respond(HttpStatusCode.BadRequest, PlanRouteResponse(ok = false, errorCode = "via_not_supported", errorMessage = "via points not yet supported"))
             return@post
         }
-        val request = RoutePlanRequestV1(
-            origin = origin,
-            destination = destination,
-            via = via,
-            profileId = body.profileId,
-            preferTurnByTurn = body.preferTurnByTurn,
+        val now = System.currentTimeMillis()
+        val request = GeoRouterPlanning.buildDestinationRequest(
+            requestId = "srv-" + now,
+            originLat = origin.lat,
+            originLon = origin.lng,
+            destinationLat = destination.lat,
+            destinationLon = destination.lng,
+            nowEpochMs = now,
         )
-        when (val result = routing.plan(request)) {
-            is RoutingEngineResult.Success -> call.respond(
-                HttpStatusCode.OK,
-                PlanRouteResponse(ok = true, routes = result.routes),
-            )
-            is RoutingEngineResult.Failure -> call.respond(
-                HttpStatusCode.ServiceUnavailable,
-                PlanRouteResponse(
-                    ok = false,
-                    errorCode = result.code,
-                    errorMessage = result.message,
-                ),
-            )
-        }
+        val result = routing.plan(request)
+        result.fold(
+            onSuccess = { route -> call.respond(HttpStatusCode.OK, PlanRouteResponse(ok = true, routes = listOf(route))) },
+            onFailure = { e ->
+                val message = e.message ?: "routing_failed"
+                val code = message.substringBefore(':').trim()
+                call.respond(
+                    HttpStatusCode.ServiceUnavailable,
+                    PlanRouteResponse(ok = false, errorCode = code.ifBlank { "routing_failed" }, errorMessage = message),
+                )
+            },
+        )
     }
 }

@@ -17,9 +17,11 @@ import de.wegweiser.server.routes.walletRoutes
 import de.wegweiser.server.routes.aiRoutes
 import de.wegweiser.server.routes.healthRoutes
 import de.wegweiser.server.routes.routingRoutes
-import de.wegweiser.server.routing.BRouterAdapter
-import de.wegweiser.server.routing.RoutingService
-import de.wegweiser.server.routing.ValhallaAdapter
+import de.wegweiser.server.routing.GeoBRouterAdapter
+import de.wegweiser.server.routing.GeoRoutingService
+import de.wegweiser.server.routing.GeoValhallaAdapter
+import der.wegweiser.georouter.contracts.RouteRequestV1
+import der.wegweiser.georouter.contracts.ValidatedRouteV1
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.HttpTimeout
@@ -76,15 +78,18 @@ fun Application.module() {
 
     val valhallaUrl = System.getenv("VALHALLA_URL")
     val brouterUrl = System.getenv("BROUTER_URL")
-    val engines = buildList {
-        if (!valhallaUrl.isNullOrBlank()) {
-            add("valhalla" to ValhallaAdapter(http, valhallaUrl))
-        }
-        if (!brouterUrl.isNullOrBlank()) {
-            add("brouter" to BRouterAdapter(http, brouterUrl))
-        }
+    val geoEngines = mutableListOf<Pair<String, suspend (RouteRequestV1) -> Result<ValidatedRouteV1>>>()
+    valhallaUrl?.takeIf { it.isNotBlank() }?.let { u ->
+        val adapter = GeoValhallaAdapter(http, u)
+        val call: suspend (RouteRequestV1) -> Result<ValidatedRouteV1> = { req -> adapter.plan(req) }
+        geoEngines.add("valhalla" to call)
     }
-    val routing = RoutingService(engines)
+    brouterUrl?.takeIf { it.isNotBlank() }?.let { u ->
+        val adapter = GeoBRouterAdapter(http, u)
+        val call: suspend (RouteRequestV1) -> Result<ValidatedRouteV1> = { req -> adapter.plan(req) }
+        geoEngines.add("brouter" to call)
+    }
+    val routing = GeoRoutingService(geoEngines)
 
     // Cloud keys never live in source: stub provider until AI_PROVIDER wiring is configured out-of-band.
     val orchestrator = SchemaSafeOrchestrator(StubAiProvider())
