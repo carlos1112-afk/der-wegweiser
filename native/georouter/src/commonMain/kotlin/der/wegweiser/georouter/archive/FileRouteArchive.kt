@@ -1,0 +1,100 @@
+package der.wegweiser.georouter.archive
+
+import der.wegweiser.georouter.contracts.NavigationSessionV1
+import der.wegweiser.georouter.contracts.RoutingJson
+import der.wegweiser.georouter.contracts.ValidatedRouteV1
+import der.wegweiser.georouter.validation.PureSha256
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+
+/** Was für Inhalt ein Archiv-Eintrag hält. */
+enum class ArchiveKind { ROUTE, RIDE }
+
+@Serializable
+internal data class ArchiveEnvelope(
+    val version: Int = 1,
+    val id: String,
+    val kind: ArchiveKind,
+    val type: ArchiveType,
+    val savedAtMs: Long,
+    val payload: String
+)
+
+@Serializable
+internal data class RidePayload(
+    val sessionJson: String,
+    val track: List<GpsTrackPoint>
+)
+
+/**
+ * Persistiertes Gerätearchiv auf [ArchiveStore]-Basis: ein JSON-Envelope pro Eintrag,
+ * ID abgeleitet aus Art, Zeitstempel und Inhalt (SHA-256). Neue Varianten überschreiben
+ * keine alten Einträge. Beim Laden geht alles durch [ArchiveSerializer] mit
+ * Hash-Prüfung; Manipulation oder defekte Dateien werden als „nicht gefunden“ behandelt.
+ */
+class FileRouteArchive(
+    private val store: ArchiveStore,
+    private val nowMs: () -> Long
+) : RouteArchive {
+
+    override suspend fun saveRoute(route: ValidatedRouteV1, type: ArchiveType): ArchiveEntry {
+        val payload = ArchiveSerializer.serializeRoute(route)
+        return persist(ArchiveKind.ROUTE, type, payload)
+    }
+
+    override suspend fun saveRide(session: NavigationSessionV1, track: List<GpsTrackPoint>): ArchiveEntry {
+        val payload = RoutingJson.encodeToString(
+            RidePayload.serializer(),
+            RidePayload(ArchiveSerializer.serializeSession(session), track)
+        )
+        return persist(ArchiveKind.RIDE, ArchiveType.RIDE, payload)
+    }
+
+    override suspend fun loadRoute(id: String): ArchivedRoute? {
+        val envelope = decode(id) ?: return null
+        if (envelope.kind != ArchiveKind.ROUTE) return null
+        val route = ArchiveSerializer.deserializeRoute(envelope.payload).getOrNull() ?: return null
+        return ArchivedRoute(entryOf(envelope), route)
+    }
+
+    override suspend fun loadRide(id: String): ArchivedRide? {
+        val envelope = decode(id) ?: return null
+        if (envelope.kind != ArchiveKind.RIDE) return null
+        val payload = runCatching {
+            RoutingJson.decodeFromString(RidePayload.serializer(), envelope.payload)
+        }.getOrNull() ?: return null
+        val session = ArchiveSerializer.deserializeSession(payload.sessionJson).getOrNull() ?: return null
+        return ArchivedRide(entryOf(envelope), session, payload.track)
+    }
+
+    override suspend fun list(type: ArchiveType): List<ArchiveEntry> =
+        store.listIds()
+            .mapNotNull { decode(it) }
+            .filter { it.type == type }
+            .sortedByDescending { it.savedAtMs }
+            .map { entryOf(it) }
+
+    override suspend fun delete(id: String): Boolean = store.delete(id)
+
+    private suspend fun persist(kind: ArchiveKind, type: ArchiveType, payload: String): ArchiveEntry {
+        val at = nowMs()
+        val id = "arch-" + PureSha256.hashHex("$kind|$type|$at|$payload").take(32)
+        val envelope = ArchiveEnvelope(id = id, kind = kind, type = type, savedAtMs = at, payload = payload)
+        store.writeText(id, RoutingJson.encodeToString(ArchiveEnvelope.serializer(), envelope))
+        return entryOf(envelope)
+    }
+
+    private suspend fun decode(id: String): ArchiveEnvelope? = runCatching {
+        val text = store.readText(id) ?: return@runCatching null
+        val envelope = RoutingJson.decodeFromString(ArchiveEnvelope.serializer(), text)
+        require(envelope.version == 1 && envelope.id == id) { "archive envelope inconsistent" }
+        envelope
+    }.getOrNull()
+
+    private fun entryOf(envelope: ArchiveEnvelope) = ArchiveEntry(
+        id = envelope.id,
+        type = envelope.type,
+        savedAtMs = envelope.savedAtMs,
+        legacyUnverified = false
+    )
+}
