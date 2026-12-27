@@ -107,6 +107,7 @@ fun PlannerScreen(http: HttpClient, baseUrl: String, router: Router) {
                 Button(
                     onClick = {
                         CurrentRoute.route = s.route
+                        CurrentRoute.request = s.request
                         coordinator.startNavigation()
                         router.push(Route.ActiveNavigation("sess-" + s.route.id))
                     },
