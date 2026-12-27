@@ -52,6 +52,9 @@ import der.wegweiser.router.RouterBackHandler
 import der.wegweiser.router.RouterHost
 import der.wegweiser.georouter.platform.HttpClient
 import de.wegweiser.app.planning.PlannerScreen
+import de.wegweiser.app.planning.ActiveNavigationScreen
+import de.wegweiser.app.planning.CurrentRoute
+import de.wegweiser.app.planning.RouteMap
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -93,6 +96,11 @@ private fun ScreenContent(route: Route, router: Router, onStart: () -> Unit, onS
         is Route.Settings -> SettingsScreen(router)
         is Route.RouteArchive -> ArchiveScreen(router)
         is Route.SimpleRoutePlanner -> PlannerScreen(http, baseUrl, router)
+        is Route.MapView -> {
+            val r = CurrentRoute.route
+            if (r != null) RouteMap(r) else PlaceholderScreen("Karte (keine Route)", router)
+        }
+        is Route.ActiveNavigation -> ActiveNavigationScreen(router)
         else -> PlaceholderScreen(route::class.simpleName ?: "Screen", router)
     }
 }

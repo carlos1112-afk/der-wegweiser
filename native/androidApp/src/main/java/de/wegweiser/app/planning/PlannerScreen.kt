@@ -30,6 +30,7 @@ import der.wegweiser.georouter.contracts.ValidatedRouteV1
 import der.wegweiser.georouter.platform.HttpClient
 import der.wegweiser.georouter.planning.RouteCoordinator
 import der.wegweiser.router.Router
+import der.wegweiser.router.Route
 import kotlinx.coroutines.launch
 
 /** B3: RouteCoordinator-State (StateFlow) in Compose gebunden; B2: echte Planungs-Inhalte. */
@@ -104,7 +105,11 @@ fun PlannerScreen(http: HttpClient, baseUrl: String, router: Router) {
             is RouteCoordinator.State.Accepted -> {
                 Text("Route akzeptiert.", color = Color(0xFF7CFFB2), fontFamily = FontFamily.Monospace)
                 Button(
-                    onClick = { coordinator.startNavigation() },
+                    onClick = {
+                        CurrentRoute.route = s.route
+                        coordinator.startNavigation()
+                        router.push(Route.ActiveNavigation("sess-" + s.route.id))
+                    },
                     modifier = Modifier.height(48.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF14532D)),
                 ) { Text("Navigation starten") }
