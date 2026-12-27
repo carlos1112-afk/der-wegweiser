@@ -46,7 +46,7 @@ class RouteCoordinator(
         data class Error(val request: RouteRequestV1?, val error: RoutingError) : State()
     }
 
-    enum class PlanningTier { FREE, PREMIUM, OFFLINE }
+    enum class PlanningTier { FREE, PREMIUM, OFFLINE, NONE }
 
     private val _state = MutableStateFlow<State>(State.Idle)
     val state: StateFlow<State> = _state.asStateFlow()
@@ -68,6 +68,7 @@ class RouteCoordinator(
             PlanningTier.FREE -> if (request.planning == PlanningMode.AI) null else freePlanner
             PlanningTier.PREMIUM -> premiumPlanner
             PlanningTier.OFFLINE -> offlinePlanner
+            PlanningTier.NONE -> null
         }
         if (planner == null) {
             val error = RoutingError(
@@ -152,6 +153,7 @@ class RouteCoordinator(
                 PlanningTier.FREE -> freePlanner.cancel()
                 PlanningTier.PREMIUM -> premiumPlanner?.cancel()
                 PlanningTier.OFFLINE -> offlinePlanner?.cancel()
+                PlanningTier.NONE -> { }
             }
         }
         _state.value = State.Idle
@@ -164,10 +166,10 @@ class RouteCoordinator(
      */
     fun selectTier(requested: PlanningMode): PlanningTier = when {
         requested == PlanningMode.AI ->
-            if (capabilities.premiumEnabled && premiumPlanner != null) PlanningTier.PREMIUM else PlanningTier.FREE
+            if (capabilities.premiumEnabled && premiumPlanner != null) PlanningTier.PREMIUM else PlanningTier.NONE
         capabilities.freeEnabled -> PlanningTier.FREE
         capabilities.offlineEnabled && offlinePlanner != null -> PlanningTier.OFFLINE
-        else -> PlanningTier.FREE
+        else -> PlanningTier.NONE
     }
 
     private fun illegal(op: String, expected: String): Nothing =

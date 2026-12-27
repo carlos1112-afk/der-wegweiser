@@ -173,7 +173,7 @@ class PlanningTest {
             offline
         )
         assertEquals(RouteCoordinator.PlanningTier.FREE, withOffline.selectTier(PlanningMode.STANDARD))
-        assertEquals(RouteCoordinator.PlanningTier.FREE, withOffline.selectTier(PlanningMode.AI))
+        assertEquals(RouteCoordinator.PlanningTier.NONE, withOffline.selectTier(PlanningMode.AI))
 
         // Offline wird nur gewählt, wenn FREE deaktiviert ist.
         val offlineOnly = RouteCoordinator(
@@ -183,10 +183,29 @@ class PlanningTest {
             offline
         )
         assertEquals(RouteCoordinator.PlanningTier.OFFLINE, offlineOnly.selectTier(PlanningMode.STANDARD))
-        assertEquals(RouteCoordinator.PlanningTier.FREE, offlineOnly.selectTier(PlanningMode.AI))
+        assertEquals(RouteCoordinator.PlanningTier.NONE, offlineOnly.selectTier(PlanningMode.AI))
 
         val withoutPremiumPlanner = RouteCoordinator(testCapabilities(premium = false), free, null, null)
-        assertEquals(RouteCoordinator.PlanningTier.FREE, withoutPremiumPlanner.selectTier(PlanningMode.AI))
+        assertEquals(RouteCoordinator.PlanningTier.NONE, withoutPremiumPlanner.selectTier(PlanningMode.AI))
+    }
+
+    @Test
+    fun standardWithoutAnyEnabledTierFailsClosed() = runTest {
+        var freeCalls = 0
+        val free = FakePlanner {
+            freeCalls++
+            Result.success(validateWithReferenceSha(destinationRequest()))
+        }
+        val coordinator = RouteCoordinator(
+            testCapabilities(free = false, premium = false, offline = false),
+            free, null, null,
+        )
+        assertEquals(RouteCoordinator.PlanningTier.NONE, coordinator.selectTier(PlanningMode.STANDARD))
+        val result = coordinator.plan(destinationRequest())
+        assertTrue(result.isFailure)
+        assertEquals(RoutingErrorCode.UNAVAILABLE, (result.exceptionOrNull() as RoutingError).code)
+        assertEquals(0, freeCalls, "free planner must not be called when FREE is disabled")
+        assertTrue(coordinator.state.value is RouteCoordinator.State.Error)
     }
 
     @Test
