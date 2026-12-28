@@ -59,13 +59,10 @@ class ServerRoutePlanner(
     override suspend fun isAvailable(): Boolean = true
 
     override suspend fun plan(request: RouteRequestV1): Result<ValidatedRouteV1> {
-        val dest = request as? RouteRequestV1.Destination
-            ?: return Result.failure(IllegalArgumentException("only destination supported"))
-        val body = buildString {
-            append("{\"originLat\":${request.start.lat},\"originLon\":${request.start.lng}")
-            append(",\"destinationLat\":${dest.destination.lat},\"destinationLon\":${dest.destination.lng}")
-            append(",\"profileId\":\"${request.profile.bike}\"}")
+        if (request !is RouteRequestV1.Destination) {
+            return Result.failure(IllegalArgumentException("only destination supported"))
         }
+        val body = RoutingJson.encodeToString(RouteRequestV1.serializer(), request)
         return try {
             val response = http.postJson(baseUrl.trimEnd('/') + "/v1/route/plan", body)
             if (!response.isSuccessful) {

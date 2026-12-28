@@ -43,6 +43,22 @@ class GeoRouteCacheTest {
     }
 
     @Test
+    fun differentRequestIdDoesNotReuseCachedRoute() = runBlocking {
+        val route = fixtureRoute()
+        var calls = 0
+        val engine: suspend (RouteRequestV1) -> Result<ValidatedRouteV1> = { _ ->
+            calls++
+            Result.success(route)
+        }
+        val service = GeoRoutingService(listOf("engine" to engine))
+        val first = GeoRouterPlanning.buildDestinationRequest("k-1", 52.52, 13.40, 52.53, 13.41, 1_000L)
+        val second = GeoRouterPlanning.buildDestinationRequest("k-2", 52.52, 13.40, 52.53, 13.41, 1_000L)
+        assertTrue(service.plan(first).isSuccess)
+        assertTrue(service.plan(second).isSuccess)
+        assertEquals(2, calls, "a new requestId must not reuse a route bound to the old request")
+    }
+
+    @Test
     fun entryExpiresAfterTtl() = runBlocking {
         var now = 0L
         val cache = GeoRouteCache(ttlMillis = 1_000, now = { now })

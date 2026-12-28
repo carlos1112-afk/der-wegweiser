@@ -1,12 +1,13 @@
 package de.wegweiser.server.routing
 
 import der.wegweiser.georouter.contracts.RouteRequestV1
+import der.wegweiser.georouter.contracts.RoutingJson
 import der.wegweiser.georouter.contracts.ValidatedRouteV1
 
 /**
  * A3.5: georouter-Route-Cache mit TTL. Speichert nur bereits validierte Routen; abgelaufene
- * Einträge werden verworfen (keine ewige veraltete Route). Schlüssel aus Anfrage-Inhalt,
- * damit derselbe Auftrag (nicht requestId) trifft.
+ * Einträge werden verworfen (keine ewige veraltete Route). Schlüssel ist der vollständige
+ * kanonische Request, damit ein Cache-Hit nie an eine andere requestId/Validierungsbasis gebunden ist.
  */
 class GeoRouteCache(
     private val maxEntries: Int = 32,
@@ -34,14 +35,7 @@ class GeoRouteCache(
     companion object {
         const val DEFAULT_TTL_MILLIS = 1_800_000L
 
-        fun keyFor(request: RouteRequestV1): String {
-            val stops = request.mandatoryStops.joinToString(";") { "${it.lat},${it.lng}" }
-            return when (request) {
-                is RouteRequestV1.Destination ->
-                    "D|${request.start.lat},${request.start.lng}|${request.destination.lat},${request.destination.lng}|$stops|${request.profile.bike}|${request.planning}"
-                is RouteRequestV1.Roundtrip ->
-                    "R|${request.start.lat},${request.start.lng}|${request.targetDistanceM}|$stops|${request.profile.bike}|${request.planning}"
-            }
-        }
+        fun keyFor(request: RouteRequestV1): String =
+            RoutingJson.encodeToString(RouteRequestV1.serializer(), request)
     }
 }

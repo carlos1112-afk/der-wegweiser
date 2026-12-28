@@ -23,7 +23,7 @@ import de.wegweiser.server.routing.GeoValhallaAdapter
 import der.wegweiser.georouter.contracts.RouteRequestV1
 import der.wegweiser.georouter.contracts.ValidatedRouteV1
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO
+import io.ktor.client.engine.java.Java
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
@@ -69,7 +69,7 @@ fun Application.module() {
     val dbConfig = DatabaseConfig.fromEnv()
     val dbHealth = DatabaseHealth(dbConfig)
 
-    val http = HttpClient(CIO) {
+    val http = HttpClient(Java) {
         install(HttpTimeout) {
             requestTimeoutMillis = 20_000
             connectTimeoutMillis = 5_000
