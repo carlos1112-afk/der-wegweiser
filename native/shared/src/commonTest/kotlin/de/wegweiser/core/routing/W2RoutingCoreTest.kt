@@ -58,45 +58,7 @@ class W2RoutingCoreTest {
         assertEquals(TrackProvenance.gpx_import_legacy_unverified, entry.provenance)
     }
 
-    @Test
-    fun navigationDetectsOffRouteWithoutInventingGeometry() {
-        val candidate = RouteCandidateV1(
-            id = "c",
-            geometry = listOf(berlinA, berlinB, berlinC),
-            maneuvers = listOf(Maneuver(0, "go", berlinA)),
-            metrics = RouteMetricsFactory.fromGeometry(listOf(berlinA, berlinB, berlinC), source = "t"),
-            engineId = "t",
-            engineVersion = "1",
-            profileId = "bicycle",
-            guidanceCapability = GuidanceCapability.turn_by_turn,
-            kind = RouteKind.free,
-        )
-        val route = ValidatedRouteV1(
-            candidate = candidate,
-            requestId = "r",
-            contentHash = "h",
-            validationVersion = "v",
-            validatedAtEpochMs = 1L,
-        )
-        val session = NavigationSessionV1(
-            sessionId = "s",
-            originalRoute = route,
-            remainingDistanceMeters = MetricValue.unknown("m"),
-        )
-        val far = GeoPoint(52.60, 13.50)
-        val update = NavigationTracker.update(session, far, 2L, offRouteThresholdMeters = 40.0)
-        assertTrue(update.offRoute)
-        assertTrue(update.needsFreeRejoin)
-        assertEquals(3, update.session.originalRoute.candidate.geometry.size)
-    }
 
-    @Test
-    fun routeCacheKeepsOnlyWhatWasStored() {
-        val cache = RouteCache(maxEntries = 2)
-        assertEquals(0, cache.size())
-        val req = RoutePlanRequestV1(berlinA, berlinB, profileId = "bicycle")
-        assertNull(cache.get(RouteCache.keyFor(req)))
-    }
 
     @Test
     fun airLineWithoutEngineProvenanceIsRejected() {

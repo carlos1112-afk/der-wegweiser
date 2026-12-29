@@ -85,7 +85,7 @@ class GeoValhallaAdapter(
                 if (combinedIndex !in geometry.indices) {
                     return Result.failure(IllegalStateException("valhalla_maneuver_index_oob"))
                 }
-                val action = actionOf(m["type"]?.jsonPrimitive?.content)
+                val action = actionOf(m["type"]?.jsonPrimitive?.intOrNull, m["type"]?.jsonPrimitive?.content)
                 // distanceAlongM wird nach Aufbau der kumulativen Distanzen gesetzt.
                 maneuvers.add(
                     ManeuverV1(
@@ -118,13 +118,27 @@ class GeoValhallaAdapter(
             .fold(onSuccess = { Result.success(it) }, onFailure = { Result.failure(it) })
     }
 
-    private fun actionOf(type: String?): ManeuverAction = when (type?.trim()?.lowercase()) {
-        "left", "sharp left" -> ManeuverAction.TURN_LEFT
-        "right", "sharp right" -> ManeuverAction.TURN_RIGHT
-        "slight left" -> ManeuverAction.SLIGHT_LEFT
-        "slight right" -> ManeuverAction.SLIGHT_RIGHT
-        "roundabout", "roundabout enter", "roundabout exit" -> ManeuverAction.ROUNDABOUT
-        "destination", "arrive" -> ManeuverAction.ARRIVE
+    /**
+     * Valhalla liefert `type` als Integer-Code (nicht als String): 9 slight-right, 10/11/12 right,
+     * 13/14/15 left, 16 slight-left, 26/27 roundabout, 4/5/6 arrive; Rest = straight.
+     * String-Fallback nur ergänzend für ältere Fixtures.
+     */
+    private fun actionOf(code: Int?, name: String?): ManeuverAction = when (code) {
+        9 -> ManeuverAction.SLIGHT_RIGHT
+        10, 11, 12 -> ManeuverAction.TURN_RIGHT
+        13, 14, 15 -> ManeuverAction.TURN_LEFT
+        16 -> ManeuverAction.SLIGHT_LEFT
+        26, 27 -> ManeuverAction.ROUNDABOUT
+        4, 5, 6 -> ManeuverAction.ARRIVE
+        null -> when (name?.trim()?.lowercase()) {
+            "left", "sharp left" -> ManeuverAction.TURN_LEFT
+            "right", "sharp right" -> ManeuverAction.TURN_RIGHT
+            "slight left" -> ManeuverAction.SLIGHT_LEFT
+            "slight right" -> ManeuverAction.SLIGHT_RIGHT
+            "roundabout", "roundabout enter", "roundabout exit" -> ManeuverAction.ROUNDABOUT
+            "destination", "arrive" -> ManeuverAction.ARRIVE
+            else -> ManeuverAction.STRAIGHT
+        }
         else -> ManeuverAction.STRAIGHT
     }
 

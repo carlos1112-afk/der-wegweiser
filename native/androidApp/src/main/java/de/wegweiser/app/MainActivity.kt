@@ -1,7 +1,10 @@
 package de.wegweiser.app
 
 import android.os.Bundle
+import android.Manifest
+import android.os.Build
 import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -58,14 +61,31 @@ import de.wegweiser.app.planning.RouteMap
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private val appRouter = Router()
+    private var pendingPermissionAction: ((Boolean) -> Unit)? = null
+    private val permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        val granted = result.values.all { it }
+        pendingPermissionAction?.invoke(granted)
+        pendingPermissionAction = null
+    }
+
+    /** Fordert Laufzeit-Berechtigungen erst bei konkreter Nutzeraktion an. */
+    fun requestPermissions(permissions: Array<String>, onResult: (Boolean) -> Unit) {
+        pendingPermissionAction = onResult
+        permissionLauncher.launch(permissions)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        savedInstanceState?.getString("routerState")?.let {
+            appRouter.onRestoreInstanceState(mapOf("routerState" to it))
+        }
         enableEdgeToEdge()
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Color(0xFF7CFFB2))) {
                 Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF0B0F0E)) {
                     // WP-B1: App-Navigation über den selbst gebauten Router (Back/Deep-Links aktiv).
-                    val router = remember { Router() }
+                    val router = remember { appRouter }
                     RouterBackHandler(router)
                     RouterHost(router) { route ->
                         ScreenContent(
@@ -73,18 +93,26 @@ class MainActivity : ComponentActivity() {
                             router = router,
                             onStart = { NavigationForegroundService.start(this) },
                             onStop = { NavigationForegroundService.stop(this) },
+                            requestPermissions = ::requestPermissions,
                         )
                     }
                 }
             }
         }
     }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        (appRouter.onSaveInstanceState()["routerState"] as? String)?.let {
+            outState.putString("routerState", it)
+        }
+    }
 }
 
 @Composable
-private fun ScreenContent(route: Route, router: Router, onStart: () -> Unit, onStop: () -> Unit) {
+private fun ScreenContent(route: Route, router: Router, onStart: () -> Unit, onStop: () -> Unit, requestPermissions: (Array<String>, (Boolean) -> Unit) -> Unit) {
     val http = remember { HttpClient(timeoutMs = 20_000L) }
-    val baseUrl = "http://10.0.2.2:8080"
+    val baseUrl = AppConfig.baseUrl
     when (route) {
         is Route.StartScreen -> ShellScreen(
             onStart = onStart,
@@ -92,10 +120,11 @@ private fun ScreenContent(route: Route, router: Router, onStart: () -> Unit, onS
             onSettings = { router.push(Route.Settings) },
             onArchive = { router.push(Route.RouteArchive) },
             onPlan = { router.push(Route.SimpleRoutePlanner()) },
+            requestPermissions = requestPermissions,
         )
         is Route.Settings -> SettingsScreen(router)
         is Route.RouteArchive -> ArchiveScreen(router)
-        is Route.SimpleRoutePlanner -> PlannerScreen(http, baseUrl, router)
+        is Route.SimpleRoutePlanner -> PlannerScreen(http, baseUrl, router, requestPermissions)
         is Route.MapView -> {
             val r = CurrentRoute.route
             if (r != null) RouteMap(r) else PlaceholderScreen("Karte (keine Route)", router)
@@ -122,7 +151,7 @@ private fun PlaceholderScreen(title: String, router: Router) {
 }
 
 @Composable
-private fun ShellScreen(onStart: () -> Unit, onStop: () -> Unit, onSettings: () -> Unit, onArchive: () -> Unit, onPlan: () -> Unit) {
+private fun ShellScreen(onStart: () -> Unit, onStop: () -> Unit, onSettings: () -> Unit, onArchive: () -> Unit, onPlan: () -> Unit, requestPermissions: ((Array<String>, (Boolean) -> Unit) -> Unit)? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var profile by remember { mutableStateOf(HudProfile.beeline) }
@@ -207,20 +236,29 @@ private fun ShellScreen(onStart: () -> Unit, onStop: () -> Unit, onSettings: () 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Button(
                 onClick = {
-                    scope.launch {
-                        val result = AndroidSpeechPort(context).listenOnce()
-                        if (result is SpeechResult.Heard) {
-                            when (SpeechCommandDispatcher.dispatch(result.text)) {
-                                SpeechAction.Start -> { RideState.start(); onStart() }
-                                SpeechAction.Stop -> { RideState.stop(); onStop() }
-                                SpeechAction.ZoomIn -> RideState.zoomIn()
-                                SpeechAction.ZoomOut -> RideState.zoomOut()
-                                SpeechAction.Status -> status = "Rest ${RideState.remainingLabel}"
-                                else -> { }
+                    val micAction = {
+                        scope.launch {
+                            val result = AndroidSpeechPort(context).listenOnce()
+                            if (result is SpeechResult.Heard) {
+                                when (SpeechCommandDispatcher.dispatch(result.text)) {
+                                    SpeechAction.Start -> { RideState.start(); onStart() }
+                                    SpeechAction.Stop -> { RideState.stop(); onStop() }
+                                    SpeechAction.ZoomIn -> RideState.zoomIn()
+                                    SpeechAction.ZoomOut -> RideState.zoomOut()
+                                    SpeechAction.Status -> status = "Rest ${RideState.remainingLabel}"
+                                    else -> { }
+                                }
+                            } else {
+                                status = "Sprache nicht verfügbar"
                             }
-                        } else {
-                            status = "Sprache nicht verfügbar"
                         }
+                    }
+                    if (requestPermissions != null) {
+                        requestPermissions.invoke(arrayOf(Manifest.permission.RECORD_AUDIO)) { granted ->
+                            if (granted) micAction() else status = "Mikrofonberechtigung verweigert"
+                        }
+                    } else {
+                        micAction()
                     }
                 },
                 modifier = Modifier.height(48.dp),
@@ -240,11 +278,25 @@ private fun ShellScreen(onStart: () -> Unit, onStop: () -> Unit, onSettings: () 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Button(
                 onClick = {
-                    bleInfo = "BLE: scan…"
-                    AndroidBlePort(context).scan { res ->
-                        if (res.kind == BleDeviceKind.bike_motor) {
-                            bleInfo = "BLE: " + (res.name ?: res.address)
+                    val blePerms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
+                    } else {
+                        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
+                    }
+                    val scanAction = {
+                        bleInfo = "BLE: scan…"
+                        AndroidBlePort(context).scan { res ->
+                            if (res.kind == BleDeviceKind.bike_motor) {
+                                bleInfo = "BLE: " + (res.name ?: res.address)
+                            }
                         }
+                    }
+                    if (requestPermissions != null) {
+                        requestPermissions.invoke(blePerms) { granted ->
+                            if (granted) scanAction() else bleInfo = "BLE: Berechtigung verweigert"
+                        }
+                    } else {
+                        scanAction()
                     }
                 },
                 modifier = Modifier.height(48.dp),

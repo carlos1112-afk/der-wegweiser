@@ -5,8 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Switch
@@ -15,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -31,11 +35,11 @@ import der.wegweiser.router.Router
 /** B2: Einstellungen mit echten Inhalten (HUD-Profil, Wake-Word, Consent fail-closed lokal). */
 @Composable
 fun SettingsScreen(router: Router) {
-    var profile by remember { mutableStateOf(HudProfile.beeline) }
-    val consents = remember { mutableStateMapOf<ConsentFeature, Boolean>() }
+    var profile by rememberSaveable { mutableStateOf(HudProfile.beeline) }
+    var consents by rememberSaveable { mutableStateOf(emptyMap<ConsentFeature, Boolean>()) }
 
     Column(
-        modifier = Modifier.fillMaxSize().background(Color(0xFF0B0F0E)).padding(24.dp),
+        modifier = Modifier.fillMaxSize().systemBarsPadding().background(Color(0xFF0B0F0E)).verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text("Einstellungen", color = Color(0xFF7CFFB2), fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
@@ -50,7 +54,7 @@ fun SettingsScreen(router: Router) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Switch(
                     checked = consents[feature] == true,
-                    onCheckedChange = { consents[feature] = it },
+                    onCheckedChange = { consents = consents + (feature to it) },
                 )
                 Text(feature.name, color = Color(0xFFD5DDD8), fontFamily = FontFamily.Monospace)
             }

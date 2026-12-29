@@ -1,0 +1,143 @@
+package de.wegweiser.app
+
+import de.wegweiser.core.device.LocationFix
+import de.wegweiser.core.geo.GeoPoint
+import de.wegweiser.core.geo.MetricValue
+import der.wegweiser.georouter.contracts.Coordinate
+import der.wegweiser.georouter.contracts.CriteriaV1
+import der.wegweiser.georouter.contracts.CriteriaWeightsV1
+import der.wegweiser.georouter.contracts.Engine
+import der.wegweiser.georouter.contracts.ExecutionMode
+import der.wegweiser.georouter.contracts.LocationSource
+import der.wegweiser.georouter.contracts.ManeuverAction
+import der.wegweiser.georouter.contracts.ManeuverV1
+import der.wegweiser.georouter.contracts.MetricQuality
+import der.wegweiser.georouter.contracts.MetricV1
+import der.wegweiser.georouter.contracts.PlanningMode
+import der.wegweiser.georouter.contracts.ProfileSnapshotV1
+import der.wegweiser.georouter.contracts.RouteCandidateV1
+import der.wegweiser.georouter.contracts.RouteLocation
+import der.wegweiser.georouter.contracts.RouteMetricsV1
+import der.wegweiser.georouter.contracts.RouteProvenance
+import der.wegweiser.georouter.contracts.RouteRequestV1
+import der.wegweiser.georouter.contracts.SurfacePreference
+import der.wegweiser.georouter.contracts.ValidatedRouteV1
+import der.wegweiser.georouter.geometry.Distance
+import der.wegweiser.georouter.validation.RouteValidator
+import kotlinx.coroutines.runBlocking
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** WP-0.2: RideState läuft auf georouter NavigationSessionController + RideRecorder. */
+class RideStateTest {
+
+    private val a = Coordinate(52.52, 13.40)
+    private val b = Coordinate(52.53, 13.41)
+    private val c = Coordinate(52.54, 13.42)
+
+    @AfterTest
+    fun tearDown() {
+        RideState.stopSession()
+    }
+
+    private fun buildRequest(): RouteRequestV1 {
+        val now = System.currentTimeMillis()
+        return RouteRequestV1.Destination(
+            version = 1,
+            requestId = "test-req",
+            planning = PlanningMode.STANDARD,
+            start = RouteLocation(
+                lat = a.lat, lng = a.lng, source = LocationSource.MANUAL,
+                observedAt = now, accuracyM = null, confirmed = true,
+            ),
+            destination = c,
+            mandatoryStops = emptyList(),
+            interests = emptyList(),
+            criteria = CriteriaV1(
+                hard = emptyList(),
+                surfacePreference = SurfacePreference.ANY,
+                wishes = "",
+                weights = CriteriaWeightsV1(0.5, 0.5, 0.5),
+            ),
+            profile = ProfileSnapshotV1(
+                bike = "bicycle", batteryPercent = null, batteryCapacityWh = null,
+                confirmedAt = now, consentVersion = "v1",
+            ),
+        )
+    }
+
+    private fun route(): ValidatedRouteV1 {
+        val request = buildRequest()
+        val geometry = listOf(a, b, c)
+        val cum = Distance.cumulative(geometry)
+        val total = cum.last()
+        val candidate = RouteCandidateV1(
+            version = 1,
+            id = "test-route",
+            requestId = request.requestId,
+            execution = ExecutionMode.ONLINE,
+            geometry = geometry,
+            metrics = RouteMetricsV1(
+                distanceM = MetricV1(total, MetricQuality.KNOWN, "test"),
+                ascentM = MetricV1(null, MetricQuality.UNKNOWN),
+                durationS = MetricV1(null, MetricQuality.UNKNOWN),
+                energyWh = MetricV1(null, MetricQuality.UNKNOWN),
+            ),
+            maneuvers = listOf(
+                ManeuverV1(0, 0.0, ManeuverAction.STRAIGHT, "Start"),
+                ManeuverV1(1, cum[1], ManeuverAction.TURN_LEFT, "Links"),
+                ManeuverV1(2, cum[2], ManeuverAction.ARRIVE, "Ziel"),
+            ),
+            provenance = RouteProvenance(Engine.VALHALLA, "test", "test", "bicycle"),
+            criteriaFindings = emptyList(),
+        )
+        return runBlocking { RouteValidator.validate(request, candidate) }
+    }
+
+    private fun fix(point: Coordinate, ts: Long, accuracy: Double = 5.0) = LocationFix(
+        point = GeoPoint(point.lat, point.lng),
+        accuracyMeters = MetricValue.known(accuracy, "m", "gps"),
+        timestampEpochMs = ts,
+        source = "fused",
+    )
+
+    @Test
+    fun startSessionCreatesSessionAndProgressAdvancesOnRoute() {
+        RideState.startSession(route(), buildRequest())
+        assertTrue(RideState.isNavigating)
+        assertNotNull(RideState.session)
+
+        val now = System.currentTimeMillis()
+        RideState.onFix(fix(a, now - 4_000))
+        val remainingStart = RideState.remainingLabel
+        RideState.onFix(fix(Coordinate(52.5202, 13.4002), now - 2_000))
+        val remainingAfter = RideState.remainingLabel
+
+        assertNotNull(RideState.progress)
+        assertTrue(RideState.progress!!.progressM >= 0.0)
+        assertTrue(remainingAfter != remainingStart, "Reststrecke sollte sich ändern: $remainingStart -> $remainingAfter")
+    }
+
+    @Test
+    fun repeatedOffRouteFixesTriggerOffRouteFlag() {
+        RideState.startSession(route(), buildRequest())
+        val far = Coordinate(52.40, 13.20)
+        val now = System.currentTimeMillis()
+        RideState.onFix(fix(far, now - 9_000))
+        RideState.onFix(fix(far, now - 4_500))
+        RideState.onFix(fix(far, now))
+        assertTrue(RideState.offRoute, "drei entfernte Fixes über >= 8 s müssen off-route auslösen")
+    }
+
+    @Test
+    fun stopSessionClearsSessionAndNavigationFlag() {
+        RideState.startSession(route(), buildRequest())
+        RideState.stopSession()
+        assertNull(RideState.session)
+        assertEquals(false, RideState.isNavigating)
+    }
+}

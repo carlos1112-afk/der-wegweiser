@@ -4,8 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
@@ -23,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.wegweiser.app.RideState
 import der.wegweiser.georouter.contracts.Coordinate
+import der.wegweiser.georouter.contracts.MetricQuality
+import der.wegweiser.georouter.contracts.MetricV1
 import der.wegweiser.georouter.contracts.LocationSource
 import der.wegweiser.georouter.contracts.RouteLocation
 import der.wegweiser.georouter.contracts.RouteRequestV1
@@ -60,7 +65,7 @@ fun ActiveNavigationScreen(router: Router) {
     var rejoinError by remember { mutableStateOf<String?>(null) }
 
     Column(
-        modifier = Modifier.fillMaxWidth().background(Color(0xFF0B0F0E)).padding(24.dp),
+        modifier = Modifier.fillMaxWidth().systemBarsPadding().background(Color(0xFF0B0F0E)).verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text("Navigation", color = Color(0xFF7CFFB2), fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
@@ -68,15 +73,23 @@ fun ActiveNavigationScreen(router: Router) {
             Text("Keine aktive Route — erst planen und übernehmen.", color = Color(0xFF9AA7A1), fontFamily = FontFamily.Monospace)
         } else {
             RouteMap(route)
-            Text("Distanz: ${route.metrics.distanceM.value?.toInt() ?: 0} m", color = Color(0xFFD5DDD8), fontFamily = FontFamily.Monospace)
-            Text("Dauer: ${route.metrics.durationS.value?.toInt() ?: 0} s", color = Color(0xFFD5DDD8), fontFamily = FontFamily.Monospace)
+            Text("Distanz: ${metricLabel(route.metrics.distanceM)} m", color = Color(0xFFD5DDD8), fontFamily = FontFamily.Monospace)
+            Text("Rest: ${RideState.remainingLabel}", color = Color(0xFF7CFFB2), fontFamily = FontFamily.Monospace)
+            Text("Dauer: ${metricLabel(route.metrics.durationS)} s", color = Color(0xFFD5DDD8), fontFamily = FontFamily.Monospace)
+            Text("Höhe: ${metricLabel(route.metrics.ascentM)} m", color = Color(0xFFD5DDD8), fontFamily = FontFamily.Monospace)
+            Text("Energie: ${metricLabel(route.metrics.energyWh)} Wh", color = Color(0xFFD5DDD8), fontFamily = FontFamily.Monospace)
             Text("Manöver: ${route.maneuvers.size}", color = Color(0xFF9AA7A1), fontFamily = FontFamily.Monospace)
             if (RideState.offRoute) {
                 Text("Off-route — Rejoin nötig", color = Color(0xFFFFB4A2), fontFamily = FontFamily.Monospace)
             }
             Text("Nächste Manöver:", color = Color(0xFF9AA7A1), fontFamily = FontFamily.Monospace)
-            route.maneuvers.take(4).forEach { m ->
-                Text("${m.action.name} · ${m.instruction}", color = Color(0xFFD5DDD8), fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+            val next = RideState.progress?.nextManeuver
+            if (next != null) {
+                Text("${next.action.name} · ${next.instruction}", color = Color(0xFF7CFFB2), fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+            } else {
+                route.maneuvers.take(4).forEach { m ->
+                    Text("${m.action.name} · ${m.instruction}", color = Color(0xFFD5DDD8), fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+                }
             }
 
             Button(
@@ -88,7 +101,7 @@ fun ActiveNavigationScreen(router: Router) {
                     }
                 },
                 modifier = Modifier.height(48.dp),
-                enabled = RideState.controller.lastFix != null,
+                enabled = RideState.lastFix != null,
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C2822), contentColor = Color(0xFF7CFFB2)),
             ) { Text("Rejoin berechnen") }
             if (rejoinError != null) Text(rejoinError!!, color = Color(0xFFFFB4A2), fontFamily = FontFamily.Monospace, fontSize = 12.sp)
@@ -109,10 +122,11 @@ fun ActiveNavigationScreen(router: Router) {
 private suspend fun computeRejoin(http: HttpClient, baseUrl: String): List<Coordinate>? {
     val route = CurrentRoute.route ?: return null
     val req = CurrentRoute.request ?: return null
-    val fix = RideState.controller.lastFix ?: return null
+    val fix = RideState.lastFix ?: return null
+    val accuracyM = fix.accuracyMeters.value ?: return null
     val loc = RouteLocation(
         lat = fix.point.lat, lng = fix.point.lon, source = LocationSource.GPS,
-        observedAt = fix.timestampEpochMs, accuracyM = 5.0, confirmed = true,
+        observedAt = fix.timestampEpochMs, accuracyM = accuracyM, confirmed = true,
     )
     val candidates = ProgressTracker(route).rejoinCandidates(null)
     if (candidates.isEmpty()) return null
@@ -123,4 +137,10 @@ private suspend fun computeRejoin(http: HttpClient, baseUrl: String): List<Coord
     val engine = RejoinEngine(listOf(ServerRoutePlanner(http, baseUrl, caps)), System::currentTimeMillis)
     val (candidate, connector) = engine.computeConnector(loc, candidates, req) ?: return null
     return engine.mergeGeometry(connector, route, candidate.progressM).getOrNull()
+}
+
+/** Ehrliche Metrik-Anzeige: UNKNOWN bleibt unbekannt (nie 0 s/0 m als Ersatzwert). */
+private fun metricLabel(m: MetricV1): String = when (m.quality) {
+    MetricQuality.UNKNOWN -> "unbekannt"
+    else -> m.value?.let { "%.0f".format(it) } ?: "unbekannt"
 }

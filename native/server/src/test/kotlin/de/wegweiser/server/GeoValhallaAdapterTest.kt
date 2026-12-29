@@ -10,6 +10,8 @@ import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import der.wegweiser.georouter.contracts.ManeuverAction
+import kotlin.test.assertEquals
 
 /** A3.1: georouter-Valhalla-Adapter parst Fixture -> gehashte ValidatedRouteV1. */
 class GeoValhallaAdapterTest {
@@ -60,5 +62,45 @@ class GeoValhallaAdapterTest {
         assertTrue(route.requestHash.length == 64 && route.requestHash.all { it in '0'..'9' || it in 'a'..'f' }, route.requestHash)
         assertTrue(route.contentHash.length == 64)
         assertTrue(route.maneuvers.size == 3)
+    }
+
+    @Test
+    fun parsesNumericManeuverTypesToCorrectActions() = runBlocking {
+        val pts = listOf(
+            GeoPoint(52.52, 13.40), GeoPoint(52.525, 13.41), GeoPoint(52.53, 13.42),
+            GeoPoint(52.535, 13.43), GeoPoint(52.54, 13.44), GeoPoint(52.545, 13.45),
+        )
+        val shape = encodeShape(pts)
+        val json = """
+            {"trip":{"legs":[{"shape":"$shape","summary":{"time":600.0,"length":2.4},
+            "maneuvers":[
+              {"type":9,"instruction":"Slight right","begin_shape_index":0},
+              {"type":10,"instruction":"Right","begin_shape_index":1},
+              {"type":15,"instruction":"Left","begin_shape_index":2},
+              {"type":16,"instruction":"Slight left","begin_shape_index":3},
+              {"type":26,"instruction":"Roundabout","begin_shape_index":4},
+              {"type":5,"instruction":"Destination","begin_shape_index":5}
+            ]}]}}
+        """.trimIndent()
+        val last = pts.last()
+        val request = GeoRouterPlanning.buildDestinationRequest(
+            requestId = "geo-valhalla-num",
+            originLat = pts.first().lat, originLon = pts.first().lon,
+            destinationLat = last.lat, destinationLon = last.lon,
+            nowEpochMs = 1_000L,
+        )
+        val route = adapter().parseAndValidate(request, json).getOrThrow()
+        assertEquals(6, route.maneuvers.size)
+        assertEquals(
+            listOf(
+                ManeuverAction.SLIGHT_RIGHT,
+                ManeuverAction.TURN_RIGHT,
+                ManeuverAction.TURN_LEFT,
+                ManeuverAction.SLIGHT_LEFT,
+                ManeuverAction.ROUNDABOUT,
+                ManeuverAction.ARRIVE,
+            ),
+            route.maneuvers.map { it.action },
+        )
     }
 }
