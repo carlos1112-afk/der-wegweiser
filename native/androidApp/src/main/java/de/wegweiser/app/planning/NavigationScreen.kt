@@ -1,6 +1,5 @@
 package de.wegweiser.app.planning
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -42,29 +40,10 @@ object CurrentRoute {
     var request: RouteRequestV1? = null
 }
 
-/** C3: Karten-Vorschau ohne SDK — Polyline + Start/Ziel auf Canvas (kein Tile-Map). */
+/** D5: Karten-Vorschau auf echten OSM-Tiles (MapLibre); Route als Polyline. */
 @Composable
 fun RoutePointsMap(points: List<Coordinate>) {
-    val minLat = points.minOf { it.lat }; val maxLat = points.maxOf { it.lat }
-    val minLng = points.minOf { it.lng }; val maxLng = points.maxOf { it.lng }
-    Canvas(
-        modifier = Modifier.fillMaxWidth().height(220.dp).background(Color(0xFF0B0F0E)),
-    ) {
-        val w = size.width
-        val h = size.height
-        fun x(lng: Double): Float = (((lng - minLng) / (maxLng - minLng).coerceAtLeast(1e-9)) * w).toFloat()
-        fun y(lat: Double): Float = (h - ((lat - minLat) / (maxLat - minLat).coerceAtLeast(1e-9)) * h).toFloat()
-        for (i in 0 until points.size - 1) {
-            drawLine(
-                color = Color(0xFF7CFFB2),
-                start = Offset(x(points[i].lng), y(points[i].lat)),
-                end = Offset(x(points[i + 1].lng), y(points[i + 1].lat)),
-                strokeWidth = 4f,
-            )
-        }
-        drawCircle(Color(0xFF14532D), radius = 10f, center = Offset(x(points.first().lng), y(points.first().lat)))
-        drawCircle(Color(0xFFFFB4A2), radius = 10f, center = Offset(x(points.last().lng), y(points.last().lat)))
-    }
+    RouteTileMap(points, Modifier.fillMaxWidth())
 }
 
 @Composable

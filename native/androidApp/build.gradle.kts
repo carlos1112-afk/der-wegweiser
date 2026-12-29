@@ -71,4 +71,7 @@ dependencies {
 
     // FusedLocation (optional module handles absence gracefully)
     implementation("com.google.android.gms:play-services-location:21.3.0")
+
+    // D5: echte Tile-Karte (OpenStreetMap-Raster-Tiles, kein Google-Dienst).
+    implementation(libs.maplibre)
 }
