@@ -56,6 +56,8 @@ class MainActivity : ComponentActivity() {
 
     /** Fordert Laufzeit-Berechtigungen erst bei konkreter Nutzeraktion an. */
     fun requestPermissions(permissions: Array<String>, onResult: (Boolean) -> Unit) {
+        // Doppeltipp: Android beantwortet eine zweite Anfrage sofort als abgelehnt, und die echte Antwort ginge verloren.
+        if (pendingPermissionAction != null) return
         pendingPermissionAction = onResult
         permissionLauncher.launch(permissions)
     }

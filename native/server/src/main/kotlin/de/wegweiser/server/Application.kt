@@ -18,11 +18,13 @@ import de.wegweiser.server.routes.aiRoutes
 import de.wegweiser.server.routes.healthRoutes
 import de.wegweiser.server.routes.routingRoutes
 import de.wegweiser.server.routes.searchRoutes
+import de.wegweiser.server.routes.wayRoutes
 import de.wegweiser.server.routing.GeoBRouterAdapter
 import de.wegweiser.server.routing.GeoRoutingService
 import de.wegweiser.server.routing.GeoValhallaAdapter
 import de.wegweiser.server.search.NearestWays
 import de.wegweiser.server.search.PlaceSearchService
+import de.wegweiser.server.search.reachable
 import der.wegweiser.georouter.contracts.RouteRequestV1
 import der.wegweiser.georouter.contracts.ValidatedRouteV1
 import io.ktor.client.HttpClient
@@ -167,6 +169,7 @@ fun Application.module() {
         healthRoutes(dbHealth)
         routingRoutes(routing)
         searchRoutes(placeSearch)
+        wayRoutes { point -> ways?.find(listOf(point))?.let { reachable(point, it.single()) } }
         aiRoutes(orchestrator)
         walletRoutes(wallet)
         consentRoutes(consentStore)

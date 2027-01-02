@@ -3,7 +3,6 @@ package de.wegweiser.app.planning
 import der.wegweiser.georouter.contracts.Coordinate
 import der.wegweiser.georouter.contracts.CriteriaV1
 import der.wegweiser.georouter.contracts.CriteriaWeightsV1
-import der.wegweiser.georouter.contracts.LocationSource
 import der.wegweiser.georouter.contracts.PlanningMode
 import der.wegweiser.georouter.contracts.ProfileSnapshotV1
 import der.wegweiser.georouter.contracts.RouteCandidateV1
@@ -27,16 +26,13 @@ import kotlinx.serialization.json.jsonPrimitive
 
 /** B2/B3: Online-Planner gegen den eigenen Ktor-Server (/v1/route/plan, georouter-Vertrag). */
 object GeoRequests {
-    fun destination(originLat: Double, originLon: Double, destLat: Double, destLon: Double, nowMs: Long, id: String) =
+    fun destination(start: RouteLocation, destination: Coordinate, nowMs: Long, id: String) =
         RouteRequestV1.Destination(
             version = 1,
             requestId = id,
             planning = PlanningMode.STANDARD,
-            start = RouteLocation(
-                lat = originLat, lng = originLon, source = LocationSource.MANUAL,
-                observedAt = nowMs, accuracyM = null, confirmed = true,
-            ),
-            destination = Coordinate(destLat, destLon),
+            start = start,
+            destination = destination,
             mandatoryStops = emptyList(),
             interests = emptyList(),
             criteria = CriteriaV1(

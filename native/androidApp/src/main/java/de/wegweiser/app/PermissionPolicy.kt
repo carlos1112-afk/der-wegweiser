@@ -21,6 +21,9 @@ object PermissionPolicy {
         if (sdkInt >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
     }.toTypedArray()
 
+    /** Nur für den eigenen Standort beim Planen. */
+    fun location(): Array<String> = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+
     /** Ein leeres Ergebnis bedeutet: Dialog abgebrochen, also nicht erteilt. */
     fun granted(result: Map<String, Boolean>): Boolean =
         result.isNotEmpty() && result.filterKeys { it !in optional }.values.all { it }

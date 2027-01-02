@@ -52,8 +52,8 @@ fun SearchScreen(http: HttpClient, baseUrl: String, onClose: () -> Boolean) {
     val known = remember { search.failures }
     LaunchedEffect(search.failures) { if (search.failures != known) view.feel(Cue.INPUT_REJECTED) }
 
-    val choose: (Place) -> Unit = { place ->
-        if (onClose()) PlannerModel.choose(end, place)
+    val choose: (Spot) -> Unit = { spot ->
+        if (onClose()) PlannerModel.choose(end, spot)
     }
     val submit: () -> Unit = {
         focus.clearFocus()
@@ -75,7 +75,13 @@ fun SearchScreen(http: HttpClient, baseUrl: String, onClose: () -> Boolean) {
             )
         }
         when (state) {
-            SearchState.Idle -> Message { Note("Zum Beispiel Torstraße 1, Berlin. Koordinaten wie 52.52, 13.40 gehen auch.") }
+            SearchState.Idle -> {
+                // Start und Ziel können nicht beide hier sein.
+                if (PlannerModel.input.mine.let { it == null || it == end }) {
+                    Hit(MyLocation.LABEL, listOf(positionNote(null)), Node.RIDER_UNKNOWN, Segment.THIN) { choose(MyLocation) }
+                }
+                Message { Note("Zum Beispiel Torstraße 1, Berlin. Koordinaten wie 52.52, 13.40 gehen auch.") }
+            }
             SearchState.Running -> Message { Strong("Suche läuft", Modifier.announced(), size = Type.Title) }
             is SearchState.Failed -> Message { problemText(state.problem).let { (title, detail) -> Problem(title, detail) } }
             is SearchState.Found -> if (state.places.isEmpty()) {
@@ -85,7 +91,9 @@ fun SearchScreen(http: HttpClient, baseUrl: String, onClose: () -> Boolean) {
                 }
             } else {
                 Message { Note(if (state.places.size == 1) "1 Treffer" else "${state.places.size} Treffer", Modifier.announced()) }
-                state.places.forEachIndexed { i, place -> Hit(place, end, last = i == state.places.lastIndex) { choose(place) } }
+                state.places.forEachIndexed { i, place ->
+                    Hit(place.name, listOfNotNull(place.detail.ifEmpty { null }, wayNote(place, end)), Node.RING, if (i == state.places.lastIndex) Segment.NONE else Segment.THIN) { choose(place) }
+                }
                 LineRow(Segment.NONE) { Note("Ortsdaten: © OpenStreetMap-Mitwirkende", Modifier.padding(vertical = Space.L)) }
             }
         }
@@ -101,8 +109,8 @@ private fun Message(content: @Composable () -> Unit) = LineRow(Segment.THIN) {
 }
 
 @Composable
-private fun Hit(place: Place, end: RouteEnd, last: Boolean, onChoose: () -> Unit) = Box(
-    Modifier.fillMaxWidth().line(Segment.THIN, if (last) Segment.NONE else Segment.THIN, Node.RING)
+private fun Hit(name: String, notes: List<String>, node: Node, below: Segment, onChoose: () -> Unit) = Box(
+    Modifier.fillMaxWidth().line(Segment.THIN, below, node)
         .padding(start = CONTENT_START - Space.S, end = CONTENT_END - Space.S),
 ) {
     Box(
@@ -110,9 +118,8 @@ private fun Hit(place: Place, end: RouteEnd, last: Boolean, onChoose: () -> Unit
         contentAlignment = Alignment.CenterStart,
     ) {
         Column {
-            Strong(place.name)
-            if (place.detail.isNotEmpty()) Note(place.detail)
-            wayNote(place, end)?.let { Note(it) }
+            Strong(name)
+            notes.forEach { Note(it) }
         }
     }
 }

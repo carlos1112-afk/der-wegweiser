@@ -198,9 +198,9 @@ fun ScreenHeader(title: String, line: Segment = Segment.NONE, onBack: (() -> Uni
 private val Control = RoundedCornerShape(Radius.Control)
 
 @Composable
-fun IconAction(icon: ImageVector, description: String, onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = Touch.Base) {
-    Box(modifier.size(size).press(Control, onClick = onClick), contentAlignment = Alignment.Center) {
-        Icon(icon, description, Modifier.size(28.dp), tint = Palette.Paper)
+fun IconAction(icon: ImageVector, description: String, onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = Touch.Base, enabled: Boolean = true) {
+    Box(modifier.size(size).press(Control, enabled = enabled, onClick = onClick), contentAlignment = Alignment.Center) {
+        Icon(icon, description, Modifier.size(28.dp), tint = if (enabled) Palette.Paper else Palette.Muted)
     }
 }
 

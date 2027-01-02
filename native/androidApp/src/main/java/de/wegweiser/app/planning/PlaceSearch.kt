@@ -29,7 +29,7 @@ import java.net.URLEncoder
  * Gewählter Start oder gewähltes Ziel. Liegt der Ort selbst zu weit von jedem Weg, zeigen [lat]/[lon]
  * auf den nächsten Weg und [wayDistanceM] nennt dessen Abstand.
  */
-internal data class Place(val name: String, val detail: String, val lat: Double, val lon: Double, val wayDistanceM: Int? = null)
+internal data class Place(val name: String, val detail: String, val lat: Double, val lon: Double, val wayDistanceM: Int? = null) : Spot
 
 /** Welches Ende der Route gerade gesucht wird. */
 internal enum class RouteEnd(val label: String) { GOAL("Ziel"), START("Start") }
@@ -141,7 +141,7 @@ internal fun searchAnswer(response: HttpResponse): SearchState {
     )
 }
 
-private fun JsonElement?.primitive(key: String): JsonPrimitive? = (this as? JsonObject)?.get(key) as? JsonPrimitive
+internal fun JsonElement?.primitive(key: String): JsonPrimitive? = (this as? JsonObject)?.get(key) as? JsonPrimitive
 
 private fun placeOf(entry: JsonElement): Place? {
     val name = entry.primitive("name")?.contentOrNull?.takeIf(String::isNotBlank) ?: return null
@@ -153,7 +153,8 @@ private fun placeOf(entry: JsonElement): Place? {
 /** Ehrlich sagen, dass die Route nicht bis an den Ort selbst reicht. */
 internal fun wayNote(place: Place, end: RouteEnd): String? = place.wayDistanceM?.let {
     val verb = if (end == RouteEnd.GOAL) "endet" else "beginnt"
-    "Route $verb am nächsten Weg, ${Format.distance(it.toDouble())} entfernt"
+    // Zahl und Einheit bleiben in einer Zeile.
+    "Route $verb am nächsten Weg, ${Format.distance(it.toDouble()).replace(' ', '\u00A0')} entfernt"
 }
 
 /** Überschrift und Hilfe zu einem Fehler. */

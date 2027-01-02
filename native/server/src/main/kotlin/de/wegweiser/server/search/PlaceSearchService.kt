@@ -1,7 +1,6 @@
 package de.wegweiser.server.search
 
 import der.wegweiser.georouter.contracts.Coordinate
-import der.wegweiser.georouter.contracts.RoutingLimits
 import der.wegweiser.georouter.geometry.Distance
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
@@ -20,7 +19,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import kotlin.math.roundToInt
 
 /**
  * Gefundener Ort. [lat]/[lon] taugen als Start oder Ziel einer Route: Liegt der Ort selbst zu weit
@@ -112,12 +110,8 @@ class PlaceSearchService(
         return if (response.status.isSuccess()) parsePlaces(response.bodyAsText()) else null
     }
 
-    /** Die Route muss nahe am Ort beginnen und enden; sonst lehnt der RouteValidator sie ab. */
     private fun onWays(places: List<PlaceV1>, ways: List<Coordinate?>): List<PlaceV1> = places.mapIndexed { i, place ->
-        val way = ways.getOrNull(i) ?: return@mapIndexed place
-        val distance = Distance.betweenM(Coordinate(place.lat, place.lon), way)
-        if (distance <= RoutingLimits.SNAP_M * SNAP_MARGIN || distance > MAX_WAY_DISTANCE_M) place
-        else place.copy(lat = way.lat, lon = way.lng, wayDistanceM = distance.roundToInt())
+        reachable(Coordinate(place.lat, place.lon), ways.getOrNull(i)).let { place.copy(lat = it.lat, lon = it.lon, wayDistanceM = it.wayDistanceM) }
     }
 
     companion object {
@@ -130,8 +124,6 @@ class PlaceSearchService(
         private const val MAX_WAIT_MS = 3_000L
         private const val MAX_CACHED = 200
         private const val CACHE_MS = 60 * 60 * 1_000L
-        private const val SNAP_MARGIN = 0.8
-        private const val MAX_WAY_DISTANCE_M = 2_000.0
     }
 }
 

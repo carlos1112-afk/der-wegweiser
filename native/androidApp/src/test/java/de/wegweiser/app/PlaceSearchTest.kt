@@ -1,5 +1,6 @@
 package de.wegweiser.app
 
+import de.wegweiser.app.planning.MyLocation
 import de.wegweiser.app.planning.Place
 import de.wegweiser.app.planning.PlaceSearch
 import de.wegweiser.app.planning.PlanInput
@@ -118,21 +119,22 @@ class PlaceSearchTest {
 
     @Test
     fun chosenPlacesSurviveRestore() {
-        listOf(PlanInput(), PlanInput(goal = lake), PlanInput(alex, lake)).forEach { assertEquals(it, PlanInput.restore(it.saved())) }
+        listOf(PlanInput(), PlanInput(goal = lake), PlanInput(alex, lake), PlanInput(alex, MyLocation), PlanInput(null, null), PlanInput(alex.copy(name = MyLocation.LABEL), lake)).forEach { assertEquals(it, PlanInput.restore(it.saved())) }
         assertNull(PlanInput.restore(listOf("52.52", "13.40", "52.53", "13.41")))
     }
 
     @Test
     fun goalIsAskedForFirst() {
         assertEquals(RouteEnd.GOAL, PlanInput().missing)
-        assertEquals(RouteEnd.START, PlanInput().with(RouteEnd.GOAL, lake).missing)
-        assertNull(PlanInput(goal = lake).with(RouteEnd.START, alex).missing)
+        // Der Start ist schon vorgegeben.
+        assertNull(PlanInput().with(RouteEnd.GOAL, lake).missing)
+        assertEquals(RouteEnd.START, PlanInput(null, lake).missing)
     }
 
     @Test
     fun distantWayIsNamed() {
-        assertEquals("Route endet am nächsten Weg, 980 m entfernt", wayNote(lake, RouteEnd.GOAL))
-        assertEquals("Route beginnt am nächsten Weg, 980 m entfernt", wayNote(lake, RouteEnd.START))
+        assertEquals("Route endet am nächsten Weg, 980\u00A0m entfernt", wayNote(lake, RouteEnd.GOAL))
+        assertEquals("Route beginnt am nächsten Weg, 980\u00A0m entfernt", wayNote(lake, RouteEnd.START))
         assertNull(wayNote(alex, RouteEnd.GOAL))
     }
 }
