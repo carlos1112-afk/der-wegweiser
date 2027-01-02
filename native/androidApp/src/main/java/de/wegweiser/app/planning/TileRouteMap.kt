@@ -205,22 +205,31 @@ fun RouteTileMap(
 }
 
 /**
- * Raster-Style: OSM-Kacheln + Routen-Linie; Attribution gemäß OSM-Nutzungsbedingungen. Die Kacheln sind
- * nur in der Helligkeit umgekehrt (brightness-min > max): Die Karte blendet nachts nicht und lässt der Linie den Vortritt.
+ * Raster-Style: OSM-Kacheln + Routen-Linie; Attribution gemäß OSM-Nutzungsbedingungen.
+ *
+ * Die Kacheln sind in der Helligkeit umgekehrt (brightness-min > max), damit die Karte nachts nicht blendet: Straßen
+ * werden fast schwarz, ihre Namen weiß. Erst [MapTone.CONTRAST] hebt Häuser und Flächen davon ab.
+ *
+ * Beim Fahren ([NEAR_ZOOM] und näher) erscheint jede Kachel doppelt so groß: Straßennamen sind auf einen Blick lesbar,
+ * und es gibt weniger Symbole. Die Übersicht behält die feinen Kacheln, sonst fehlten dort die Ortsnamen.
+ * Sie bleibt unter den großen Kacheln liegen: Ohne sie wäre die Karte beim Hineinzoomen dunkel, bis diese geladen sind.
  */
-private fun routeStyleJson(points: List<Coordinate>): String {
+internal fun routeStyleJson(points: List<Coordinate>): String {
     val goal = points.lastOrNull()
     val sources = listOf(
-        """"osm":{"type":"raster","tiles":["https://a.tile.openstreetmap.org/{z}/{x}/{y}.png","https://b.tile.openstreetmap.org/{z}/{x}/{y}.png","https://c.tile.openstreetmap.org/{z}/{x}/{y}.png"],"tileSize":256,"attribution":"© OpenStreetMap contributors"}""",
+        """"osm":${tileSourceJson(256, NEAR_ZOOM + 1)}""",
+        """"osm-near":${tileSourceJson(512, 19)}""",
         """"route":{"type":"geojson","data":${lineGeoJson(points)}}""",
         """"ridden":{"type":"geojson","data":${connectorGeoJson(emptyList())}}""",
         """"connector":{"type":"geojson","data":${connectorGeoJson(emptyList())}}""",
         """"goal":{"type":"geojson","data":${positionGeoJson(goal)}}""",
         """"position":{"type":"geojson","data":${positionGeoJson(null)}}""",
     )
+    val tone = """"paint":{"raster-hue-rotate":180,"raster-saturation":${MapTone.SATURATION},"raster-contrast":${MapTone.CONTRAST},"raster-brightness-min":${MapTone.AT_BLACK},"raster-brightness-max":${MapTone.AT_WHITE},"raster-fade-duration":150}"""
     val layers = listOf(
         """{"id":"ground","type":"background","paint":{"background-color":"$MAP_GROUND_HEX"}}""",
-        """{"id":"osm","type":"raster","source":"osm","paint":{"raster-hue-rotate":180,"raster-saturation":-0.45,"raster-contrast":0.25,"raster-brightness-min":0.95,"raster-brightness-max":0.06,"raster-fade-duration":150}}""",
+        """{"id":"osm","type":"raster","source":"osm",$tone}""",
+        """{"id":"osm-near","type":"raster","source":"osm-near","minzoom":$NEAR_ZOOM,$tone}""",
         lineLayer("route-edge", "route", "#05090F", 15),
         lineLayer("route", "route", "#C8F135", 8),
         lineLayer("ridden-gap", "ridden", "#05090F", 10),
@@ -232,6 +241,23 @@ private fun routeStyleJson(points: List<Coordinate>): String {
     )
     return """{"version":8,"sources":{${sources.joinToString(",")}},"layers":[${layers.joinToString(",")}]}"""
 }
+
+/** OSM bietet Kacheln bis Stufe 19; ohne Grenze fragte die App beim Hineinzoomen nach Kacheln, die es nicht gibt. */
+private fun tileSourceJson(size: Int, maxZoom: Int): String {
+    val urls = listOf("a", "b", "c").joinToString(",") { """"https://$it.tile.openstreetmap.org/{z}/{x}/{y}.png"""" }
+    return """{"type":"raster","tiles":[$urls],"tileSize":$size,"maxzoom":$maxZoom,"attribution":"© OpenStreetMap contributors"}"""
+}
+
+/** Umrechnung der Kachelfarben; die Abstände zwischen Straße, Haus und Name sichert MapToneTest. */
+internal object MapTone {
+    const val SATURATION = -0.45
+    const val CONTRAST = 0.66
+    const val AT_BLACK = 1.0
+    const val AT_WHITE = 0.51
+}
+
+/** Darunter zeichnet OSM in großen Kacheln noch kaum Straßennamen; muss unter [FOLLOW_ZOOM] liegen. */
+internal const val NEAR_ZOOM = 16
 
 private const val GOAL_IMAGE = "ziel"
 private const val RIDER_IMAGE = "fahrer"
@@ -321,5 +347,5 @@ private const val MAP_PADDING_DP = 32
 private const val MAP_TOP_DP = 116
 private const val MAP_BOTTOM_DP = 48
 private const val SINGLE_POINT_ZOOM = 16.0
-private const val FOLLOW_ZOOM = 16.5
+internal const val FOLLOW_ZOOM = 16.5
 private const val FOLLOW_ANIMATION_MS = 800
