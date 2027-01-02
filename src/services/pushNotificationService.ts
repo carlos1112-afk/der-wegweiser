@@ -55,26 +55,13 @@ export class PushNotificationService {
     }
 
     try {
-      // Mocking a backend call to an FCM Cloud Function or Endpoint for the pipeline
-      // We will perform a fetch to simulate triggering the remote FCM function
-      const backendTriggerUrl = 'https://us-central1-der-wegweiser.cloudfunctions.net/triggerFCMBackgroundWarning';
-
       const payload = {
         title: '⚠️ Extrem schneller Akkuverlust!',
         body: `Akkustand ist rapide auf ${batteryPercent}% gefallen. ${dropRateMsg} Bitte Reichweite prüfen!`,
         batteryPercent: batteryPercent,
       };
 
-      // In a real app we'd await this, but since it's a mock we'll catch the network error gracefully
-      fetch(backendTriggerUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      }).catch(() => {
-        console.log('[PushNotificationService] FCM backend trigger mock: Cloud Function unreachable, fallback to local pipeline.');
-      });
-
-      // Still simulate the immediate visual reception on client side without a real backend response
+      // Local notification only; no remote FCM backend function is deployed for this warning.
       await LocalNotifications.schedule({
         notifications: [
           {
@@ -88,7 +75,7 @@ export class PushNotificationService {
           },
         ],
       });
-      console.log('[PushNotificationService] FCM background emergency battery warning pipeline triggered.');
+      console.log('[PushNotificationService] Local emergency battery warning scheduled.');
     } catch (error) {
       console.error('[PushNotificationService] Failed to send emergency battery warning:', error);
     }

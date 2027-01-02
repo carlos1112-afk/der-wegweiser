@@ -1,22 +1,25 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
 export function useScreenWakeLock(enabled: boolean = false) {
   const [isSupported] = useState<boolean>(
     typeof window !== 'undefined' && 'wakeLock' in navigator
   );
   const [isLocked, setIsLocked] = useState<boolean>(false);
-  const [wakeLockSentinel, setWakeLockSentinel] = useState<any>(null);
+  const wakeLockSentinelRef = useRef<any>(null);
 
   const requestWakeLock = useCallback(async () => {
     if (!isSupported) return false;
     try {
+      if (wakeLockSentinelRef.current) return true;
       const sentinel = await (navigator as any).wakeLock.request('screen');
-      setWakeLockSentinel(sentinel);
+      wakeLockSentinelRef.current = sentinel;
       setIsLocked(true);
 
       sentinel.addEventListener('release', () => {
-        setIsLocked(false);
-        setWakeLockSentinel(null);
+        if (wakeLockSentinelRef.current === sentinel) {
+          wakeLockSentinelRef.current = null;
+          setIsLocked(false);
+        }
       });
       return true;
     } catch (err) {
@@ -27,30 +30,33 @@ export function useScreenWakeLock(enabled: boolean = false) {
   }, [isSupported]);
 
   const releaseWakeLock = useCallback(async () => {
-    if (wakeLockSentinel) {
-      try {
-        await wakeLockSentinel.release();
-      } catch (e) {
-        console.warn('[WakeLock] Release error:', e);
-      }
-      setWakeLockSentinel(null);
-      setIsLocked(false);
+    const sentinel = wakeLockSentinelRef.current;
+    if (!sentinel) return;
+    wakeLockSentinelRef.current = null;
+    try {
+      await sentinel.release();
+    } catch (e) {
+      console.warn('[WakeLock] Release error:', e);
     }
-  }, [wakeLockSentinel]);
+    setIsLocked(false);
+  }, []);
 
   // Automatically acquire or release based on enabled state
   useEffect(() => {
     if (enabled) {
-      requestWakeLock();
+      void requestWakeLock();
     } else {
-      releaseWakeLock();
+      void releaseWakeLock();
     }
+    return () => {
+      void releaseWakeLock();
+    };
   }, [enabled, requestWakeLock, releaseWakeLock]);
 
   // Re-acquire lock if tab regains visibility
   useEffect(() => {
     const handleVisibilityChange = async () => {
-      if (document.visibilityState === 'visible' && enabled && !wakeLockSentinel) {
+      if (document.visibilityState === 'visible' && enabled && !wakeLockSentinelRef.current) {
         await requestWakeLock();
       }
     };
@@ -58,7 +64,7 @@ export function useScreenWakeLock(enabled: boolean = false) {
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [enabled, wakeLockSentinel, requestWakeLock]);
+  }, [enabled, requestWakeLock]);
 
   return {
     isSupported,

@@ -138,44 +138,45 @@ export class GpxImportService {
     }
 
     const pathCoordinates: [number, number][] = [];
-    const elevations: number[] = [];
+    const elevations: (number | null)[] = [];
     let totalDistanceM = 0;
     let totalElevationGainM = 0;
+    let hasElevation = false;
 
     ptElements.forEach((el) => {
-      const lat = parseFloat(el.getAttribute('lat') || '0');
-      const lon = parseFloat(el.getAttribute('lon') || '0');
+      const latRaw = el.getAttribute('lat');
+      const lonRaw = el.getAttribute('lon');
+      const lat = latRaw === null ? Number.NaN : Number(latRaw);
+      const lon = lonRaw === null ? Number.NaN : Number(lonRaw);
 
-      if (!isNaN(lat) && !isNaN(lon) && (lat !== 0 || lon !== 0)) {
-        pathCoordinates.push([lat, lon]);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+        throw new Error('Ungültige Koordinaten im GPX-Track.');
+      }
 
-        // Elevation
-        const eleNode = el.getElementsByTagName('ele')[0];
-        const ele = eleNode && eleNode.textContent ? parseFloat(eleNode.textContent) : 40;
-        elevations.push(ele);
+      pathCoordinates.push([lat, lon]);
 
-        if (pathCoordinates.length > 1) {
-          const prev = pathCoordinates[pathCoordinates.length - 2];
-          const dist = haversineDistanceM(prev[0], prev[1], lat, lon);
-          totalDistanceM += dist;
+      // Elevation is optional; never invent a default height.
+      const eleNode = el.getElementsByTagName('ele')[0];
+      const eleRaw = eleNode?.textContent?.trim();
+      const parsedEle = eleRaw ? Number(eleRaw) : Number.NaN;
+      const ele = Number.isFinite(parsedEle) ? parsedEle : null;
+      if (ele !== null) hasElevation = true;
+      elevations.push(ele);
 
-          const prevEle = elevations[elevations.length - 2];
-          if (ele > prevEle) {
-            totalElevationGainM += ele - prevEle;
-          }
+      if (pathCoordinates.length > 1) {
+        const prev = pathCoordinates[pathCoordinates.length - 2];
+        const dist = haversineDistanceM(prev[0], prev[1], lat, lon);
+        totalDistanceM += dist;
+
+        const prevEle = elevations[elevations.length - 2];
+        if (ele !== null && prevEle !== null && ele > prevEle) {
+          totalElevationGainM += ele - prevEle;
         }
       }
     });
 
     const distanceKm = +(totalDistanceM / 1000).toFixed(1);
-    const elevationGainM = Math.round(totalElevationGainM);
-    // Average E-Bike speed ~ 20 km/h
-    const estimatedTimeMin = Math.round((distanceKm / 20) * 60);
-
-    // Energy calculation: ~5.5 Wh/km + climb Wh (potential energy)
-    const baseWh = distanceKm * 5.5;
-    const climbWh = (95 * 9.81 * elevationGainM / 3600) / 0.78;
-    const estimatedBatteryConsumptionWh = Math.round(baseWh + climbWh);
+    const elevationGainM = hasElevation ? Math.round(totalElevationGainM) : null;
 
     const waypoints: Waypoint[] = [];
     if (pathCoordinates.length > 0) {
@@ -197,21 +198,21 @@ export class GpxImportService {
       });
     }
 
+    const summary = elevationGainM !== null
+      ? `GPX-Track • ${distanceKm} km • ${elevationGainM} m Höhenmeter`
+      : `GPX-Track • ${distanceKm} km`;
+
     return {
       id: `imported-gpx-${Date.now()}`,
       title,
-      summary: `Komoot/Strava GPX-Track • ${distanceKm} km • ${elevationGainM}m Höhenunterschied`,
-      aiStory: `Importierte E-Bike Tour mit ${pathCoordinates.length} Trackpunkten. Errechneter Energiebedarf: ca. ${estimatedBatteryConsumptionWh} Wh.`,
+      summary,
+      aiStory: `Importierte E-Bike Tour mit ${pathCoordinates.length} Trackpunkten.`,
       distanceKm,
       elevationGainM,
-      estimatedTimeMin,
-      estimatedBatteryConsumptionWh,
-      isBatterySafe: estimatedBatteryConsumptionWh < 500,
-      surfaceBreakdown: {
-        asphaltPercent: 70,
-        gravelPercent: 20,
-        unpavedPercent: 10,
-      },
+      estimatedTimeMin: null,
+      estimatedBatteryConsumptionWh: null,
+      isBatterySafe: null,
+      surfaceBreakdown: null,
       waypoints,
       pathCoordinates,
       chargingStopsOnRoute: [],

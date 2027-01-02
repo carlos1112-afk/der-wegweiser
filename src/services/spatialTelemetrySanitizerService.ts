@@ -101,7 +101,7 @@ export class SpatialTelemetrySanitizerService {
     // 1. Steigungen aus dem Summenanstieg ableiten
     const totalDistMeters = Math.max(distanceKm * 1000, 100);
     const avgSlope = Number(((elevationGainM / totalDistMeters) * 100).toFixed(1));
-    const whPerKm = distanceKm > 0 ? Number((energyWhUsed / distanceKm).toFixed(1)) : 12.0;
+    const whPerKm = distanceKm > 0 && energyWhUsed > 0 ? Number((energyWhUsed / distanceKm).toFixed(1)) : 0;
 
     const sanitizedCoordinates = this.quantizeTrack(trackCoordinates);
     if (sanitizedCoordinates.length < 2) {
@@ -122,7 +122,7 @@ export class SpatialTelemetrySanitizerService {
       elevationGainM: Math.round(elevationGainM),
       avgSlopePercent: avgSlope,
       energyBenchmarkWhPerKm: whPerKm,
-      surfaceEstimated: avgSlope > 10 ? 'gravel/trail' : 'asphalt/paved',
+      surfaceEstimated: 'unknown',
       totalDistanceKm: Number(distanceKm.toFixed(2)),
       recordDate,
     };

@@ -24,8 +24,8 @@ export class WeatherService {
     lng: number,
     fetchFn: typeof fetch = typeof globalThis !== 'undefined' ? globalThis.fetch : fetch
   ): Promise<WeatherData> {
-    if (!ConsentService.allowsAnalytics && !ConsentService.hasValidConsent()) {
-      throw new Error('Einwilligung zur Standortverarbeitung liegt nicht vor (Art. 6/7 DSGVO).');
+    if (!ConsentService.allowsAnalytics) {
+      throw new Error('Einwilligung zur Wetterabfrage (Kategorie Analyse) liegt nicht vor (Art. 6/7 DSGVO).');
     }
     const customEndpoint = typeof (globalThis as any).process !== 'undefined' && (globalThis as any).process.env
       ? (globalThis as any).process.env.VITE_WEATHER_PROVIDER_URL

@@ -63,7 +63,7 @@ describe('aiProxy: Konfiguration', () => {
     expect(cfg.region).toBe('europe-west3');
     expect(cfg.maxInstances).toBe(10);
     expect(cfg.timeoutSeconds).toBe(30);
-    expect(cfg.cors).toEqual(['https://der-wegweiser.web.app', 'http://localhost:5173']);
+    expect(cfg.cors).toEqual(['https://der-wegweiser.web.app', 'http://localhost:5173', 'https://localhost', 'capacitor://localhost']);
   });
 });
 

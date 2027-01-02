@@ -223,8 +223,7 @@ describe('OfflineMapService', () => {
   it('handles malformed localStorage data in getDownloadedRegions', async () => {
     localStorageStore['der_wegweiser_offline_regions'] = 'invalid-json';
     const regions = await OfflineMapService.getDownloadedRegions();
-    expect(regions.length).toBeGreaterThan(0); // returns defaults
-    expect(regions[0].name).toBe('Berlin Zentrum & Badesee');
+    expect(regions).toEqual([]); // no fabricated default regions
   });
 
   it('deletes an offline region successfully', async () => {

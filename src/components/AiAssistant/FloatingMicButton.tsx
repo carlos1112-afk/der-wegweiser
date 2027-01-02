@@ -79,7 +79,9 @@ export const FloatingMicButton: React.FC<FloatingMicButtonProps> = ({
 
   const processVoiceCommand = (cmd: string) => {
     if (cmd.includes('akku') || cmd.includes('reichweite') || cmd.includes('batterie')) {
-      const msg = `Dein Akku ist zu ${telemetry.batteryPercent} Prozent geladen. Motorleistung beträgt aktuell ${telemetry.motorPowerWatts || 0} Watt.`;
+      const batteryText = telemetry.batteryPercent !== null ? `${telemetry.batteryPercent} Prozent` : 'unbekannt';
+      const motorText = telemetry.motorPowerWatts !== undefined ? `${telemetry.motorPowerWatts} Watt` : 'unbekannt';
+      const msg = `Dein Akku ist zu ${batteryText} geladen. Motorleistung beträgt aktuell ${motorText}.`;
       setLastResponse(msg);
       VoiceGuidanceService.speak(msg);
     } else if (cmd.includes('lade') || cmd.includes('station') || cmd.includes('stecker')) {

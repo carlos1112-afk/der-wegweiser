@@ -91,7 +91,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) =
               Vielen Dank für deine Registrierung!
             </h4>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', lineHeight: '1.5', marginBottom: '20px' }}>
-              Unser Team prüft deinen Standort <strong>"{businessName}"</strong> innerhalb von 24 Stunden und schaltet deinen verifizierten Lade-Pin auf der Karte frei.
+              Deine Anfrage für <strong>"{businessName}"</strong> wurde gespeichert. Eine Freischaltung auf der Karte ist nicht automatisch zugesagt.
             </p>
             <button className="btn-cyberpunk btn-gold" onClick={onClose} style={{ padding: '10px 24px' }}>
               Zurück zur App

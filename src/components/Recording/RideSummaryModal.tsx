@@ -35,8 +35,13 @@ export const RideSummaryModal: React.FC<RideSummaryModalProps> = ({
   const handleShare = async () => {
     SoundFxService.playClick();
     const file = new File([summary.gpxXmlString], `wegweiser_tour_${Math.round(summary.distanceKm)}km.gpx`, { type: 'application/gpx+xml' });
-    if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'Meine aufgezeichnete Tour' });
-    else handleDownload();
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'Meine aufgezeichnete Tour' });
+      } catch {
+        // User canceled the share sheet; nothing to do.
+      }
+    } else handleDownload();
   };
 
   const handleFinish = async () => {
@@ -187,7 +192,7 @@ export const RideSummaryModal: React.FC<RideSummaryModalProps> = ({
           <div className="glass-panel" style={{ padding: '12px', textAlign: 'center', borderRadius: '12px' }}>
             <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Akku-Energie</div>
             <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#ffb700' }}>
-              ~{summary.energyWhUsed} Wh
+              {summary.energyWhUsed > 0 ? `~${summary.energyWhUsed} Wh` : 'unbekannt'}
             </div>
           </div>
 

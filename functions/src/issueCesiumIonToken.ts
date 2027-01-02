@@ -7,7 +7,7 @@ const cesiumIonToken = defineSecret("CESIUM_ION_TOKEN");
 export const issueCesiumIonToken = onCall({
   region: "europe-west3",
   secrets: [cesiumIonToken],
-  cors: ["https://der-wegweiser.web.app", "http://localhost:5173"]
+  cors: ["https://der-wegweiser.web.app", "http://localhost:5173", "https://localhost", "capacitor://localhost"]
 }, async (request) => {
   const { auth, app } = request;
 

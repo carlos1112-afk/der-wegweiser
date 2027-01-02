@@ -74,6 +74,7 @@ function calculateSpeed(revs: number, time: number): number {
 }
 
 export function parsePowerMeasurement(value: DataView): Partial<LiveBikeTelemetry> {
+  if (value.byteLength < 4) return {};
   const flags = value.getUint16(0, true);
   const riderPowerWatts = value.getInt16(2, true);
 
@@ -87,14 +88,14 @@ export function parsePowerMeasurement(value: DataView): Partial<LiveBikeTelemetr
   // Bit 2: Accumulated Torque Present
   if (flags & 0x04) offset += 2;
   // Bit 4: Wheel Revolution Data Present
-  if (flags & 0x10) {
+  if ((flags & 0x10) && offset + 6 <= value.byteLength) {
     const wheelRevs = value.getUint32(offset, true);
     const wheelTime = value.getUint16(offset + 4, true);
     result.speedKmH = calculateSpeed(wheelRevs, wheelTime);
     offset += 6;
   }
   // Bit 5: Crank Revolution Data Present
-  if (flags & 0x20) {
+  if ((flags & 0x20) && offset + 4 <= value.byteLength) {
     const crankRevs = value.getUint16(offset, true);
     const crankTime = value.getUint16(offset + 2, true);
     result.cadenceRpm = calculateCadence(crankRevs, crankTime);
@@ -104,19 +105,20 @@ export function parsePowerMeasurement(value: DataView): Partial<LiveBikeTelemetr
 }
 
 export function parseCscMeasurement(value: DataView): Partial<LiveBikeTelemetry> {
+  if (value.byteLength < 1) return {};
   const flags = value.getUint8(0);
   const result: Partial<LiveBikeTelemetry> = {};
   let offset = 1;
 
   // Bit 0: Wheel Revolution Data Present
-  if (flags & 0x01) {
+  if ((flags & 0x01) && offset + 6 <= value.byteLength) {
     const wheelRevs = value.getUint32(offset, true);
     const wheelTime = value.getUint16(offset + 4, true);
     result.speedKmH = calculateSpeed(wheelRevs, wheelTime);
     offset += 6;
   }
   // Bit 1: Crank Revolution Data Present
-  if (flags & 0x02) {
+  if ((flags & 0x02) && offset + 4 <= value.byteLength) {
     const crankRevs = value.getUint16(offset, true);
     const crankTime = value.getUint16(offset + 2, true);
     result.cadenceRpm = calculateCadence(crankRevs, crankTime);
@@ -126,6 +128,7 @@ export function parseCscMeasurement(value: DataView): Partial<LiveBikeTelemetry>
 }
 
 export function parseBatteryLevel(value: DataView): Partial<LiveBikeTelemetry> {
+  if (value.byteLength < 1) return {};
   return {
     batteryPercent: value.getUint8(0),
     batteryKnown: true,

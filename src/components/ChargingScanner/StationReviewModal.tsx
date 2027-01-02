@@ -146,7 +146,7 @@ export const StationReviewModal: React.FC<StationReviewModalProps> = ({
               Meldung eingegangen
             </h4>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '18px' }}>
-              Vielen Dank. Unsere Moderation prüft diesen Eintrag innerhalb von 24 Stunden.
+              Vielen Dank. Deine Meldung wurde gespeichert und wird geprüft.
             </p>
             <button className="btn-cyberpunk btn-gold" onClick={onClose} style={{ padding: '10px 24px' }}>
               Schließen

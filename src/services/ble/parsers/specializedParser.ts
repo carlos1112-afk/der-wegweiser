@@ -26,6 +26,7 @@ const ASSIST_MODE_MAP: Record<number, SpecializedAssistMode> = {
 };
 
 export function parseSpecializedTelemetry(value: DataView): Partial<LiveBikeTelemetry> {
+  if (value.byteLength < 6) return {};
   // Specialized Protocol Revision 3 Byte Layout
   const batteryPercent = value.getUint8(0);
   const speedRaw = value.getUint16(1, true);

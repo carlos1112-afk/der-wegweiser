@@ -7,7 +7,7 @@ const googleMapsApiKey = defineSecret("GOOGLE_MAPS_API_KEY");
 export const issueGoogleMapsKey = onCall({
   region: "europe-west3",
   secrets: [googleMapsApiKey],
-  cors: ["https://der-wegweiser.web.app", "http://localhost:5173"]
+  cors: ["https://der-wegweiser.web.app", "http://localhost:5173", "https://localhost", "capacitor://localhost"]
 }, async (request) => {
   const { auth, app } = request;
 

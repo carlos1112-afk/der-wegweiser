@@ -30,6 +30,7 @@ interface AnalyticsModalProps {
   isOpen: boolean;
   onClose: () => void;
   currentRoute?: Route | null;
+  tokenBalance?: number;
   onOpenRoute?: (route: Route) => void;
 }
 
@@ -41,7 +42,7 @@ interface TokenHistoryItem {
   type: 'earn' | 'spend';
 }
 
-export const AnalyticsModal: React.FC<AnalyticsModalProps> = ({ isOpen, onClose, currentRoute, onOpenRoute }) => {
+export const AnalyticsModal: React.FC<AnalyticsModalProps> = ({ isOpen, onClose, currentRoute, tokenBalance = 0, onOpenRoute }) => {
   const [activeTab, setActiveTab] = useState<'overview' | 'routes' | 'tokens' | 'offline'>('routes');
   const [rideHistory, setRideHistory] = useState<ArchivedRide[]>([]);
   const [archiveError, setArchiveError] = useState<string | null>(null);
@@ -52,7 +53,7 @@ export const AnalyticsModal: React.FC<AnalyticsModalProps> = ({ isOpen, onClose,
   // Download Offline Region State
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState(0);
-  const [selectedRegionName, setSelectedRegionName] = useState('Berlin & Brandenburg Badesee-Zone');
+  const [selectedRegionName, setSelectedRegionName] = useState('Berlin & Brandenburg (fester Ausschnitt)');
 
   // No fabricated token history: only real repository data may be displayed.
   const [tokenHistory] = useState<TokenHistoryItem[]>([]);
@@ -346,28 +347,13 @@ export const AnalyticsModal: React.FC<AnalyticsModalProps> = ({ isOpen, onClose,
                     <Zap size={16} className="glow-text-gold" /> Token Guthaben
                   </div>
                   <div style={{ fontSize: '1.5rem', fontWeight: 'bold' }} className="glow-text-gold">
-                    🪙 {totalTokensEarned}
+                    🪙 {tokenBalance}
                   </div>
                 </div>
 
-                <div
-                  style={{
-                    padding: '16px',
-                    borderRadius: '12px',
-                    backgroundColor: 'rgba(36, 36, 36, 0.7)',
-                    border: '1px solid var(--border-glass)',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-muted)', fontSize: '0.8rem', marginBottom: '6px' }}>
-                    <Sparkles size={16} style={{ color: '#b026ff' }} /> Akkuschonung
-                  </div>
-                  <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#b026ff' }}>
-                    +28% Reichweite
-                  </div>
-                </div>
               </div>
 
-              {/* Eco tip banner */}
+              {/* General eco tip without fabricated personal savings */}
               <div
                 style={{
                   padding: '14px 18px',
@@ -379,7 +365,7 @@ export const AnalyticsModal: React.FC<AnalyticsModalProps> = ({ isOpen, onClose,
                   color: 'var(--text-primary)',
                 }}
               >
-                💡 <strong>KI-Effizienz Tipp:</strong> Durch die Bevorzugung flacher Asphaltwege in deiner &quot;Heute-Tour&quot; konntest du den Akkuverbrauch um durchschnittlich 18 Wh/km reduzieren.
+                💡 <strong>Effizienz-Tipp:</strong> Flache Asphaltwege und eine gleichmäßige Trittfrequenz senken den Akkuverbrauch.
               </div>
             </div>
           )}
@@ -396,9 +382,15 @@ export const AnalyticsModal: React.FC<AnalyticsModalProps> = ({ isOpen, onClose,
                   Erreichte Token-Aktivitäten & Belohnungen:
                 </span>
                 <span className="glow-text-gold" style={{ fontWeight: 'bold' }}>
-                  Aktiv guthaben: 🪙 {totalTokensEarned} Tokens
+                  Aktuelles Guthaben: 🪙 {tokenBalance} Tokens
                 </span>
               </div>
+
+              {tokenHistory.length === 0 && (
+                <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+                  Keine Token-Belegdaten lokal verfügbar.
+                </div>
+              )}
 
               {tokenHistory.map((item) => (
                 <div
@@ -456,7 +448,7 @@ export const AnalyticsModal: React.FC<AnalyticsModalProps> = ({ isOpen, onClose,
                     type="text"
                     value={selectedRegionName}
                     onChange={(e) => setSelectedRegionName(e.target.value)}
-                    placeholder="Name der Region (z.B. Potsdam Seenland)"
+                    placeholder="Name der Region (fester Ausschnitt Berlin/Brandenburg)"
                     style={{
                       flex: 1,
                       minWidth: '220px',

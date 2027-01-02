@@ -50,10 +50,8 @@ export class GpxExportService {
     if (route.waypoints && route.waypoints.length > 0) {
       route.waypoints.forEach((wpt, index) => {
         xml += `  <wpt lat="${wpt.lat}" lon="${wpt.lng}">\n`;
-        if (wpt.elevation !== undefined) {
+        if (typeof wpt.elevation === 'number' && Number.isFinite(wpt.elevation)) {
           xml += `    <ele>${wpt.elevation}</ele>\n`;
-        } else {
-          xml += `    <ele>35</ele>\n`;
         }
         xml += `    <name>${escapeXml(wpt.name || `Waypoint ${index + 1}`)}</name>\n`;
         if (wpt.description) {
@@ -73,7 +71,7 @@ export class GpxExportService {
       route.chargingStopsOnRoute.forEach((cs) => {
         xml += `  <wpt lat="${cs.lat}" lon="${cs.lng}">\n`;
         xml += `    <name>⚡ ${escapeXml(cs.name)}</name>\n`;
-        xml += `    <desc>E-Bike Ladesäule (${cs.plugType}, ${cs.openingHours})</desc>\n`;
+        xml += `    <desc>E-Bike Ladesäule (${escapeXml(`${cs.plugType}, ${cs.openingHours}`)})</desc>\n`;
         xml += `    <sym>charging_station</sym>\n`;
         xml += `  </wpt>\n`;
       });
@@ -82,22 +80,15 @@ export class GpxExportService {
     // Track
     xml += `  <trk>\n`;
     xml += `    <name>${escapeXml(title)}</name>\n`;
-    xml += `    <desc>${escapeXml(summary)} - Distanz: ${route.distanceKm} km, Höhenmeter: ${route.elevationGainM} hm</desc>\n`;
+    const descParts = [escapeXml(summary)];
+    if (typeof route.distanceKm === 'number' && Number.isFinite(route.distanceKm)) descParts.push(`Distanz: ${route.distanceKm} km`);
+    if (typeof route.elevationGainM === 'number' && Number.isFinite(route.elevationGainM)) descParts.push(`Höhenmeter: ${route.elevationGainM} hm`);
+    xml += `    <desc>${descParts.join(' - ')}</desc>\n`;
     xml += `    <trkseg>\n`;
 
-    // Calculate elevation profile curve for trackpoints
-    const totalPoints = Math.max(1, route.pathCoordinates.length);
-    const elevationGainM = route.elevationGainM || 25;
-    const baseElevation = 35; // meters above sea level
-
-    route.pathCoordinates.forEach(([lat, lng], idx) => {
-      // Create realistic undulating elevation profile along coordinates
-      const progress = idx / totalPoints;
-      const elevationCurve = Math.sin(progress * Math.PI) * elevationGainM;
-      const elevation = Math.round(baseElevation + elevationCurve);
-
+    // Only coordinates are known here; no fabricated elevation curve is written.
+    route.pathCoordinates.forEach(([lat, lng]) => {
       xml += `      <trkpt lat="${lat}" lon="${lng}">\n`;
-      xml += `        <ele>${elevation}</ele>\n`;
       xml += `      </trkpt>\n`;
     });
 

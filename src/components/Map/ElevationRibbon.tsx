@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Mountain, TrendingUp, ChevronDown, ChevronUp, Zap, Battery } from 'lucide-react';
 import type { Route, LiveBikeTelemetry } from '../../types/navigation';
 import { ElevationService } from '../../services/elevationService';
@@ -23,71 +23,97 @@ export const ElevationRibbon: React.FC<ElevationRibbonProps> = ({
   const [currentElevation, setCurrentElevation] = useState<number | null>(null);
   const [maxElevation, setMaxElevation] = useState<number | null>(null);
   const [currentSlope, setCurrentSlope] = useState<number | null>(null);
+  const lastFreeRideFetchRef = useRef<{ key: string; at: number }>({ key: '', at: 0 });
 
-  // Load elevation data for planned route or live GPS location
+  // Load elevation data for the planned route only when the route changes.
   useEffect(() => {
     let isMounted = true;
+    setElevationProfile([]);
+    setMaxElevation(null);
+    setCurrentElevation(null);
+    setCurrentSlope(null);
 
-    const loadElevation = async () => {
-      if (currentRoute && currentRoute.pathCoordinates && currentRoute.pathCoordinates.length >= 2) {
-        // Sample 25 points along planned route
-        const coords = currentRoute.pathCoordinates;
-        const step = Math.max(1, Math.floor(coords.length / 25));
-        const sampledCoords: [number, number][] = [];
-        for (let i = 0; i < coords.length; i += step) {
-          sampledCoords.push(coords[i]);
+    if (!currentRoute || !currentRoute.pathCoordinates || currentRoute.pathCoordinates.length < 2) {
+      return () => { isMounted = false; };
+    }
+
+    const loadRouteElevation = async () => {
+      const coords = currentRoute.pathCoordinates;
+      const step = Math.max(1, Math.floor(coords.length / 25));
+      const sampledCoords: [number, number][] = [];
+      for (let i = 0; i < coords.length; i += step) {
+        sampledCoords.push(coords[i]);
+      }
+      if (sampledCoords[sampledCoords.length - 1] !== coords[coords.length - 1]) {
+        sampledCoords.push(coords[coords.length - 1]);
+      }
+
+      try {
+        const rawElevations: number[] = await ElevationService.getElevations(sampledCoords);
+        if (!isMounted) return;
+
+        const totalDist = currentRoute.distanceKm;
+        const stepDist = totalDist / Math.max(1, rawElevations.length - 1);
+
+        let maxElev = 0;
+        const profile = rawElevations.map((elev: number, idx: number) => {
+          if (elev > maxElev) maxElev = elev;
+          const prevElev = idx > 0 ? rawElevations[idx - 1] : elev;
+          const distDeltaM = stepDist * 1000;
+          const slope = distDeltaM > 0 ? +(((elev - prevElev) / distDeltaM) * 100).toFixed(1) : 0;
+          return {
+            distanceKm: +(idx * stepDist).toFixed(1),
+            elevationM: Math.round(elev),
+            slopePercent: slope,
+          };
+        });
+
+        setElevationProfile(profile);
+        setMaxElevation(profile.length > 0 ? Math.round(maxElev) : null);
+        if (profile.length > 0) {
+          setCurrentElevation(profile[0].elevationM);
+          setCurrentSlope(profile[0].slopePercent);
         }
-        if (sampledCoords[sampledCoords.length - 1] !== coords[coords.length - 1]) {
-          sampledCoords.push(coords[coords.length - 1]);
-        }
-
-        try {
-          const rawElevations: number[] = await ElevationService.getElevations(sampledCoords);
-          if (!isMounted) return;
-
-          const totalDist = currentRoute.distanceKm;
-          const stepDist = totalDist / Math.max(1, rawElevations.length - 1);
-
-          let maxElev = 0;
-          const profile = rawElevations.map((elev: number, idx: number) => {
-            if (elev > maxElev) maxElev = elev;
-            const prevElev = idx > 0 ? rawElevations[idx - 1] : elev;
-            const distDeltaM = stepDist * 1000;
-            const slope = distDeltaM > 0 ? +(((elev - prevElev) / distDeltaM) * 100).toFixed(1) : 0;
-            return {
-              distanceKm: +(idx * stepDist).toFixed(1),
-              elevationM: Math.round(elev),
-              slopePercent: slope,
-            };
-          });
-
-          setElevationProfile(profile);
-          setMaxElevation(Math.max(Math.round(maxElev), currentRoute.elevationGainM || 100));
-          if (profile.length > 0) {
-            setCurrentElevation(profile[0].elevationM);
-            setCurrentSlope(profile[0].slopePercent);
-          }
-        } catch (err) {
-          console.warn('[ElevationRibbon] Route elevation error:', err);
-        }
-      } else if (userLocation.lat && userLocation.lng) {
-        // Free-riding mode: fetch single point terrain elevation
-        try {
-          const singleElev = await ElevationService.getElevations([[userLocation.lat, userLocation.lng]]);
-          if (!isMounted) return;
-
-          if (singleElev && singleElev.length > 0) {
-            const altM = Math.round(singleElev[0]);
-            setCurrentElevation(altM);
-            setMaxElevation((prev) => Math.max(prev ?? 0, altM));
-          }
-        } catch {
-          // Fallback static altitude indicator
-        }
+      } catch (err) {
+        console.warn('[ElevationRibbon] Route elevation error:', err);
       }
     };
 
-    loadElevation();
+    void loadRouteElevation();
+    return () => {
+      isMounted = false;
+    };
+  }, [currentRoute]);
+
+  // Free-riding mode: fetch single-point elevation, throttled and without refetching on every GPS tick.
+  useEffect(() => {
+    if (currentRoute && currentRoute.pathCoordinates && currentRoute.pathCoordinates.length >= 2) return;
+    if (!Number.isFinite(userLocation.lat) || !Number.isFinite(userLocation.lng)) return;
+
+    const now = Date.now();
+    const key = `${userLocation.lat.toFixed(3)},${userLocation.lng.toFixed(3)}`;
+    const previous = lastFreeRideFetchRef.current;
+    if (now - previous.at < 30000) return;
+    if (previous.key === key) return;
+    lastFreeRideFetchRef.current = { key, at: now };
+
+    let isMounted = true;
+    const loadPointElevation = async () => {
+      try {
+        const singleElev = await ElevationService.getElevations([[userLocation.lat, userLocation.lng]]);
+        if (!isMounted) return;
+        if (singleElev && singleElev.length > 0 && Number.isFinite(singleElev[0])) {
+          const altM = Math.round(singleElev[0]);
+          setCurrentElevation(altM);
+          setMaxElevation((prev) => (prev === null ? altM : Math.max(prev, altM)));
+          setCurrentSlope(null);
+        }
+      } catch {
+        // Keep previous value or "--- m"; no fabricated fallback.
+      }
+    };
+
+    void loadPointElevation();
     return () => {
       isMounted = false;
     };

@@ -23,7 +23,7 @@ let isInitialized = false;
 export const AdMobService = {
   initialize: async () => {
     if (isInitialized) return;
-    if (!ConsentService.hasValidConsent()) {
+    if (!ConsentService.allowsPersonalizedAds) {
       return;
     }
 
@@ -39,7 +39,7 @@ export const AdMobService = {
   },
 
   showBanner: async (adId: string = TEST_BANNER_ID) => {
-    if (!ConsentService.hasValidConsent()) return;
+    if (!ConsentService.allowsPersonalizedAds) return;
 
     try {
       const plugin = await import(/* @vite-ignore */ '@capacitor-community/admob' as any).catch(() => null);
@@ -71,7 +71,7 @@ export const AdMobService = {
   },
 
   showInterstitial: async (adId: string = TEST_INTERSTITIAL_ID) => {
-    if (!ConsentService.hasValidConsent()) return;
+    if (!ConsentService.allowsPersonalizedAds) return;
 
     try {
       const plugin = await import(/* @vite-ignore */ '@capacitor-community/admob' as any).catch(() => null);
@@ -87,7 +87,7 @@ export const AdMobService = {
   },
 
   showRewardVideo: async (adId: string = TEST_REWARDED_ID, onReward: () => void): Promise<boolean> => {
-    if (!ConsentService.hasValidConsent()) return false;
+    if (!ConsentService.allowsPersonalizedAds) return false;
 
     try {
       const plugin = await import(/* @vite-ignore */ '@capacitor-community/admob' as any).catch(() => null);

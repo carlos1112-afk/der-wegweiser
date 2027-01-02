@@ -147,15 +147,13 @@ export class OfflineMapService {
     onProgress: (percent: number) => void,
     signal?: AbortSignal
   ): Promise<boolean> {
-    if (tileUrls.length === 0) {
-      onProgress(100);
-      return true;
-    }
+    if (tileUrls.length === 0) return false;
     if (tileUrls.length > MAX_TILE_REQUESTS || signal?.aborted) return false;
-    if (typeof window === 'undefined' || !('caches' in window)) return true;
+    if (typeof window === 'undefined' || !('caches' in window)) return false;
 
     const cache = await caches.open(TILE_CACHE_NAME);
     let completed = 0;
+    let succeeded = 0;
     let totalBytes = 0;
     const totalTiles = tileUrls.length;
     onProgress(0);
@@ -171,7 +169,8 @@ export class OfflineMapService {
           if (response.ok) {
             const blob = await response.clone().blob();
             if (!cached && totalBytes + blob.size <= MAX_STORAGE_BYTES) await cache.put(url, response);
-            totalBytes = Math.min(MAX_STORAGE_BYTES, totalBytes + blob.size);
+            totalBytes += blob.size;
+            succeeded++;
           }
         } catch {
           // Silently ignore single tile network failures and cancellation.
@@ -182,14 +181,16 @@ export class OfflineMapService {
       }));
     }
 
-    const estimatedSizeMb = totalBytes > 0
-      ? parseFloat((totalBytes / (1024 * 1024)).toFixed(2))
-      : parseFloat((totalTiles * 0.022).toFixed(2));
+    if (succeeded === 0 || totalBytes === 0) {
+      onProgress(100);
+      return false;
+    }
+    const sizeMb = parseFloat((totalBytes / (1024 * 1024)).toFixed(2));
     const currentRegions = await this.getDownloadedRegions();
     const existingIndex = currentRegions.findIndex((r) => r.name.toLowerCase() === regionName.toLowerCase());
     const newRegion: DownloadedRegionInfo = {
       name: regionName,
-      sizeMb: Math.max(0.5, estimatedSizeMb),
+      sizeMb,
       date: new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }),
       tileCount: totalTiles,
     };
@@ -211,12 +212,7 @@ export class OfflineMapService {
       console.warn('[OfflineMapService] Could not parse stored offline regions:', e);
     }
 
-    const defaultRegions: DownloadedRegionInfo[] = [
-      { name: 'Berlin Zentrum & Badesee', sizeMb: 14.8, date: '28.07.2026', tileCount: 680 },
-      { name: 'Potsdam & Havelland Loop', sizeMb: 22.4, date: '30.07.2026', tileCount: 940 },
-    ];
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultRegions));
-    return defaultRegions;
+    return [];
   }
 
   public static async deleteOfflineRegion(regionName: string): Promise<boolean> {

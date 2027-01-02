@@ -1,4 +1,3 @@
-import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Capacitor } from '@capacitor/core';
 import { ConsentService } from '../consentService';
 import { BleClient } from '@capacitor-community/bluetooth-le';
@@ -208,21 +207,7 @@ export class BleManager {
     // 7. Bafang CAN-over-BLE Service
     try {
       await BleClient.startNotifications(deviceId, BAFANG_UART_SERVICE_UUID, BAFANG_TX_CHAR, (value) => {
-        const parsed = parseBafangPacket(value);
-        this.updateState({ ...parsed, manufacturer: 'bafang' });
-
-        try {
-          if (!ConsentService.hasValidConsent()) return;
-          const rawStr = Array.from(new Uint8Array(value.buffer, value.byteOffset, value.byteLength))
-            .map(b => b.toString(16).padStart(2, '0')).join(' ');
-          const logLine = `[${new Date().toISOString()}] RAW: ${rawStr} | PARSED: ${JSON.stringify(parsed)}\n`;
-          Filesystem.appendFile({
-            path: 'bafang_testfahrt.txt',
-            data: logLine,
-            directory: Directory.Documents,
-            encoding: Encoding.UTF8
-          }).catch(() => {});
-        } catch (e) {}
+        this.updateState({ ...parseBafangPacket(value), manufacturer: 'bafang' });
       });
     } catch {
       // Optional
@@ -448,20 +433,7 @@ export class BleManager {
       bafangChar.addEventListener('characteristicvaluechanged', (e: Event) => {
         const target = e.target as BluetoothRemoteGATTCharacteristic;
         if (target.value) {
-          const parsed = parseBafangPacket(target.value);
-          this.updateState({ ...parsed, manufacturer: 'bafang' });
-
-          try {
-            if (!ConsentService.hasValidConsent()) return;
-            const rawStr = Array.from(new Uint8Array(target.value.buffer)).map(b => b.toString(16).padStart(2, '0')).join(' ');
-            const logLine = `[${new Date().toISOString()}] RAW: ${rawStr} | PARSED: ${JSON.stringify(parsed)}\n`;
-            Filesystem.appendFile({
-              path: 'bafang_testfahrt.txt',
-              data: logLine,
-              directory: Directory.Documents,
-              encoding: Encoding.UTF8
-            }).catch(() => {});
-          } catch(e) {}
+          this.updateState({ ...parseBafangPacket(target.value), manufacturer: 'bafang' });
         }
       });
     } catch {

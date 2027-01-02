@@ -53,7 +53,7 @@ function parseRequest(data: unknown): ParsedAiRequest {
 
 export const aiProxy = onCall({
   region: LOCATION,
-  cors: ["https://der-wegweiser.web.app", "http://localhost:5173"],
+  cors: ["https://der-wegweiser.web.app", "http://localhost:5173", "https://localhost", "capacitor://localhost"],
   timeoutSeconds: 30,
   maxInstances: 10,
 }, async (request) => {

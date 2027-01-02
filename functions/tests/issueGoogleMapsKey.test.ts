@@ -268,7 +268,7 @@ describe('issueGoogleMapsKey', () => {
     const config = (issueGoogleMapsKey as any).__config;
     expect(config.region).toBe('europe-west3');
     expect(config.secrets).toEqual([{ value: expect.any(Function) }]);
-    expect(config.cors).toEqual(["https://der-wegweiser.web.app", "http://localhost:5173"]);
+    expect(config.cors).toEqual(["https://der-wegweiser.web.app", "http://localhost:5173", "https://localhost", "capacitor://localhost"]);
   });
 
   // --- Tests targeting surviving mutants ---

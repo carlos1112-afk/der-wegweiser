@@ -24,7 +24,7 @@ export const WeatherHUD: React.FC<WeatherHUDProps> = ({ userLocation }) => {
     fetchWeather();
     const interval = setInterval(fetchWeather, 300000); // refresh every 5 min
     return () => clearInterval(interval);
-  }, [userLocation]);
+  }, [userLocation.lat, userLocation.lng]);
 
   if (!weather) return null;
 

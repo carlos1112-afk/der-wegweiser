@@ -6,7 +6,7 @@ import { AiAssistantService } from '../../services/aiAssistantService';
 import { UserIdentity } from '../../services/userIdentity';
 
 interface ScannerModalProps {
-  userLocation: { lat: number; lng: number };
+  userLocation: { lat: number; lng: number; observedAt?: number | null };
   onStationAdded: (station: Omit<ChargingStation, 'id' | 'createdAt'>) => void;
   onClose: () => void;
 }
@@ -21,6 +21,7 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({ userLocation, onStat
   const [hasWc, setHasWc] = useState(false);
   const [photoCaptured, setPhotoCaptured] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState(false);
+  const [scanNotice, setScanNotice] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'submitting' | 'confirmed' | 'local' | 'rejected'>('idle');
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -57,11 +58,12 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({ userLocation, onStat
       setPhotoCaptured(base64);
 
       try {
-        // Run real Gemini Vision analysis on user's actual photograph!
+        setScanNotice(null);
         const result = await AiAssistantService.analyzeChargingStationPhoto(base64);
         setPlugType(result.plugType);
       } catch (error) {
         console.error('Gemini Vision Analysis failed:', error);
+        setScanNotice('Automatische Foto-Erkennung ist derzeit nicht verfügbar. Bitte den Steckertyp manuell wählen.');
       } finally {
         setIsScanning(false);
       }
@@ -75,8 +77,8 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({ userLocation, onStat
       setSubmitError('Bitte gib einen Namen für die Ladesäule ein.');
       return;
     }
-    if (typeof userLocation.lat !== 'number' || typeof userLocation.lng !== 'number' || isNaN(userLocation.lat) || isNaN(userLocation.lng)) {
-      setSubmitError('Kein gültiger Standort für die Ladesäule vorhanden.');
+    if (typeof userLocation.lat !== 'number' || typeof userLocation.lng !== 'number' || isNaN(userLocation.lat) || isNaN(userLocation.lng) || userLocation.observedAt === null) {
+      setSubmitError('Kein aktueller GPS-Standort für die Ladesäule vorhanden. Bitte Standortfreigabe prüfen.');
       return;
     }
     if (isSubmitting) return;
@@ -97,7 +99,7 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({ userLocation, onStat
       plugType,
       isWeatherproof,
       isFree,
-      openingHours: openingHoursInput.trim() || '24/7',
+      openingHours: openingHoursInput.trim() || 'unbekannt',
       nearbyAmenities: amenities,
       verifiedByCount: 1,
       createdByUserId: UserIdentity.getUserId(),
@@ -105,9 +107,7 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({ userLocation, onStat
       syncStatus: 'pending',
     };
 
-    if (photoCaptured) {
-      stationPayload.photoUrl = photoCaptured;
-    }
+    // Das Foto dient nur der lokalen Vorschau; Base64-Daten werden nicht in das Firestore-Dokument geschrieben.
 
     try {
       const result = await onStationAdded(stationPayload) as unknown as ChargingStation | void;
@@ -283,10 +283,16 @@ export const ScannerModal: React.FC<ScannerModalProps> = ({ userLocation, onStat
                 </div>
               </div>
 
+              {scanNotice && (
+                <div role="status" style={{ padding: '8px 12px', borderRadius: '8px', backgroundColor: 'rgba(255, 183, 0, 0.12)', border: '1px solid var(--accent-gold)', color: 'var(--accent-gold)', fontSize: '0.8rem' }}>
+                  {scanNotice}
+                </div>
+              )}
+
               {/* Plug Type Selector */}
               <div>
                 <label style={{ fontSize: '0.8rem', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>
-                  3. Steckertyp (KI-Erkannt)
+                  3. Steckertyp
                 </label>
                 <select
                   value={plugType}

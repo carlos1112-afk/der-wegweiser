@@ -21,12 +21,13 @@ export const TurnByTurnBanner: React.FC<TurnByTurnBannerProps> = ({
   // Audio voice guidance trigger on approach
   useEffect(() => {
     if (!maneuver) return;
+    const maneuverKey = maneuver.id ?? `${maneuver.action}-${maneuver.instruction}-${maneuver.nextStreet}`;
 
-    if (maneuver.isApproaching && lastSpokenRef.current !== `${maneuver.action}-200`) {
-      lastSpokenRef.current = `${maneuver.action}-200`;
+    if (maneuver.isApproaching && lastSpokenRef.current !== `${maneuverKey}-200`) {
+      lastSpokenRef.current = `${maneuverKey}-200`;
       VoiceGuidanceService.speak(maneuver.instruction);
-    } else if (maneuver.isImminent && lastSpokenRef.current !== `${maneuver.action}-50`) {
-      lastSpokenRef.current = `${maneuver.action}-50`;
+    } else if (maneuver.isImminent && lastSpokenRef.current !== `${maneuverKey}-50`) {
+      lastSpokenRef.current = `${maneuverKey}-50`;
       VoiceGuidanceService.speak(`Jetzt ${maneuver.instruction.replace(/In \d+m /, '')}`);
     }
   }, [maneuver]);

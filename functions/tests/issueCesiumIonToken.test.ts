@@ -191,7 +191,7 @@ describe('issueCesiumIonToken', () => {
     const config = (issueCesiumIonToken as any).__config;
     expect(config.region).toBe('europe-west3');
     expect(config.secrets).toEqual([{ value: expect.any(Function) }]);
-    expect(config.cors).toEqual(["https://der-wegweiser.web.app", "http://localhost:5173"]);
+    expect(config.cors).toEqual(["https://der-wegweiser.web.app", "http://localhost:5173", "https://localhost", "capacitor://localhost"]);
   });
 
   it('should define secret with name CESIUM_ION_TOKEN', () => {

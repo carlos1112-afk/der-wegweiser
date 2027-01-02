@@ -4,7 +4,7 @@ import { ConsentService } from './consentService';
 export interface GpxTrackPoint {
   lat: number;
   lng: number;
-  altitude: number;
+  altitude: number | null;
   speedKmH: number;
   cadenceRpm: number;
   riderPowerWatts: number;
@@ -40,20 +40,21 @@ export class GpxRecorderService {
   private static isRecording = false;
   private static manualPaused = false;
   private static autoPaused = false;
-  private static elapsedSeconds = 0;
   private static totalDistanceM = 0;
   private static recordedPoints: GpxTrackPoint[] = [];
-  private static initialBatterySoC: number | null = null;
+  private static initialBatteryWhRemaining: number | null = null;
+  private static lastBatteryWhRemaining: number | null = null;
   private static idleSecondsCount = 0;
 
   public static startRecording(initialBatteryPercent: number | null = null): void {
+    void initialBatteryPercent;
     this.isRecording = true;
     this.manualPaused = false;
     this.autoPaused = false;
-    this.elapsedSeconds = 0;
     this.totalDistanceM = 0;
     this.recordedPoints = [];
-    this.initialBatterySoC = initialBatteryPercent;
+    this.initialBatteryWhRemaining = null;
+    this.lastBatteryWhRemaining = null;
     this.idleSecondsCount = 0;
   }
 
@@ -86,11 +87,19 @@ export class GpxRecorderService {
     this.isRecording = false;
     this.manualPaused = false;
     this.autoPaused = false;
-    this.elapsedSeconds = 0;
     this.totalDistanceM = 0;
     this.recordedPoints = [];
-    this.initialBatterySoC = null;
+    this.initialBatteryWhRemaining = null;
+    this.lastBatteryWhRemaining = null;
     this.idleSecondsCount = 0;
+  }
+
+  private static computeElapsedSeconds(): number {
+    if (this.recordedPoints.length < 2) return 0;
+    const first = Date.parse(this.recordedPoints[0].timestamp);
+    const last = Date.parse(this.recordedPoints[this.recordedPoints.length - 1].timestamp);
+    if (!Number.isFinite(first) || !Number.isFinite(last) || last < first) return 0;
+    return Math.round((last - first) / 1000);
   }
 
   public static getStatus() {
@@ -99,7 +108,7 @@ export class GpxRecorderService {
       isPaused: this.manualPaused || this.autoPaused,
       isManualPaused: this.manualPaused,
       isAutoPaused: this.autoPaused,
-      elapsedSeconds: this.elapsedSeconds,
+      elapsedSeconds: this.computeElapsedSeconds(),
       distanceKm: +(this.totalDistanceM / 1000).toFixed(2),
       pointsCount: this.recordedPoints.length,
     };
@@ -129,7 +138,10 @@ export class GpxRecorderService {
 
     if (this.manualPaused || this.autoPaused) return;
 
-    this.elapsedSeconds += 1;
+    if (typeof telemetry.batteryWhRemaining === 'number' && Number.isFinite(telemetry.batteryWhRemaining)) {
+      if (this.initialBatteryWhRemaining === null) this.initialBatteryWhRemaining = telemetry.batteryWhRemaining;
+      this.lastBatteryWhRemaining = telemetry.batteryWhRemaining;
+    }
 
     // Calculate distance delta from last point
     if (this.recordedPoints.length > 0) {
@@ -143,7 +155,7 @@ export class GpxRecorderService {
     const point: GpxTrackPoint = {
       lat: location.lat,
       lng: location.lng,
-      altitude: location.altitude || 45,
+      altitude: typeof location.altitude === 'number' && Number.isFinite(location.altitude) ? location.altitude : null,
       speedKmH,
       cadenceRpm: telemetry.cadenceRpm || 0,
       riderPowerWatts: telemetry.riderPowerWatts || 0,
@@ -169,26 +181,28 @@ export class GpxRecorderService {
   /** Snapshot without stopping: permits durable checkpoints during a ride. */
   public static getSummary(): RideSummary {
     const distanceKm = +(this.totalDistanceM / 1000).toFixed(2);
-    const durationSeconds = this.elapsedSeconds;
+    const durationSeconds = this.computeElapsedSeconds();
     
     let maxSpeed = 0;
     let speedSum = 0;
     let elevGain = 0;
+    let previousAltitude: number | null = null;
 
-    this.recordedPoints.forEach((p, idx) => {
+    this.recordedPoints.forEach((p) => {
       if (p.speedKmH > maxSpeed) maxSpeed = p.speedKmH;
       speedSum += p.speedKmH;
-      if (idx > 0 && p.altitude > this.recordedPoints[idx - 1].altitude) {
-        elevGain += p.altitude - this.recordedPoints[idx - 1].altitude;
+      if (p.altitude !== null) {
+        if (previousAltitude !== null && p.altitude > previousAltitude) {
+          elevGain += p.altitude - previousAltitude;
+        }
+        previousAltitude = p.altitude;
       }
     });
 
     const avgSpeed = this.recordedPoints.length > 0 ? +(speedSum / this.recordedPoints.length).toFixed(1) : 0;
-    // Energy calculation
-    const lastPoint = this.recordedPoints.length > 0 ? this.recordedPoints[this.recordedPoints.length - 1] : null;
-    const lastSoC = lastPoint ? lastPoint.batterySoC : null;
-    const energyWhUsed = (this.initialBatterySoC !== null && lastSoC !== null)
-      ? Math.round((Math.max(0, this.initialBatterySoC - lastSoC) / 100) * 625)
+    // Energy is only reported from measured remaining Wh, never from an assumed battery capacity.
+    const energyWhUsed = (this.initialBatteryWhRemaining !== null && this.lastBatteryWhRemaining !== null)
+      ? Math.max(0, Math.round(this.initialBatteryWhRemaining - this.lastBatteryWhRemaining))
       : 0;
 
     const gpxXmlString = this.generateGpxXml();
@@ -212,19 +226,25 @@ export class GpxRecorderService {
    */
   public static generateGpxXml(rideTitle: string = 'Der Wegweiser E-Bike Tour'): string {
     const timeStr = new Date().toISOString();
+    const escapedTitle = rideTitle
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
 
     let trkptsXml = '';
     this.recordedPoints.forEach((p) => {
+      const eleXml = p.altitude !== null ? `\n        <ele>${p.altitude.toFixed(1)}</ele>` : '';
+      const socXml = p.batterySoC !== null ? `\n            <gpxtpx:soc>${p.batterySoC}</gpxtpx:soc>` : '';
       trkptsXml += `
-      <trkpt lat="${p.lat.toFixed(6)}" lon="${p.lng.toFixed(6)}">
-        <ele>${p.altitude.toFixed(1)}</ele>
+      <trkpt lat="${p.lat.toFixed(6)}" lon="${p.lng.toFixed(6)}">${eleXml}
         <time>${p.timestamp}</time>
         <extensions>
           <gpxtpx:TrackPointExtension xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1">
             <gpxtpx:cad>${p.cadenceRpm}</gpxtpx:cad>
             <gpxtpx:power>${p.riderPowerWatts}</gpxtpx:power>
-            <gpxtpx:motor_power>${p.motorPowerWatts}</gpxtpx:motor_power>
-            <gpxtpx:soc>${p.batterySoC}</gpxtpx:soc>
+            <gpxtpx:motor_power>${p.motorPowerWatts}</gpxtpx:motor_power>${socXml}
             <gpxtpx:speed>${(p.speedKmH / 3.6).toFixed(2)}</gpxtpx:speed>
           </gpxtpx:TrackPointExtension>
         </extensions>
@@ -234,11 +254,11 @@ export class GpxRecorderService {
     return `<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="Der Wegweiser — Autonomous E-Bike Co-Pilot" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
   <metadata>
-    <name>${rideTitle}</name>
+    <name>${escapedTitle}</name>
     <time>${timeStr}</time>
   </metadata>
   <trk>
-    <name>${rideTitle}</name>
+    <name>${escapedTitle}</name>
     <type>Cycling</type>
     <trkseg>
       ${trkptsXml}

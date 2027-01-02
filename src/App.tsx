@@ -8,7 +8,6 @@ import { SearchInput } from './components/Search/SearchInput';
 import type { SearchResult } from './components/Search/SearchInput';
 import { MapView } from './components/Map/MapView';
 import { BatteryHUD } from './components/BatteryHUD/BatteryHUD';
-import { WeatherHUD } from './components/WeatherHUD/WeatherHUD';
 import { GpxRecorderHUD } from './components/Recording/GpxRecorderHUD';
 import { OledBlackMode } from './components/DisplayModes/OledBlackMode';
 import type { Route, ChargingStation, LiveBikeTelemetry, UserMemoryPattern } from './types/navigation';
@@ -191,7 +190,7 @@ export function App() {
 
   // AdMob Banner Lifecycle (non-intrusive placement, hidden during active navigation)
   useEffect(() => {
-    if (ConsentService.hasValidConsent()) {
+    if (ConsentService.hasValidConsent() && ConsentService.allowsPersonalizedAds) {
       AdMobService.initialize();
       if (!isNavigating) {
         AdMobService.showBanner();
@@ -244,8 +243,12 @@ export function App() {
   const handlePushToEBikeNav = async () => {
     if (!currentRoute) return;
     setEbikePushMessage('Übertrage Route...');
-    const result = await EBikeDisplayService.pushRouteToEBike(currentRoute);
-    setEbikePushMessage(result.message);
+    try {
+      const result = await EBikeDisplayService.pushRouteToEBike(currentRoute);
+      setEbikePushMessage(result.message);
+    } catch (error) {
+      setEbikePushMessage(error instanceof Error ? error.message : 'Übertragung an das E-Bike-Display fehlgeschlagen.');
+    }
     setTimeout(() => {
       setEbikePushMessage(null);
       setIsPushDismissed(true);
@@ -339,7 +342,7 @@ export function App() {
     return () => {
       isSubscribed = false;
     };
-  }, [hasConsent, authUser?.uid, userLocation.lat, userLocation.lng]);
+  }, [hasConsent, authUser?.uid]);
 
   // Background Corridor Offline Cache
   useEffect(() => {
@@ -535,6 +538,13 @@ export function App() {
     setRoutePreview(null); setManualStart(null); setRoutingNotice(null);
   }, [authUser?.uid, hasConsent]);
 
+  const emergencyStations = [...chargingStations].sort((a, b) => {
+    const cosLat = Math.cos((activeUserLocation.lat * Math.PI) / 180);
+    const aDist = (a.lat - activeUserLocation.lat) ** 2 + ((a.lng - activeUserLocation.lng) * cosLat) ** 2;
+    const bDist = (b.lat - activeUserLocation.lat) ** 2 + ((b.lng - activeUserLocation.lng) * cosLat) ** 2;
+    return aDist - bDist;
+  });
+
   return (
     <div style={{ width: '100vw', height: '100vh', position: 'relative', overflow: 'hidden' }}>
       {!showStartScreen && !currentRoute && (
@@ -597,6 +607,7 @@ export function App() {
       {isOledModeActive && (
         <OledBlackMode
           telemetry={telemetry}
+          routeTitle={currentRoute?.title ?? null}
           onExitOledMode={() => setIsOledModeActive(false)}
         />
       )}
@@ -685,7 +696,11 @@ export function App() {
         onOpenAnalytics={() => setShowAnalyticsModal(true)}
         onOpenScanner={() => setShowScannerModal(true)}
         onOpenLounge={() => setShowLoungeModal(true)}
-        onOpenAnticipation={() => setShowAnticipationModal(true)}
+        onOpenAnticipation={() => {
+          setShowAnticipationModal(false);
+          setShowStartScreen(false);
+          void handleRegenerateRoute();
+        }}
         onOpenLegal={() => { setLegalTab('terms'); setShowLegalModal(true); }}
         onStartDemo={() => {
           if (!isSimulatingRoute) {
@@ -746,7 +761,6 @@ export function App() {
         heading={activeHeading}
         currentRoute={currentRoute}
         chargingStations={chargingStations}
-        onSelectStation={(station) => handlePlanRouteToStation(station)}
         onAutoReroute={handleAutoReroute}
         onOpenReviewModal={(station) => setSelectedStationForReview(station)}
         onPlanRouteToPoint={async (lat, lng, mode) => {
@@ -806,6 +820,7 @@ export function App() {
             key={UserIdentity.getUserId()}
             isOpen={showAnalyticsModal}
             currentRoute={currentRoute}
+            tokenBalance={tokenBalance}
             onOpenRoute={(route) => {
               if (GpxRecorderService.getStatus().isRecording || routeArchive.hasPending(UserIdentity.getUserId())) { setRoutingNotice('Bitte zuerst die laufende Aufzeichnung beenden und sichern.'); return; }
               setCurrentRoute(route); setShowAnalyticsModal(false); setShowStartScreen(false);
@@ -863,7 +878,7 @@ export function App() {
             isOpen={showEmergencyModal}
             batteryPercent={telemetry.batteryPercent}
             remainingWh={telemetry.batteryWhRemaining ?? null}
-            nearestStations={chargingStations}
+            nearestStations={emergencyStations}
             onRerouteToStation={handlePlanRouteToStation}
             onClose={() => {
               setShowEmergencyModal(false);
