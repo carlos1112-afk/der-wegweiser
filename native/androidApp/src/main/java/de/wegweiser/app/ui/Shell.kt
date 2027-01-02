@@ -107,7 +107,8 @@ private fun TabBar(active: Tab, riding: Boolean, onTab: (Tab) -> Unit) {
         // Das erste Symbol liegt genau in der Spur der Linie. Hochkant folgen die übrigen bis zum Spiegelbild
         // rechts, im Querformat braucht jedes rechts neben sich Platz für seine Beschriftung.
         val lane = LINE_X.toPx()
-        val step = if (compact) constraints.maxWidth / items.size.toFloat() else (constraints.maxWidth - 2 * lane) / items.lastIndex
+        // Baut Android das Fenster neu auf, misst es kurz mit Breite 0; negativ würde die App abstürzen.
+        val step = (if (compact) constraints.maxWidth / items.size.toFloat() else (constraints.maxWidth - 2 * lane) / items.lastIndex).coerceAtLeast(0f)
         val placed = items.mapIndexed { i, item ->
             val width = (if (!compact && (i == 0 || i == items.lastIndex)) minOf(2 * lane, step) else step).toInt()
             item.measure(Constraints.fixedWidth(width))
