@@ -63,6 +63,24 @@ class ProgressTracker(
 
     val totalDistanceM: Double get() = totalM
 
+    /** Bestätigter Off-Route-Zustand; bleibt auch bei einzelnen unsicheren Fixes erhalten. */
+    val isOffRoute: Boolean get() = offRoute
+
+    /**
+     * Setzt den Fortschritt nach abgeschlossenem Rejoin auf den Eintrittspunkt. Nötig, weil das
+     * Suchfenster von [update] einen weit vorausliegenden Eintrittspunkt sonst nie erreicht.
+     */
+    fun resumeAt(progressM: Double): ProgressState {
+        require(progressM.isFinite() && progressM in 0.0..totalM) { "resume progress $progressM outside [0, $totalM]" }
+        progress = max(progress, progressM)
+        offRoute = false
+        resetEvidence()
+        finishRejoin()
+        val ps = ProgressState(NavigationStatus.ON_ROUTE, progress, null, false, nextManeuver())
+        _state.value = ps
+        return ps
+    }
+
     /** Rejoin abgeschlossen (Verbinder übernommen oder verworfen): Sperrzeit beginnt neu. */
     fun finishRejoin() {
         rejoinActive = false
@@ -94,14 +112,19 @@ class ProgressTracker(
 
         val elapsedS = if (last != null) (position.observedAt - last.observedAt) / 1000.0 else 0.0
         val aheadM = if (last != null) min(500.0, elapsedS * MAX_SPEED_MPS + 2.0 * position.accuracyM!! + 50.0) else 100.0
+        val threshold = max(OFF_ROUTE_MIN_M, 2.0 * position.accuracyM!!)
         val projection = Projection.projectRoute(
             position = Coordinate(position.lat, position.lng),
             geometry = route.geometry,
             minProgressM = max(0.0, progress - BEHIND_M),
             maxProgressM = progress + aheadM
-        ) ?: return uncertain()
+        )
+            // Kein Lot im Fenster: nur wer von der gesamten Route weit weg ist, zählt als off-route.
+            // Nahe an einem anderen Abschnitt bleibt die Lage unklar.
+            ?: Projection.projectRoute(Coordinate(position.lat, position.lng), route.geometry)
+                ?.takeIf { it.distanceM > threshold }
+            ?: return uncertain()
 
-        val threshold = max(OFF_ROUTE_MIN_M, 2.0 * position.accuracyM!!)
         if (projection.distanceM > threshold) {
             onSince = null; onCount = 0
             if (offSince == null) offSince = position.observedAt

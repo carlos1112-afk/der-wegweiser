@@ -64,9 +64,9 @@ class MainActivity : ComponentActivity() {
     private val appRouter = Router()
     private var pendingPermissionAction: ((Boolean) -> Unit)? = null
     private val permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
-        val granted = result.values.all { it }
-        pendingPermissionAction?.invoke(granted)
+        val action = pendingPermissionAction
         pendingPermissionAction = null
+        action?.invoke(PermissionPolicy.granted(result))
     }
 
     /** Fordert Laufzeit-Berechtigungen erst bei konkreter Nutzeraktion an. */
@@ -77,6 +77,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AppConfig.load(this)
         savedInstanceState?.getString("routerState")?.let {
             appRouter.onRestoreInstanceState(mapOf("routerState" to it))
         }
@@ -91,8 +92,6 @@ class MainActivity : ComponentActivity() {
                         ScreenContent(
                             route = route,
                             router = router,
-                            onStart = { NavigationForegroundService.start(this) },
-                            onStop = { NavigationForegroundService.stop(this) },
                             requestPermissions = ::requestPermissions,
                         )
                     }
@@ -110,13 +109,12 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun ScreenContent(route: Route, router: Router, onStart: () -> Unit, onStop: () -> Unit, requestPermissions: (Array<String>, (Boolean) -> Unit) -> Unit) {
+private fun ScreenContent(route: Route, router: Router, requestPermissions: (Array<String>, (Boolean) -> Unit) -> Unit) {
     val http = remember { HttpClient(timeoutMs = 20_000L) }
     val baseUrl = AppConfig.baseUrl
     when (route) {
         is Route.StartScreen -> ShellScreen(
-            onStart = onStart,
-            onStop = onStop,
+            onOpenNavigation = { router.push(Route.ActiveNavigation(it)) },
             onSettings = { router.push(Route.Settings) },
             onArchive = { router.push(Route.RouteArchive) },
             onPlan = { router.push(Route.SimpleRoutePlanner()) },
@@ -151,7 +149,7 @@ private fun PlaceholderScreen(title: String, router: Router) {
 }
 
 @Composable
-private fun ShellScreen(onStart: () -> Unit, onStop: () -> Unit, onSettings: () -> Unit, onArchive: () -> Unit, onPlan: () -> Unit, requestPermissions: ((Array<String>, (Boolean) -> Unit) -> Unit)? = null) {
+private fun ShellScreen(onOpenNavigation: (String) -> Unit, onSettings: () -> Unit, onArchive: () -> Unit, onPlan: () -> Unit, requestPermissions: (Array<String>, (Boolean) -> Unit) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var profile by remember { mutableStateOf(HudProfile.beeline) }
@@ -161,6 +159,23 @@ private fun ShellScreen(onStart: () -> Unit, onStop: () -> Unit, onSettings: () 
     val ride = RideState.hud
     val fg = Color(tokens.foreground)
     val bg = Color(tokens.background)
+    // Laufende Fahrt wieder öffnen; ohne Route nur Standort-Tracking, und nur mit Berechtigung.
+    val startRide: () -> Unit = {
+        val active = RideState.session
+        if (active != null) {
+            onOpenNavigation(active.session.sessionId)
+        } else {
+            requestPermissions(PermissionPolicy.navigation()) { granted ->
+                if (granted && NavigationForegroundService.start(context)) {
+                    status = ""
+                    RideState.start()
+                } else {
+                    status = "Standortberechtigung erforderlich"
+                }
+            }
+        }
+    }
+    val stopRide: () -> Unit = { RideState.stopNavigation(context) }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -199,18 +214,12 @@ private fun ShellScreen(onStart: () -> Unit, onStop: () -> Unit, onSettings: () 
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C2822), contentColor = fg),
             ) { Text("Profil") }
             Button(
-                onClick = {
-                    RideState.start()
-                    onStart()
-                },
+                onClick = startRide,
                 modifier = Modifier.height(48.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF14532D)),
             ) { Text("Navigation starten") }
             Button(
-                onClick = {
-                    RideState.stop()
-                    onStop()
-                },
+                onClick = stopRide,
                 modifier = Modifier.height(48.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3F1D1D)),
             ) { Text("Beenden") }
@@ -241,8 +250,8 @@ private fun ShellScreen(onStart: () -> Unit, onStop: () -> Unit, onSettings: () 
                             val result = AndroidSpeechPort(context).listenOnce()
                             if (result is SpeechResult.Heard) {
                                 when (SpeechCommandDispatcher.dispatch(result.text)) {
-                                    SpeechAction.Start -> { RideState.start(); onStart() }
-                                    SpeechAction.Stop -> { RideState.stop(); onStop() }
+                                    SpeechAction.Start -> startRide()
+                                    SpeechAction.Stop -> stopRide()
                                     SpeechAction.ZoomIn -> RideState.zoomIn()
                                     SpeechAction.ZoomOut -> RideState.zoomOut()
                                     SpeechAction.Status -> status = "Rest ${RideState.remainingLabel}"
@@ -253,12 +262,8 @@ private fun ShellScreen(onStart: () -> Unit, onStop: () -> Unit, onSettings: () 
                             }
                         }
                     }
-                    if (requestPermissions != null) {
-                        requestPermissions.invoke(arrayOf(Manifest.permission.RECORD_AUDIO)) { granted ->
-                            if (granted) micAction() else status = "Mikrofonberechtigung verweigert"
-                        }
-                    } else {
-                        micAction()
+                    requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO)) { granted ->
+                        if (granted) micAction() else status = "Mikrofonberechtigung verweigert"
                     }
                 },
                 modifier = Modifier.height(48.dp),
@@ -291,12 +296,8 @@ private fun ShellScreen(onStart: () -> Unit, onStop: () -> Unit, onSettings: () 
                             }
                         }
                     }
-                    if (requestPermissions != null) {
-                        requestPermissions.invoke(blePerms) { granted ->
-                            if (granted) scanAction() else bleInfo = "BLE: Berechtigung verweigert"
-                        }
-                    } else {
-                        scanAction()
+                    requestPermissions(blePerms) { granted ->
+                        if (granted) scanAction() else bleInfo = "BLE: Berechtigung verweigert"
                     }
                 },
                 modifier = Modifier.height(48.dp),

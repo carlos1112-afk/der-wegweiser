@@ -1,0 +1,148 @@
+package der.wegweiser.georouter
+
+import der.wegweiser.georouter.contracts.Coordinate
+import der.wegweiser.georouter.contracts.NavigationSessionV1
+import der.wegweiser.georouter.geometry.Distance
+import der.wegweiser.georouter.navigation.NavigationSessionController
+import der.wegweiser.georouter.navigation.NavigationStatus
+import der.wegweiser.georouter.navigation.ProgressTracker
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** Geführte Rückführung: Verbinder folgen, am Eintrittspunkt auf die Originalroute zurückwechseln. */
+class GuidedRejoinTest {
+    private var now = TEST_TIME
+
+    // Originalroute: gerade nach Norden auf lng 13.405. Fahrer steht rund 135 m östlich davon.
+    private val offPoint = Coordinate(52.52, 13.407)
+    private val entry = Coordinate(52.528, 13.405)
+
+    private suspend fun offRouteController(): NavigationSessionController {
+        val request = destinationRequest()
+        val controller = NavigationSessionController(
+            NavigationSessionV1(
+                sessionId = "s",
+                originalRequest = request,
+                originalRoute = validateWithReferenceSha(request),
+            ),
+        ) { now }
+        controller.fixAt(52.52, 13.405, 0)
+        repeat(3) { controller.fixAt(offPoint.lat, offPoint.lng, 10_000) }
+        assertTrue(controller.tracker.isOffRoute)
+        return controller
+    }
+
+    private fun NavigationSessionController.fixAt(lat: Double, lng: Double, afterMs: Long) = run {
+        now += afterMs
+        update(testGps(lat, lng, now))
+    }
+
+    private suspend fun connector() = validateWithReferenceSha(
+        destinationRequest(requestId = "conn", start = testGps(offPoint.lat, offPoint.lng), destination = entry),
+    )
+
+    private val entryProgressM = Distance.betweenM(Coordinate(52.52, 13.405), entry)
+
+    @Test
+    fun followsConnectorAndResumesOriginalAtDistantEntryPoint() = runTest {
+        val c = offRouteController()
+        val connector = connector()
+        assertTrue(c.startRejoin(connector, entryProgressM))
+        val expected = Distance.totalM(connector.geometry) + c.tracker.totalDistanceM - entryProgressM
+        assertEquals(expected, c.remainingM, 0.5)
+
+        val before = c.remainingM
+        c.fixAt(offPoint.lat, offPoint.lng, 2_000)
+        val onConnector = c.fixAt(52.524, 13.406, 60_000)
+        assertEquals(NavigationStatus.ON_ROUTE, onConnector.status)
+        assertFalse(onConnector.shouldRequestRejoin)
+        assertNotNull(c.connector)
+
+        val resumed = c.fixAt(entry.lat, entry.lng, 60_000)
+        assertEquals(NavigationStatus.ON_ROUTE, resumed.status)
+        assertNull(c.connector)
+        assertFalse(c.tracker.isOffRoute)
+        assertTrue(c.tracker.progressM >= entryProgressM)
+        assertTrue(c.remainingM < before)
+
+        val further = c.fixAt(52.529, 13.405, 15_000)
+        assertEquals(NavigationStatus.ON_ROUTE, further.status)
+        assertTrue(further.progressM > entryProgressM + 50)
+    }
+
+    @Test
+    fun resumesWhenFixSkipsConnectorArrivalRadius() = runTest {
+        val c = offRouteController()
+        assertTrue(c.startRejoin(connector(), entryProgressM))
+        c.fixAt(offPoint.lat, offPoint.lng, 2_000)
+        c.fixAt(52.524, 13.406, 60_000)
+        // Rund 55 m hinter dem Eintrittspunkt: außerhalb der 20 m Ankunftszone des Verbinders.
+        c.fixAt(52.5285, 13.405, 60_000)
+        assertNull(c.connector)
+        assertTrue(c.tracker.progressM >= entryProgressM)
+    }
+
+    @Test
+    fun leavingConnectorFallsBackToOffRoute() = runTest {
+        val c = offRouteController()
+        assertTrue(c.startRejoin(connector(), entryProgressM))
+        repeat(3) { c.fixAt(52.52, 13.409, 10_000) }
+        assertNull(c.connector)
+        assertTrue(c.tracker.isOffRoute)
+    }
+
+    @Test
+    fun returningToOriginalEarlyDropsConnector() = runTest {
+        val c = offRouteController()
+        assertTrue(c.startRejoin(connector(), entryProgressM))
+        c.fixAt(52.5201, 13.405, 20_000)
+        c.fixAt(52.5202, 13.405, 6_000)
+        assertNull(c.connector)
+        assertFalse(c.tracker.isOffRoute)
+        assertTrue(c.tracker.progressM < 100.0, "Fortschritt darf nicht zum Eintrittspunkt springen")
+    }
+
+    @Test
+    fun uncertainFixKeepsConnector() = runTest {
+        val c = offRouteController()
+        assertTrue(c.startRejoin(connector(), entryProgressM))
+        now += 2_000
+        val state = c.update(testGps(offPoint.lat, offPoint.lng, now, accuracyM = 80.0))
+        assertEquals(NavigationStatus.POSITION_UNCERTAIN, state.status)
+        assertNotNull(c.connector)
+    }
+
+    @Test
+    fun rejectsRejoinOnRouteAndInvalidEntry() = runTest {
+        val request = destinationRequest()
+        val c = NavigationSessionController(
+            NavigationSessionV1(sessionId = "s", originalRequest = request, originalRoute = validateWithReferenceSha(request)),
+        ) { now }
+        assertFalse(c.startRejoin(connector(), entryProgressM))
+        assertNull(c.connector)
+        assertFailsWith<IllegalArgumentException> { c.startRejoin(connector(), c.tracker.totalDistanceM + 1) }
+    }
+
+    @Test
+    fun detectsOffRouteWhenProjectionLiesBeyondSearchWindow() = runTest {
+        val request = destinationRequest()
+        val tracker = ProgressTracker(validateWithReferenceSha(request))
+        // Start 200 m neben der Route, Lot rund 330 m voraus: außerhalb des Fensters.
+        val states = (0L..4L).map { i -> tracker.update(testGps(52.523, 13.408, now + i * 2_000), now + i * 2_000) }
+        assertEquals(NavigationStatus.OFF_ROUTE, states.last().status)
+        assertEquals(0.0, tracker.progressM)
+    }
+
+    @Test
+    fun positionNearLaterSectionStaysUncertain() = runTest {
+        val tracker = ProgressTracker(validateWithReferenceSha(destinationRequest()))
+        val states = (0L..4L).map { i -> tracker.update(testGps(52.526, 13.405, now + i * 2_000), now + i * 2_000) }
+        assertTrue(states.all { it.status == NavigationStatus.POSITION_UNCERTAIN })
+        assertFalse(tracker.isOffRoute)
+    }
+}

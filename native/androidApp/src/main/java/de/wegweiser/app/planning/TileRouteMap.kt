@@ -38,6 +38,7 @@ fun RouteTileMap(points: List<Coordinate>, modifier: Modifier = Modifier) {
         MapView(context)
     }
     val mapRef = remember { arrayOfNulls<MapLibreMap>(1) }
+    val shownPoints = remember { arrayOf(points) }
 
     DisposableEffect(lifecycleOwner, mapView) {
         val observer = LifecycleEventObserver { _, event ->
@@ -70,7 +71,12 @@ fun RouteTileMap(points: List<Coordinate>, modifier: Modifier = Modifier) {
             update = {
                 val map = mapRef[0] ?: return@AndroidView
                 val source = map.getStyle()?.getSourceAs<GeoJsonSource>("route") ?: return@AndroidView
-                source.setGeoJson(lineGeoJson(points))
+                // Nur bei neuer Geometrie (z. B. Rejoin) neu einpassen; sonst bleibt der Ausschnitt des Nutzers.
+                if (shownPoints[0] != points) {
+                    shownPoints[0] = points
+                    source.setGeoJson(lineGeoJson(points))
+                    fitCamera(map, points)
+                }
             },
         )
         Text(

@@ -1,5 +1,4 @@
 package de.wegweiser.app.planning
-import android.Manifest
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -37,13 +36,14 @@ import der.wegweiser.georouter.platform.HttpClient
 import der.wegweiser.georouter.planning.RouteCoordinator
 import der.wegweiser.router.Router
 import der.wegweiser.router.Route
+import de.wegweiser.app.PermissionPolicy
 import de.wegweiser.app.RideState
 import kotlinx.coroutines.launch
 
 /** B3: RouteCoordinator-State (StateFlow) in Compose gebunden; B2: echte Planungs-Inhalte. */
 @Composable
-fun PlannerScreen(http: HttpClient, baseUrl: String, router: Router, requestPermissions: ((Array<String>, (Boolean) -> Unit) -> Unit)? = null) {
-    val coordinator = remember { onlineCoordinator(http, baseUrl) }
+fun PlannerScreen(http: HttpClient, baseUrl: String, router: Router, requestPermissions: (Array<String>, (Boolean) -> Unit) -> Unit) {
+    val coordinator = remember(baseUrl) { onlineCoordinator(http, baseUrl) }
     val context = LocalContext.current
     val state by coordinator.state.collectAsState()
     val scope = rememberCoroutineScope()
@@ -115,7 +115,6 @@ fun PlannerScreen(http: HttpClient, baseUrl: String, router: Router, requestPerm
                 Text("Route akzeptiert.", color = Color(0xFF7CFFB2), fontFamily = FontFamily.Monospace)
                 Button(
                     onClick = {
-                        val required = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.POST_NOTIFICATIONS)
                         val startAction = {
                             permissionError = null
                             CurrentRoute.route = s.route
@@ -124,12 +123,8 @@ fun PlannerScreen(http: HttpClient, baseUrl: String, router: Router, requestPerm
                             coordinator.startNavigation()
                             router.push(Route.ActiveNavigation("sess-" + s.route.id))
                         }
-                        if (requestPermissions != null) {
-                            requestPermissions.invoke(required) { granted ->
-                                if (granted) startAction() else permissionError = "Standortberechtigung erforderlich"
-                            }
-                        } else {
-                            startAction()
+                        requestPermissions(PermissionPolicy.navigation()) { granted ->
+                            if (granted) startAction() else permissionError = "Genaue Standortberechtigung erforderlich"
                         }
                     },
                     modifier = Modifier.height(48.dp),

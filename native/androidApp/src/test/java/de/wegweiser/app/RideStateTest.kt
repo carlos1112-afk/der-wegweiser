@@ -140,4 +140,62 @@ class RideStateTest {
         assertNull(RideState.session)
         assertEquals(false, RideState.isNavigating)
     }
+
+    @Test
+    fun startingAgainWhileNavigatingReplacesSession() {
+        RideState.startSession(route(), buildRequest())
+        val first = RideState.session
+        RideState.startSession(route(), buildRequest())
+        assertTrue(RideState.isNavigating)
+        assertTrue(RideState.session !== first)
+    }
+
+    private fun goOffRoute(): RejoinPlan {
+        RideState.startSession(route(), buildRequest())
+        val off = Coordinate(52.52, 13.403)
+        val now = System.currentTimeMillis()
+        listOf(9_000L, 4_500L, 1_000L).forEach { RideState.onFix(fix(off, now - it)) }
+        assertTrue(RideState.offRoute)
+        val request = (buildRequest() as RouteRequestV1.Destination).copy(requestId = "conn", destination = b)
+        val geometry = listOf(a, b)
+        val connector = runBlocking {
+            RouteValidator.validate(
+                request,
+                route().candidate.copy(
+                    id = "conn", requestId = "conn", geometry = geometry, maneuvers = emptyList(),
+                    metrics = route().metrics.copy(
+                        distanceM = MetricV1(Distance.cumulative(geometry).last(), MetricQuality.KNOWN, "test"),
+                    ),
+                ),
+            )
+        }
+        return RejoinPlan(RideState.session!!, connector, Distance.cumulative(listOf(a, b)).last(), listOf(a, b, c))
+    }
+
+    @Test
+    fun acceptedRejoinBecomesActiveNavigation() {
+        val plan = goOffRoute()
+        assertTrue(RideState.acceptRejoin(plan))
+        assertEquals(plan.geometry, RideState.rejoinGeometry)
+        assertEquals(plan.connector, RideState.session!!.connector)
+        assertEquals(false, RideState.offRoute)
+        RideState.stopSession()
+        assertNull(RideState.rejoinGeometry)
+        assertEquals("—", RideState.remainingLabel)
+    }
+
+    @Test
+    fun rejoinOfEndedRideIsRejected() {
+        val plan = goOffRoute()
+        RideState.startSession(route(), buildRequest())
+        assertEquals(false, RideState.acceptRejoin(plan))
+        assertNull(RideState.rejoinGeometry)
+    }
+
+    @Test
+    fun uncertainFixKeepsOffRouteWarning() {
+        goOffRoute()
+        RideState.onFix(fix(Coordinate(52.52, 13.403), System.currentTimeMillis(), accuracy = 90.0))
+        assertTrue(RideState.offRoute)
+    }
 }

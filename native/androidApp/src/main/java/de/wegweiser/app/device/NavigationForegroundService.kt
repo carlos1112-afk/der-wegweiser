@@ -13,6 +13,7 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import de.wegweiser.app.MainActivity
 import de.wegweiser.app.R
+import de.wegweiser.app.RideState
 
 /**
  * Foreground service for navigation/tracking. Visible notification is mandatory
@@ -27,6 +28,8 @@ class NavigationForegroundService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
+                // Auch der „Beenden“-Knopf der Benachrichtigung beendet Session und Aufzeichnung.
+                RideState.stopSession()
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
                 return START_NOT_STICKY
@@ -36,7 +39,8 @@ class NavigationForegroundService : Service() {
                 startLocationIfPermitted()
             }
         }
-        return START_STICKY
+        // Die Session lebt nur im Prozess: ein Neustart ohne sie wäre Tracking ohne Navigation.
+        return START_NOT_STICKY
     }
 
     private fun startInForeground() {
@@ -99,7 +103,7 @@ class NavigationForegroundService : Service() {
         locationHandle?.close()
         // B2: Fixes in den Ride-Controller (NavigationTracker + SharedState), nicht verwerfen.
         locationHandle = AndroidLocationPort(this).requestUpdates { fix ->
-            de.wegweiser.app.RideState.onFix(fix)
+            RideState.onFix(fix)
         }
     }
 
@@ -113,13 +117,19 @@ class NavigationForegroundService : Service() {
         const val NOTIFICATION_ID = 4211
         const val ACTION_STOP = "de.wegweiser.app.action.STOP_NAVIGATION"
 
-        fun start(context: Context) {
+        /**
+         * Startet den Dienst nur mit Standortberechtigung: ab Android 14 wirft startForeground()
+         * mit Typ location sonst eine SecurityException. false = nicht gestartet.
+         */
+        fun start(context: Context): Boolean {
+            if (!AndroidLocationPort.hasLocationPermission(context)) return false
             val intent = Intent(context, NavigationForegroundService::class.java)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
             } else {
                 context.startService(intent)
             }
+            return true
         }
 
         fun stop(context: Context) {

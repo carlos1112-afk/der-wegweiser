@@ -1,9 +1,12 @@
 package der.wegweiser.georouter.navigation
 
+import der.wegweiser.georouter.contracts.Coordinate
+import der.wegweiser.georouter.contracts.ManeuverAction
 import der.wegweiser.georouter.contracts.NavigationSessionV1
 import der.wegweiser.georouter.contracts.RejoinCandidate
 import der.wegweiser.georouter.contracts.RouteLocation
 import der.wegweiser.georouter.contracts.ValidatedRouteV1
+import der.wegweiser.georouter.geometry.Projection
 
 /**
  * Verwaltet die laufende Session um einen [ProgressTracker]: hält Originalauftrag,
@@ -30,19 +33,84 @@ class NavigationSessionController(
     private val reached = session.reachedMandatoryStopIndices.toMutableSet()
     private var lastPosition: RouteLocation? = session.lastPosition
 
+    private class ActiveRejoin(val tracker: ProgressTracker, val entryProgressM: Double)
+
+    private var rejoin: ActiveRejoin? = null
+
+    /** Reststrecke bis zum Ziel; während der Rückführung Verbinder-Rest plus Original ab Eintrittspunkt. */
+    val remainingM: Double
+        get() = rejoin?.let {
+            (it.tracker.totalDistanceM - it.tracker.progressM) + (tracker.totalDistanceM - it.entryProgressM)
+        } ?: (tracker.totalDistanceM - tracker.progressM)
+
     fun update(position: RouteLocation): ProgressState {
         lastPosition = position
-        return tracker.update(position, nowMs())
+        val now = nowMs()
+        val onOriginal = tracker.update(position, now)
+        val active = rejoin ?: return onOriginal
+
+        // Von selbst auf die Originalroute zurückgekehrt: Verbinder wird nicht mehr gebraucht.
+        if (!tracker.isOffRoute) {
+            clearConnector()
+            return onOriginal
+        }
+        val onConnector = active.tracker.update(position, now)
+        return when {
+            onConnector.status == NavigationStatus.POSITION_UNCERTAIN -> onConnector.copy(progressM = tracker.progressM)
+            onConnector.status == NavigationStatus.ARRIVED || reachedEntry(position, active.entryProgressM) -> {
+                clearConnector()
+                tracker.resumeAt(active.entryProgressM)
+            }
+            // Auch den Verbinder verlassen: zurück auf Off-Route, neuer Rejoin möglich.
+            onConnector.status == NavigationStatus.OFF_ROUTE -> {
+                clearConnector()
+                onOriginal
+            }
+            else -> onConnector.copy(
+                progressM = tracker.progressM,
+                shouldRequestRejoin = false,
+                // Das ARRIVE des Verbinders ist nur der Eintrittspunkt, nicht das Ziel der Fahrt.
+                nextManeuver = onConnector.nextManeuver?.takeIf { it.action != ManeuverAction.ARRIVE }
+                    ?: session.originalRoute.maneuvers.firstOrNull { it.distanceAlongM > active.entryProgressM },
+            )
+        }
+    }
+
+    /** Fängt Fixes ab, die den kurzen Ankunftsradius am Verbinder-Ende überspringen. */
+    private fun reachedEntry(position: RouteLocation, entryProgressM: Double): Boolean {
+        val projection = Projection.projectRoute(
+            position = Coordinate(position.lat, position.lng),
+            geometry = session.originalRoute.geometry,
+            minProgressM = entryProgressM,
+            maxProgressM = entryProgressM + ENTRY_WINDOW_M,
+        ) ?: return false
+        return projection.distanceM < ProgressTracker.ON_ROUTE_M
+    }
+
+    /**
+     * Startet die geführte Rückführung über [validated] zum Eintrittspunkt [entryProgressM] der
+     * Originalroute. Nur im bestätigten Off-Route-Zustand; sonst false ohne Zustandsänderung.
+     */
+    fun startRejoin(validated: ValidatedRouteV1, entryProgressM: Double): Boolean {
+        require(entryProgressM.isFinite() && entryProgressM in 0.0..tracker.totalDistanceM) {
+            "rejoin entry $entryProgressM outside route"
+        }
+        if (!tracker.isOffRoute) return false
+        setConnector(validated)
+        rejoin = ActiveRejoin(ProgressTracker(validated), entryProgressM)
+        return true
     }
 
     /** Setzt einen validierten Verbinder; beendet ihn später über [clearConnector]. */
     fun setConnector(validated: ValidatedRouteV1) {
         require(validated.geometry.isNotEmpty()) { "connector must have geometry" }
         connector = validated
+        rejoin = null
     }
 
     fun clearConnector() {
         connector = null
+        rejoin = null
         tracker.finishRejoin()
     }
 
@@ -62,4 +130,8 @@ class NavigationSessionController(
         lastPosition = lastPosition,
         connector = connector
     )
+
+    private companion object {
+        const val ENTRY_WINDOW_M = 100.0
+    }
 }

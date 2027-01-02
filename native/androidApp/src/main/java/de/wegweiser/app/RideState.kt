@@ -9,14 +9,22 @@ import de.wegweiser.core.device.LocationFix
 import de.wegweiser.core.ui.HudProfiles
 import de.wegweiser.core.ui.RideHudState
 import der.wegweiser.georouter.archive.RideRecorder
+import der.wegweiser.georouter.contracts.Coordinate
 import der.wegweiser.georouter.contracts.LocationSource
 import der.wegweiser.georouter.contracts.NavigationSessionV1
 import der.wegweiser.georouter.contracts.RouteLocation
 import der.wegweiser.georouter.contracts.RouteRequestV1
 import der.wegweiser.georouter.contracts.ValidatedRouteV1
 import der.wegweiser.georouter.navigation.NavigationSessionController
-import der.wegweiser.georouter.navigation.NavigationStatus
 import der.wegweiser.georouter.navigation.ProgressState
+
+/** Berechnete, noch nicht übernommene Rückführung; an genau eine Session gebunden. */
+class RejoinPlan(
+    val session: NavigationSessionController,
+    val connector: ValidatedRouteV1,
+    val entryProgressM: Double,
+    val geometry: List<Coordinate>,
+)
 
 /**
  * WP-0.2: Prozessweiter Ride-Zustand auf georouter-Engine (NavigationSessionController +
@@ -29,9 +37,13 @@ object RideState {
 
     private val recorder = RideRecorder()
 
-    var lastFix: LocationFix? = null
+    var lastFix: LocationFix? by mutableStateOf(null)
         private set
-    var progress: ProgressState? = null
+    var progress: ProgressState? by mutableStateOf(null)
+        private set
+
+    /** Verschmolzene Geometrie (Verbinder + Rest), solange die Rückführung läuft; sonst null. */
+    var rejoinGeometry: List<Coordinate>? by mutableStateOf(null)
         private set
     var isNavigating: Boolean by mutableStateOf(false)
         private set
@@ -52,6 +64,8 @@ object RideState {
 
     /** Session ohne Android-Kontext (JVM-testbar). */
     internal fun startSession(route: ValidatedRouteV1, request: RouteRequestV1) {
+        // Eine noch laufende Fahrt zuerst beenden: RideRecorder.start() verweigert einen Doppelstart.
+        stopSession()
         session = NavigationSessionController(
             NavigationSessionV1(
                 sessionId = "sess-" + route.id,
@@ -81,7 +95,23 @@ object RideState {
         isNavigating = false
         offRoute = false
         progress = null
+        rejoinGeometry = null
+        remainingLabel = "—"
         refreshHud()
+    }
+
+    /**
+     * Übernimmt eine berechnete Rückführung in die laufende Navigation. false, wenn die Fahrt
+     * inzwischen beendet/neu gestartet wurde oder der Fahrer nicht mehr off-route ist.
+     */
+    fun acceptRejoin(plan: RejoinPlan): Boolean {
+        val s = session ?: return false
+        if (s !== plan.session || !s.startRejoin(plan.connector, plan.entryProgressM)) return false
+        rejoinGeometry = plan.geometry
+        offRoute = false
+        progress = null
+        remainingLabel = "${s.remainingM.toInt()} m"
+        return true
     }
 
     /** Echter GPS-Fix: in NavigationSessionController + RideRecorder einspeisen. */
@@ -92,9 +122,11 @@ object RideState {
         if (loc != null && s != null) {
             val p = s.update(loc)
             progress = p
-            offRoute = p.status == NavigationStatus.OFF_ROUTE
+            if (s.connector == null) rejoinGeometry = null
+            // Ein einzelner unsicherer Fix hebt einen bestätigten Off-Route-Zustand nicht auf.
+            offRoute = s.connector == null && s.tracker.isOffRoute
             recorder.add(loc, maxOf(System.currentTimeMillis(), fix.timestampEpochMs))
-            remainingLabel = remainingMeters(s).let { "${it.toInt()} m" }
+            remainingLabel = "${s.remainingM.toInt()} m"
         }
         refreshHud()
     }
@@ -112,14 +144,6 @@ object RideState {
         isNavigating = true
         refreshHud()
     }
-
-    fun stop() {
-        isNavigating = false
-        refreshHud()
-    }
-
-    private fun remainingMeters(s: NavigationSessionController): Double =
-        (s.tracker.totalDistanceM - s.tracker.progressM).coerceAtLeast(0.0)
 
     private fun refreshHud() {
         hud = HudProfiles.rideState(hasFix = lastFix != null, rideStarted = isNavigating)
