@@ -6,12 +6,15 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -30,10 +33,7 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import de.wegweiser.app.PermissionPolicy
 import de.wegweiser.app.RideState
@@ -46,7 +46,6 @@ import de.wegweiser.app.ui.Digits
 import de.wegweiser.app.ui.FIRST_NODE_Y
 import de.wegweiser.app.ui.Format
 import de.wegweiser.app.ui.Gap
-import de.wegweiser.app.ui.LineField
 import de.wegweiser.app.ui.LineRow
 import de.wegweiser.app.ui.LineScreen
 import de.wegweiser.app.ui.Motion
@@ -54,16 +53,20 @@ import de.wegweiser.app.ui.Node
 import de.wegweiser.app.ui.Note
 import de.wegweiser.app.ui.OutlineAction
 import de.wegweiser.app.ui.Palette
+import de.wegweiser.app.ui.Radius
 import de.wegweiser.app.ui.ScreenHeader
 import de.wegweiser.app.ui.Segment
 import de.wegweiser.app.ui.Space
 import de.wegweiser.app.ui.StretchMiddle
 import de.wegweiser.app.ui.Strong
 import de.wegweiser.app.ui.Type
+import de.wegweiser.app.ui.WegweiserIcons
 import de.wegweiser.app.ui.announced
 import de.wegweiser.app.ui.laneX
+import de.wegweiser.app.ui.line
 import de.wegweiser.app.ui.movingDashes
 import de.wegweiser.app.ui.pageEnd
+import de.wegweiser.app.ui.press
 import de.wegweiser.app.ui.segment
 import de.wegweiser.app.ui.ticks
 import der.wegweiser.georouter.contracts.ValidatedRouteV1
@@ -75,6 +78,7 @@ import der.wegweiser.georouter.planning.RouteCoordinator
 fun PlannerScreen(
     http: HttpClient,
     baseUrl: String,
+    onSearch: () -> Unit,
     onRide: (String) -> Unit,
     requestPermissions: (Array<String>, (Boolean) -> Unit) -> Unit,
 ) {
@@ -83,23 +87,22 @@ fun PlannerScreen(
     val state by coordinator.state.collectAsState()
     val context = LocalContext.current
     val view = LocalView.current
-    val focus = LocalFocusManager.current
-    var inputError by rememberSaveable { mutableStateOf(false) }
     var permissionDenied by rememberSaveable { mutableStateOf(false) }
     val input = PlannerModel.input
     val current = state
-    // Geänderte Koordinaten: Das alte Ergebnis gehört nicht mehr dazu und darf nicht gestartet werden.
+    // Anderer Start oder anderes Ziel: Das alte Ergebnis gehört nicht mehr dazu und darf nicht gestartet werden.
     val fresh = PlannerModel.plannedInput == input
     val route = PlannerModel.readyRoute(current)
 
     val calculate: () -> Unit = {
-        focus.clearFocus()
         permissionDenied = false
-        inputError = !PlannerModel.plan()
-        if (inputError) view.feel(Cue.INPUT_REJECTED)
+        PlannerModel.plan()
+    }
+    val search: (RouteEnd) -> Unit = { end ->
+        placeSearch.open(end)
+        onSearch()
     }
     val ride: () -> Unit = {
-        focus.clearFocus()
         requestPermissions(PermissionPolicy.navigation()) { granted ->
             permissionDenied = !granted
             if (granted) {
@@ -125,7 +128,7 @@ fun PlannerScreen(
     LaunchedEffect(current) {
         if (news) view.feel(if (route != null) Cue.ROUTE_FOUND else Cue.INPUT_REJECTED)
     }
-    // Eigener Schlüssel: Nach Vertippen und Korrigieren kommt dieselbe Route mit neuer Linie zurück.
+    // Eigener Schlüssel: Nach einem Wechsel und zurück kommt dieselbe Route mit neuer Linie zurück.
     LaunchedEffect(drawn) { drawn.animateTo(1f, Motion.draw()) }
     // Der Meilenstein füllt sich erst, wenn die Linie ihn erreicht.
     val reached by remember(drawn) { derivedStateOf { drawn.value > 0.97f } }
@@ -149,6 +152,7 @@ fun PlannerScreen(
             }
             when {
                 route != null -> Arm("Losfahren", ride)
+                input.missing != null && !planning -> input.missing?.let { Arm("${it.label} suchen", { search(it) }) }
                 else -> Arm(if (planning) "Einen Moment" else "Route berechnen", calculate, enabled = !planning)
             }
         },
@@ -168,16 +172,13 @@ fun PlannerScreen(
             top = {
                 ScreenHeader("Planen")
                 PlaceRow(
-                    "Ziel", input.destLat, input.destLon, if (route != null && reached) Node.GOAL else Node.GOAL_OPEN, Segment.NONE,
-                    Modifier.onPlaced { span.goalY = span.nodeIn(it) }, !planning, inputError,
-                ) { lat, lon ->
-                    PlannerModel.input = input.copy(destLat = lat, destLon = lon)
-                    inputError = false
-                }
+                    RouteEnd.GOAL, input.goal, if (route != null && reached) Node.GOAL else Node.GOAL_OPEN, Segment.NONE,
+                    Modifier.onPlaced { span.goalY = span.nodeIn(it) }, !planning, search,
+                )
             },
             middle = {
                 AnimatedContent(
-                    targetState = Facts(inputError, planning, route, (current as? RouteCoordinator.State.Error)?.takeIf { fresh }),
+                    targetState = Facts(input.missing, planning, route, (current as? RouteCoordinator.State.Error)?.takeIf { fresh }),
                     transitionSpec = { fadeIn(Motion.calm()) togetherWith fadeOut(Motion.quick()) },
                     contentAlignment = Alignment.CenterStart,
                     label = "Ergebnis",
@@ -187,24 +188,19 @@ fun PlannerScreen(
                         verticalArrangement = Arrangement.Center,
                     ) {
                         when {
-                            facts.invalid -> Problem("Koordinaten ungültig", "Breite von -90 bis 90, Länge von -180 bis 180, zum Beispiel 52.52 und 13.40.")
                             facts.planning -> Strong("Route wird berechnet", Modifier.announced(), size = Type.Title)
                             facts.route != null -> RouteFacts(facts.route)
                             facts.error != null -> Problem("Keine Route berechnet", planningErrorText(facts.error.error.code))
-                            else -> { Strong("Noch keine Route", size = Type.Title); Note("Koordinaten eintragen und berechnen") }
+                            else -> { Strong("Noch keine Route", size = Type.Title); Note(nextStep(facts.missing)) }
                         }
                     }
                 }
             },
             bottom = {
                 PlaceRow(
-                    "Start", input.originLat, input.originLon, Node.RING, Segment.THIN,
-                    Modifier.onPlaced { span.startY = span.nodeIn(it) }, !planning, inputError,
-                    onDone = { if (route == null) calculate() },
-                ) { lat, lon ->
-                    PlannerModel.input = input.copy(originLat = lat, originLon = lon)
-                    inputError = false
-                }
+                    RouteEnd.START, input.start, Node.RING, Segment.THIN,
+                    Modifier.onPlaced { span.startY = span.nodeIn(it) }, !planning, search,
+                )
             },
         )
     }
@@ -212,7 +208,7 @@ fun PlannerScreen(
 
 /** Was in der Mitte steht; gleiche Aussage = kein Übergang. */
 private data class Facts(
-    val invalid: Boolean, val planning: Boolean, val route: ValidatedRouteV1?, val error: RouteCoordinator.State.Error?,
+    val missing: RouteEnd?, val planning: Boolean, val route: ValidatedRouteV1?, val error: RouteCoordinator.State.Error?,
 )
 
 /** Lage der beiden Knoten auf der Seite: Zwischen ihnen wird die Strecke in einem Zug gezeichnet. */
@@ -251,36 +247,29 @@ private fun RouteFacts(route: ValidatedRouteV1) {
 }
 
 @Composable
-private fun Problem(title: String, detail: String) = Column(Modifier.announced()) {
+internal fun Problem(title: String, detail: String) = Column(Modifier.announced()) {
     Strong(title, size = Type.Title, color = Palette.Amber)
     Body(detail)
 }
 
+private fun nextStep(missing: RouteEnd?): String = if (missing == null) "Jetzt die Route berechnen" else "Zuerst ${missing.label} suchen"
+
+/** Ein Ende der Route: die ganze Fläche öffnet die Suche. */
 @Composable
 private fun PlaceRow(
-    name: String, lat: String, lon: String, node: Node, below: Segment, modifier: Modifier, enabled: Boolean, checked: Boolean,
-    onDone: (() -> Unit)? = null, onChange: (String, String) -> Unit,
-) = LineRow(Segment.NONE, modifier, below = below, node = node, nodeY = FIRST_NODE_Y) {
-    Strong(name, Modifier.padding(top = Space.S))
-    val latField: @Composable (Modifier) -> Unit = {
-        LineField(
-            "Breite", lat, { text -> coordinatePair(text)?.let { (a, b) -> onChange(a, b) } ?: onChange(text, lon) }, it, enabled,
-            invalid = checked && lat.coordinate(MAX_LAT) == null, keyboard = KeyboardType.Decimal, action = ImeAction.Next, spokenLabel = "$name, Breite",
-        )
-    }
-    val lonField: @Composable (Modifier) -> Unit = {
-        LineField(
-            "Länge", lon, { text -> onChange(lat, text) }, it, enabled,
-            invalid = checked && lon.coordinate(MAX_LON) == null, keyboard = KeyboardType.Decimal,
-            action = if (onDone == null) ImeAction.Next else ImeAction.Done, onDone = onDone, spokenLabel = "$name, Länge",
-        )
-    }
-    BoxWithConstraints {
-        // Bei großer Schrift untereinander, sonst wären lange Koordinaten abgeschnitten.
-        if (maxWidth < 220.dp * LocalDensity.current.fontScale) {
-            Column { latField(Modifier.fillMaxWidth()); lonField(Modifier.fillMaxWidth()) }
-        } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(Space.L)) { latField(Modifier.weight(1f)); lonField(Modifier.weight(1f)) }
+    end: RouteEnd, place: Place?, node: Node, below: Segment, modifier: Modifier, enabled: Boolean, onSearch: (RouteEnd) -> Unit,
+) = Box(modifier.fillMaxWidth().line(Segment.NONE, below, node, FIRST_NODE_Y).padding(start = CONTENT_START - Space.S, end = CONTENT_END - Space.S)) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 88.dp).press(RoundedCornerShape(Radius.Control), enabled = enabled) { onSearch(end) }
+            .padding(start = Space.S, end = Space.S, top = Space.M, bottom = Space.S),
+        horizontalArrangement = Arrangement.spacedBy(Space.M),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Note(end.label)
+            Strong(place?.name ?: "Name oder Adresse", size = Type.Title, color = if (place == null) Palette.Muted else Palette.Paper)
+            place?.detail?.takeIf(String::isNotEmpty)?.let { Note(it) }
+            place?.let { wayNote(it, end) }?.let { Note(it) }
         }
+        Icon(WegweiserIcons.Search, null, Modifier.align(Alignment.CenterVertically).size(26.dp), tint = if (enabled) Palette.Paper else Palette.Muted)
     }
 }

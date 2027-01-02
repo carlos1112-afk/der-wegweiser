@@ -33,6 +33,7 @@ object WegweiserIcons {
     val Follow = line("Follow", "M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M12 2v4 M12 18v4 M2 12h4 M18 12h4")
     val Overview = line("Overview", "M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5")
     val Warning = line("Warning", "M12 4L2.5 20h19z M12 10v4.5 M12 17.2v.1")
+    val Search = line("Search", "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13z M15.5 15.5L20.5 20.5")
     val Clear = line("Clear", "M7 7l10 10 M17 7L7 17")
 
     fun maneuver(action: ManeuverAction): ImageVector = when (action) {

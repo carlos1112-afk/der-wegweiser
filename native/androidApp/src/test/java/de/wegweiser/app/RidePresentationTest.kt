@@ -1,6 +1,5 @@
 package de.wegweiser.app
 
-import de.wegweiser.app.planning.PlanInput
 import de.wegweiser.app.planning.RideHint
 import de.wegweiser.app.planning.connectorGeoJson
 import de.wegweiser.app.planning.rideHint
@@ -14,7 +13,6 @@ import der.wegweiser.georouter.navigation.ProgressState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class RidePresentationTest {
@@ -54,13 +52,6 @@ class RidePresentationTest {
     }
 
     @Test
-    fun typedCoordinatesCanBeRestored() {
-        val input = PlanInput("1", "2", "3", "4")
-        assertEquals(input, PlanInput.restore(input.saved()))
-        assertEquals(null, PlanInput.restore(listOf("1")))
-    }
-
-    @Test
     fun acceptedWayBackIsNotReportedAsMissingGps() {
         assertEquals(RideHint.RejoinTaken, rideHint(null, offRoute = false, rejoinTaken = true))
         assertEquals(RideHint.NoFix, rideHint(null, offRoute = false))
@@ -79,13 +70,6 @@ class RidePresentationTest {
     fun confirmedOffRouteWinsOverSingleUncertainFix() {
         assertEquals(RideHint.OffRoute(85.0), rideHint(state(NavigationStatus.OFF_ROUTE, null, 85.0), true))
         assertEquals(RideHint.OffRoute(null), rideHint(state(NavigationStatus.POSITION_UNCERTAIN, null, null), true))
-    }
-
-    @Test
-    fun coordinatesAcceptCommaAndRejectEverythingOutsideEarth() {
-        assertEquals(listOf(52.5, 13.4, 52.6, 13.5), PlanInput(" 52,5", "13.4", "52.6", "13,5 ").parsed())
-        listOf("", "abc", "NaN", "Infinity", "91", "-90.1").forEach { assertNull(PlanInput(originLat = it).parsed(), it) }
-        listOf("", "180.5", "-181").forEach { assertNull(PlanInput(destLon = it).parsed(), it) }
     }
 
     @Test

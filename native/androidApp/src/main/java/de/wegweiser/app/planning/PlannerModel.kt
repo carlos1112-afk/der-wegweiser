@@ -14,27 +14,27 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-/** Eingaben einer Planung, wie getippt. */
-internal data class PlanInput(
-    val originLat: String = "52.52",
-    val originLon: String = "13.40",
-    val destLat: String = "52.53",
-    val destLon: String = "13.41",
-) {
-    /** Start- und Zielkoordinaten oder null, wenn etwas fehlt oder außerhalb der Erde liegt. */
-    fun parsed(): List<Double>? {
-        val lat = listOf(originLat, destLat).map { it.coordinate(MAX_LAT) ?: return null }
-        val lon = listOf(originLon, destLon).map { it.coordinate(MAX_LON) ?: return null }
-        return listOf(lat[0], lon[0], lat[1], lon[1])
-    }
+/** Gewählte Orte einer Planung; null, solange noch keiner gewählt ist. */
+internal data class PlanInput(val start: Place? = null, val goal: Place? = null) {
+    fun place(end: RouteEnd): Place? = if (end == RouteEnd.GOAL) goal else start
 
+    fun with(end: RouteEnd, place: Place): PlanInput = if (end == RouteEnd.GOAL) copy(goal = place) else copy(start = place)
+
+    /** Was als Nächstes zu wählen ist; null, wenn beides da ist. */
+    val missing: RouteEnd? get() = RouteEnd.entries.firstOrNull { place(it) == null }
 
     /** Für das Sichern über das Beenden der App im Hintergrund hinaus. */
-    fun saved(): List<String> = listOf(originLat, originLon, destLat, destLon)
+    fun saved(): List<String> = listOf(start, goal).flatMap { p ->
+        if (p == null) List(FIELDS) { "" } else listOf(p.name, p.detail, "${p.lat}", "${p.lon}", p.wayDistanceM?.toString().orEmpty())
+    }
 
     companion object {
-        fun restore(saved: List<String>): PlanInput? =
-            if (saved.size == 4) PlanInput(saved[0], saved[1], saved[2], saved[3]) else null
+        private const val FIELDS = 5
+
+        fun restore(saved: List<String>): PlanInput? = saved.takeIf { it.size == 2 * FIELDS }?.chunked(FIELDS)?.map { (name, detail, lat, lon, way) ->
+            val at = (lat.coordinate(MAX_LAT) ?: return@map null) to (lon.coordinate(MAX_LON) ?: return@map null)
+            Place(name, detail, at.first, at.second, way.toIntOrNull())
+        }?.let { (start, goal) -> PlanInput(start, goal) }
     }
 }
 
@@ -85,16 +85,19 @@ internal object PlannerModel {
         plannedInput = null
     }
 
-    /** false = Eingabe ungültig. */
-    fun plan(): Boolean {
-        val active = coordinator ?: return false
-        val (a, b, c, d) = input.parsed() ?: return false
+    fun choose(end: RouteEnd, place: Place) {
+        input = input.with(end, place)
+    }
+
+    fun plan() {
+        val active = coordinator ?: return
+        val start = input.start ?: return
+        val goal = input.goal ?: return
         val state = active.state.value
-        if (state is RouteCoordinator.State.Planning || state is RouteCoordinator.State.Navigating) return true
+        if (state is RouteCoordinator.State.Planning || state is RouteCoordinator.State.Navigating) return
         plannedInput = input
         val now = System.currentTimeMillis()
-        scope.launch { active.plan(GeoRequests.destination(a, b, c, d, now, "app-$now")) }
-        return true
+        scope.launch { active.plan(GeoRequests.destination(start.lat, start.lon, goal.lat, goal.lon, now, "app-$now")) }
     }
 }
 

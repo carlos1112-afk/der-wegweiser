@@ -21,6 +21,9 @@ import de.wegweiser.app.planning.ActiveNavigationScreen
 import de.wegweiser.app.planning.CurrentRoute
 import de.wegweiser.app.planning.PlanInput
 import de.wegweiser.app.planning.PlannerModel
+import de.wegweiser.app.planning.RouteEnd
+import de.wegweiser.app.planning.SearchScreen
+import de.wegweiser.app.planning.placeSearch
 import de.wegweiser.app.planning.PlannerScreen
 import de.wegweiser.app.planning.RouteMap
 import de.wegweiser.app.ui.LineRow
@@ -67,6 +70,12 @@ class MainActivity : ComponentActivity() {
         if (PlannerModel.input == PlanInput()) {
             savedInstanceState?.getStringArrayList("planInput")?.let(PlanInput::restore)?.let { PlannerModel.input = it }
         }
+        // Nur nach einem Prozessende: Beim Drehen lebt die Suche samt Treffern weiter.
+        if (placeSearch.query.isEmpty()) {
+            savedInstanceState?.getStringArrayList("placeSearch")?.let { (end, query) ->
+                RouteEnd.entries.find { it.name == end }?.let { placeSearch.open(it, query) }
+            }
+        }
         // Die App ist immer dunkel: helle Systemsymbole auch bei hellem Systemdesign.
         enableEdgeToEdge(SystemBarStyle.dark(Color.Transparent.toArgb()), SystemBarStyle.dark(Color.Transparent.toArgb()))
         setContent {
@@ -97,6 +106,7 @@ class MainActivity : ComponentActivity() {
             outState.putString("routerState", it)
         }
         outState.putStringArrayList("planInput", ArrayList(PlannerModel.input.saved()))
+        outState.putStringArrayList("placeSearch", arrayListOf(placeSearch.end.name, placeSearch.query))
     }
 }
 
@@ -117,6 +127,18 @@ private fun Route.tab(): Tab? = when (this) {
     else -> null
 }
 
+// Die alte Seite bleibt beim Überblenden kurz antippbar: Ein Doppeltipp darf weder zwei Suchen öffnen noch zwei Seiten schließen.
+private fun Router.openSearch() {
+    if (state.value.current is Route.SimpleRoutePlanner) push(Route.SearchModal)
+}
+
+/** false, wenn die Suche schon geschlossen ist. */
+private fun Router.closeSearch(): Boolean {
+    if (state.value.current != Route.SearchModal) return false
+    if (!pop()) openTab(Tab.PLAN)
+    return true
+}
+
 /** Der Router verlangt eine nicht leere ID; der Screen richtet sich nach RideState. */
 private const val NO_SESSION = "none"
 
@@ -129,7 +151,8 @@ private fun ScreenContent(route: Route, router: Router, requestPermissions: (Arr
         is Route.StartScreen -> StartScreen(router::openTab, router::openRide, { router.push(Route.Settings) }, requestPermissions)
         is Route.Settings -> SettingsScreen { router.pop() }
         is Route.RouteArchive -> ArchiveScreen(router::openTab)
-        is Route.SimpleRoutePlanner -> PlannerScreen(http, AppConfig.baseUrl, router::openRide, requestPermissions)
+        is Route.SimpleRoutePlanner -> PlannerScreen(http, AppConfig.baseUrl, router::openSearch, router::openRide, requestPermissions)
+        is Route.SearchModal -> SearchScreen(http, AppConfig.baseUrl, router::closeSearch)
         is Route.MapView -> {
             val r = CurrentRoute.route
             if (r != null) RouteMap(r) else PlaceholderScreen("Karte", "Keine Route geplant", router)

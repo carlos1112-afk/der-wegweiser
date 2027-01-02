@@ -43,10 +43,9 @@ actual class HttpClient actual constructor(timeoutMs: Long) {
                 }
 
                 override fun onResponse(call: Call, response: Response) {
-                    response.use {
-                        val body = it.body?.string().orEmpty()
-                        if (cont.isActive) cont.resume(HttpResponse(it.code, body))
-                    }
+                    // Reißt die Verbindung erst beim Lesen ab, meldet OkHttp das nicht mehr über onFailure.
+                    val result = runCatching { response.use { HttpResponse(it.code, it.body?.string().orEmpty()) } }
+                    if (cont.isActive) cont.resumeWith(result)
                 }
             })
         }
