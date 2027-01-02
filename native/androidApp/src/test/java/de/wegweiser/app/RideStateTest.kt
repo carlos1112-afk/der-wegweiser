@@ -3,6 +3,7 @@ package de.wegweiser.app
 import de.wegweiser.core.device.LocationFix
 import de.wegweiser.core.geo.GeoPoint
 import de.wegweiser.core.geo.MetricValue
+import der.wegweiser.georouter.archive.FileRouteArchive
 import der.wegweiser.georouter.contracts.Coordinate
 import der.wegweiser.georouter.contracts.CriteriaV1
 import der.wegweiser.georouter.contracts.CriteriaWeightsV1
@@ -24,6 +25,8 @@ import der.wegweiser.georouter.contracts.SurfacePreference
 import der.wegweiser.georouter.contracts.ValidatedRouteV1
 import der.wegweiser.georouter.geometry.Distance
 import der.wegweiser.georouter.validation.RouteValidator
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -32,70 +35,69 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
+private val a = Coordinate(52.52, 13.40)
+private val b = Coordinate(52.53, 13.41)
+private val c = Coordinate(52.54, 13.42)
+
+internal fun testRequest(): RouteRequestV1 {
+    val now = System.currentTimeMillis()
+    return RouteRequestV1.Destination(
+        version = 1,
+        requestId = "test-req",
+        planning = PlanningMode.STANDARD,
+        start = RouteLocation(
+            lat = a.lat, lng = a.lng, source = LocationSource.MANUAL,
+            observedAt = now, accuracyM = null, confirmed = true,
+        ),
+        destination = c,
+        mandatoryStops = emptyList(),
+        interests = emptyList(),
+        criteria = CriteriaV1(
+            hard = emptyList(),
+            surfacePreference = SurfacePreference.ANY,
+            wishes = "",
+            weights = CriteriaWeightsV1(0.5, 0.5, 0.5),
+        ),
+        profile = ProfileSnapshotV1(
+            bike = "bicycle", batteryPercent = null, batteryCapacityWh = null,
+            confirmedAt = now, consentVersion = "v1",
+        ),
+    )
+}
+
+internal fun testRoute(request: RouteRequestV1 = testRequest()): ValidatedRouteV1 {
+    val geometry = listOf(a, b, c)
+    val cum = Distance.cumulative(geometry)
+    val total = cum.last()
+    val candidate = RouteCandidateV1(
+        version = 1,
+        id = "test-route",
+        requestId = request.requestId,
+        execution = ExecutionMode.ONLINE,
+        geometry = geometry,
+        metrics = RouteMetricsV1(
+            distanceM = MetricV1(total, MetricQuality.KNOWN, "test"),
+            ascentM = MetricV1(null, MetricQuality.UNKNOWN),
+            durationS = MetricV1(null, MetricQuality.UNKNOWN),
+            energyWh = MetricV1(null, MetricQuality.UNKNOWN),
+        ),
+        maneuvers = listOf(
+            ManeuverV1(0, 0.0, ManeuverAction.STRAIGHT, "Start"),
+            ManeuverV1(1, cum[1], ManeuverAction.TURN_LEFT, "Links"),
+            ManeuverV1(2, cum[2], ManeuverAction.ARRIVE, "Ziel"),
+        ),
+        provenance = RouteProvenance(Engine.VALHALLA, "test", "test", "bicycle"),
+        criteriaFindings = emptyList(),
+    )
+    return runBlocking { RouteValidator.validate(request, candidate) }
+}
+
 /** WP-0.2: RideState läuft auf georouter NavigationSessionController + RideRecorder. */
 class RideStateTest {
-
-    private val a = Coordinate(52.52, 13.40)
-    private val b = Coordinate(52.53, 13.41)
-    private val c = Coordinate(52.54, 13.42)
 
     @AfterTest
     fun tearDown() {
         RideState.stopSession()
-    }
-
-    private fun buildRequest(): RouteRequestV1 {
-        val now = System.currentTimeMillis()
-        return RouteRequestV1.Destination(
-            version = 1,
-            requestId = "test-req",
-            planning = PlanningMode.STANDARD,
-            start = RouteLocation(
-                lat = a.lat, lng = a.lng, source = LocationSource.MANUAL,
-                observedAt = now, accuracyM = null, confirmed = true,
-            ),
-            destination = c,
-            mandatoryStops = emptyList(),
-            interests = emptyList(),
-            criteria = CriteriaV1(
-                hard = emptyList(),
-                surfacePreference = SurfacePreference.ANY,
-                wishes = "",
-                weights = CriteriaWeightsV1(0.5, 0.5, 0.5),
-            ),
-            profile = ProfileSnapshotV1(
-                bike = "bicycle", batteryPercent = null, batteryCapacityWh = null,
-                confirmedAt = now, consentVersion = "v1",
-            ),
-        )
-    }
-
-    private fun route(): ValidatedRouteV1 {
-        val request = buildRequest()
-        val geometry = listOf(a, b, c)
-        val cum = Distance.cumulative(geometry)
-        val total = cum.last()
-        val candidate = RouteCandidateV1(
-            version = 1,
-            id = "test-route",
-            requestId = request.requestId,
-            execution = ExecutionMode.ONLINE,
-            geometry = geometry,
-            metrics = RouteMetricsV1(
-                distanceM = MetricV1(total, MetricQuality.KNOWN, "test"),
-                ascentM = MetricV1(null, MetricQuality.UNKNOWN),
-                durationS = MetricV1(null, MetricQuality.UNKNOWN),
-                energyWh = MetricV1(null, MetricQuality.UNKNOWN),
-            ),
-            maneuvers = listOf(
-                ManeuverV1(0, 0.0, ManeuverAction.STRAIGHT, "Start"),
-                ManeuverV1(1, cum[1], ManeuverAction.TURN_LEFT, "Links"),
-                ManeuverV1(2, cum[2], ManeuverAction.ARRIVE, "Ziel"),
-            ),
-            provenance = RouteProvenance(Engine.VALHALLA, "test", "test", "bicycle"),
-            criteriaFindings = emptyList(),
-        )
-        return runBlocking { RouteValidator.validate(request, candidate) }
     }
 
     private fun fix(point: Coordinate, ts: Long, accuracy: Double = 5.0) = LocationFix(
@@ -107,7 +109,7 @@ class RideStateTest {
 
     @Test
     fun startSessionCreatesSessionAndProgressAdvancesOnRoute() {
-        RideState.startSession(route(), buildRequest())
+        RideState.startSession(testRoute(), testRequest())
         assertTrue(RideState.isNavigating)
         assertNotNull(RideState.session)
 
@@ -124,7 +126,7 @@ class RideStateTest {
 
     @Test
     fun remainingDistanceSaysWhatItReallyMeans() {
-        RideState.startSession(route(), buildRequest())
+        RideState.startSession(testRoute(), testRequest())
         val label = { RideState.remainingLabel }
         assertEquals("Rest der Route: ${label()}", RideState.remainingSentence())
         assertEquals("Rest der Route", RideState.remainingCaption(stale = true))
@@ -136,7 +138,7 @@ class RideStateTest {
 
     @Test
     fun repeatedOffRouteFixesTriggerOffRouteFlag() {
-        RideState.startSession(route(), buildRequest())
+        RideState.startSession(testRoute(), testRequest())
         val far = Coordinate(52.40, 13.20)
         val now = System.currentTimeMillis()
         RideState.onFix(fix(far, now - 9_000))
@@ -147,7 +149,7 @@ class RideStateTest {
 
     @Test
     fun stopSessionClearsSessionAndNavigationFlag() {
-        RideState.startSession(route(), buildRequest())
+        RideState.startSession(testRoute(), testRequest())
         RideState.stopSession()
         assertNull(RideState.session)
         assertEquals(false, RideState.isNavigating)
@@ -155,27 +157,27 @@ class RideStateTest {
 
     @Test
     fun startingAgainWhileNavigatingReplacesSession() {
-        RideState.startSession(route(), buildRequest())
+        RideState.startSession(testRoute(), testRequest())
         val first = RideState.session
-        RideState.startSession(route(), buildRequest())
+        RideState.startSession(testRoute(), testRequest())
         assertTrue(RideState.isNavigating)
         assertTrue(RideState.session !== first)
     }
 
     private fun goOffRoute(): RejoinPlan {
-        RideState.startSession(route(), buildRequest())
+        RideState.startSession(testRoute(), testRequest())
         val off = Coordinate(52.52, 13.403)
         val now = System.currentTimeMillis()
         listOf(9_000L, 4_500L, 1_000L).forEach { RideState.onFix(fix(off, now - it)) }
         assertTrue(RideState.offRoute)
-        val request = (buildRequest() as RouteRequestV1.Destination).copy(requestId = "conn", destination = b)
+        val request = (testRequest() as RouteRequestV1.Destination).copy(requestId = "conn", destination = b)
         val geometry = listOf(a, b)
         val connector = runBlocking {
             RouteValidator.validate(
                 request,
-                route().candidate.copy(
+                testRoute().candidate.copy(
                     id = "conn", requestId = "conn", geometry = geometry, maneuvers = emptyList(),
-                    metrics = route().metrics.copy(
+                    metrics = testRoute().metrics.copy(
                         distanceM = MetricV1(Distance.cumulative(geometry).last(), MetricQuality.KNOWN, "test"),
                     ),
                 ),
@@ -199,7 +201,7 @@ class RideStateTest {
     @Test
     fun rejoinOfEndedRideIsRejected() {
         val plan = goOffRoute()
-        RideState.startSession(route(), buildRequest())
+        RideState.startSession(testRoute(), testRequest())
         assertEquals(false, RideState.acceptRejoin(plan))
         assertNull(RideState.rejoinGeometry)
     }
@@ -209,5 +211,32 @@ class RideStateTest {
         goOffRoute()
         RideState.onFix(fix(Coordinate(52.52, 13.403), System.currentTimeMillis(), accuracy = 90.0))
         assertTrue(RideState.offRoute)
+    }
+
+    private fun ride() {
+        RideState.startSession(testRoute(), testRequest(), "Tiergarten")
+        val now = System.currentTimeMillis()
+        (0..5).forEach { RideState.onFix(fix(Coordinate(a.lat + it * 0.0002, a.lng + it * 0.0002), now - 10_000 + it * 2_000L)) }
+    }
+
+    @Test
+    fun endedRideIsSavedOnceWithItsGoal() {
+        val log = RideState.log
+        try {
+            val mine = RideLog(CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
+            mine.open(FileRouteArchive(MemoryStore()) { System.currentTimeMillis() })
+            RideState.log = mine
+            ride()
+            RideState.stopSession()
+            RideState.stopSession()
+            assertEquals(listOf("Richtung Tiergarten"), mine.rides?.map { it.title })
+            // Auch wer direkt neu losfährt, verliert die vorige Fahrt nicht.
+            ride()
+            RideState.startSession(testRoute(), testRequest())
+            assertEquals(2, mine.rides?.size)
+        } finally {
+            RideState.stopSession()
+            RideState.log = log
+        }
     }
 }

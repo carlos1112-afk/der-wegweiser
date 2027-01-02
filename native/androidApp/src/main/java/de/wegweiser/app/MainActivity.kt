@@ -6,10 +6,13 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -65,6 +68,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppConfig.load(this)
+        rideLog.open(this)
         savedInstanceState?.getString("routerState")?.let {
             appRouter.onRestoreInstanceState(mapOf("routerState" to it))
         }
@@ -87,12 +91,18 @@ class MainActivity : ComponentActivity() {
                     val router = remember { appRouter }
                     RouterBackHandler(router)
                     val state by router.state.collectAsState()
+                    // Hier oben, damit die Liste nach dem Ansehen einer Fahrt an ihrer Stelle bleibt.
+                    val archiveScroll = rememberScrollState()
+                    LaunchedEffect(state.current) {
+                        if (state.current !is Route.RouteArchive && state.current !is Route.RideSummary) archiveScroll.scrollTo(0)
+                    }
                     Shell(state.current.tab(), RideState.isNavigating, router::openTab) {
                         // Zur Fahrt hart umschalten: Die Ansage muss im ersten Bild lesbar sein.
                         RouterHost(router, instant = { it is Route.ActiveNavigation && RideState.isNavigating }) { route ->
                             ScreenContent(
                                 route = route,
                                 router = router,
+                                archiveScroll = archiveScroll,
                                 requestPermissions = ::requestPermissions,
                             )
                         }
@@ -134,6 +144,11 @@ private fun Router.openSearch() {
     if (state.value.current is Route.SimpleRoutePlanner) push(Route.SearchModal)
 }
 
+/** Ein Doppeltipp öffnet die Fahrt nur einmal. */
+private fun Router.openSavedRide(id: String) {
+    if (state.value.current !is Route.RideSummary) push(Route.RideSummary(id))
+}
+
 /** false, wenn die Suche schon geschlossen ist. */
 private fun Router.closeSearch(): Boolean {
     if (state.value.current != Route.SearchModal) return false
@@ -147,12 +162,13 @@ private const val NO_SESSION = "none"
 private fun Router.openRide(sessionId: String) = replaceStack(Route.StartScreen, Route.ActiveNavigation(sessionId))
 
 @Composable
-private fun ScreenContent(route: Route, router: Router, requestPermissions: (Array<String>, (Boolean) -> Unit) -> Unit) {
+private fun ScreenContent(route: Route, router: Router, archiveScroll: ScrollState, requestPermissions: (Array<String>, (Boolean) -> Unit) -> Unit) {
     val http = remember { HttpClient(timeoutMs = 20_000L) }
     when (route) {
-        is Route.StartScreen -> StartScreen(router::openTab, router::openRide, { router.push(Route.Settings) }, requestPermissions)
+        is Route.StartScreen -> StartScreen(router::openTab, router::openRide, { router.push(Route.Settings) }, router::openSavedRide, requestPermissions)
         is Route.Settings -> SettingsScreen { router.pop() }
-        is Route.RouteArchive -> ArchiveScreen(router::openTab)
+        is Route.RouteArchive -> ArchiveScreen(router::openTab, router::openSavedRide, archiveScroll)
+        is Route.RideSummary -> RideScreen(route.sessionId) { router.pop() }
         is Route.SimpleRoutePlanner -> PlannerScreen(http, AppConfig.baseUrl, router::openSearch, router::openRide, requestPermissions)
         is Route.SearchModal -> SearchScreen(http, AppConfig.baseUrl, router::closeSearch)
         is Route.MapView -> {

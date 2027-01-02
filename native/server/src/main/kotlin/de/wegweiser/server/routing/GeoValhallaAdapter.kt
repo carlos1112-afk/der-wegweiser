@@ -120,14 +120,15 @@ class GeoValhallaAdapter(
 
     /**
      * Valhalla liefert `type` als Integer-Code (nicht als String): 9 slight-right, 10/11/12 right,
-     * 13/14/15 left, 16 slight-left, 26/27 roundabout, 4/5/6 arrive; Rest = straight.
+     * 13/14/15 left, 16 slight-left, 26/27 roundabout, 4/5/6 arrive; 18/20/23 Auffahrt, Ausfahrt und
+     * „halten“ nach rechts, 19/21/24 nach links; Rest = straight.
      * String-Fallback nur ergänzend für ältere Fixtures.
      */
     private fun actionOf(code: Int?, name: String?): ManeuverAction = when (code) {
-        9 -> ManeuverAction.SLIGHT_RIGHT
+        9, 18, 20, 23 -> ManeuverAction.SLIGHT_RIGHT
         10, 11, 12 -> ManeuverAction.TURN_RIGHT
         13, 14, 15 -> ManeuverAction.TURN_LEFT
-        16 -> ManeuverAction.SLIGHT_LEFT
+        16, 19, 21, 24 -> ManeuverAction.SLIGHT_LEFT
         26, 27 -> ManeuverAction.ROUNDABOUT
         4, 5, 6 -> ManeuverAction.ARRIVE
         null -> when (name?.trim()?.lowercase()) {

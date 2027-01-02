@@ -117,7 +117,7 @@ fun PlannerScreen(
                 (coordinator.state.value as? RouteCoordinator.State.Accepted)?.let { accepted ->
                     CurrentRoute.route = accepted.route
                     CurrentRoute.request = accepted.request
-                    RideState.startNavigation(context, accepted.route, accepted.request)
+                    RideState.startNavigation(context, accepted.route, accepted.request, goalName = (input.goal as? Place)?.name)
                     coordinator.startNavigation()
                     onRide("sess-" + accepted.route.id)
                 }

@@ -73,6 +73,7 @@ import org.maplibre.android.style.sources.GeoJsonSource
  * [position] ist der letzte echte GPS-Fix; null zeigt keinen Punkt.
  * [riddenM] ist die auf [points] schon zurückgelegte Strecke; sie wird dünn wie hinter dem Fahrerpfeil.
  * [connector] ist ein gefundener, noch nicht übernommener Weg zurück (gestrichelt).
+ * [showGoal] setzt den Zielstein ans Ende; eine gefahrene Strecke endet nicht unbedingt am Ziel.
  * Mit [follow] läuft der Ausschnitt dem Standort nach, bis der Nutzer die Karte verschiebt.
  */
 @Composable
@@ -83,6 +84,7 @@ fun RouteTileMap(
     follow: Boolean = false,
     connector: List<Coordinate> = emptyList(),
     riddenM: Double = 0.0,
+    showGoal: Boolean = true,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -132,7 +134,7 @@ fun RouteTileMap(
                             isAttributionEnabled = false
                             compassGravity = Gravity.TOP or Gravity.START
                         }
-                        val style = Style.Builder().fromJson(routeStyleJson(shownPoints[0]))
+                        val style = Style.Builder().fromJson(routeStyleJson(shownPoints[0], showGoal))
                         images.forEach { (name, image) -> style.withImage(name, image) }
                         // Während des Ladens eingetroffene Route und Position nachziehen.
                         map.setStyle(style) { latest[0]() }
@@ -168,7 +170,7 @@ fun RouteTileMap(
                         getSourceAs<GeoJsonSource>("ridden")?.setGeoJson(connectorGeoJson(ridden))
                         if (all) {
                             getSourceAs<GeoJsonSource>("route")?.setGeoJson(lineGeoJson(points))
-                            getSourceAs<GeoJsonSource>("goal")?.setGeoJson(positionGeoJson(points.lastOrNull()))
+                            getSourceAs<GeoJsonSource>("goal")?.setGeoJson(positionGeoJson(points.lastOrNull().takeIf { showGoal }))
                         }
                     }
                     Unit
@@ -214,8 +216,8 @@ fun RouteTileMap(
  * und es gibt weniger Symbole. Die Übersicht behält die feinen Kacheln, sonst fehlten dort die Ortsnamen.
  * Sie bleibt unter den großen Kacheln liegen: Ohne sie wäre die Karte beim Hineinzoomen dunkel, bis diese geladen sind.
  */
-internal fun routeStyleJson(points: List<Coordinate>): String {
-    val goal = points.lastOrNull()
+internal fun routeStyleJson(points: List<Coordinate>, showGoal: Boolean = true): String {
+    val goal = points.lastOrNull().takeIf { showGoal }
     val sources = listOf(
         """"osm":${tileSourceJson(256, NEAR_ZOOM + 1)}""",
         """"osm-near":${tileSourceJson(512, 19)}""",

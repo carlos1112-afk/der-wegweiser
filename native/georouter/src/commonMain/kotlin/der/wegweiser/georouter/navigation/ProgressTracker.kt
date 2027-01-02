@@ -2,6 +2,7 @@ package der.wegweiser.georouter.navigation
 
 import der.wegweiser.georouter.contracts.Coordinate
 import der.wegweiser.georouter.contracts.LocationSource
+import der.wegweiser.georouter.contracts.ManeuverAction
 import der.wegweiser.georouter.contracts.ManeuverV1
 import der.wegweiser.georouter.contracts.RejoinCandidate
 import der.wegweiser.georouter.contracts.RouteLocation
@@ -23,8 +24,12 @@ data class ProgressState(
     val shouldRequestRejoin: Boolean,
     val nextManeuver: ManeuverV1?,
     /** Strecke bis [nextManeuver]; gilt auch auf dem Verbinder, wo progressM die Originalroute zählt. */
-    val nextManeuverInM: Double? = null
+    val nextManeuverInM: Double? = null,
+    /** Die nächsten beiden Manöver, bei denen etwas zu tun ist, also ohne „geradeaus“. Nur mit sicherer Position. */
+    val turnsAhead: List<TurnAhead> = emptyList()
 )
+
+data class TurnAhead(val maneuver: ManeuverV1, val inM: Double)
 
 /**
  * Reiner Pilot-Tracker: Segmentprojektion mit Fenster, Hysterese für Off-/On-Route,
@@ -166,7 +171,8 @@ class ProgressTracker(
             distanceFromRouteM = projection.distanceM,
             shouldRequestRejoin = shouldRejoin,
             nextManeuver = next,
-            nextManeuverInM = next?.let { it.distanceAlongM - progress }
+            nextManeuverInM = next?.let { it.distanceAlongM - progress },
+            turnsAhead = if (next == null) emptyList() else turnsFrom(progress, 0.0)
         )
         _state.value = result
         return result
@@ -201,10 +207,18 @@ class ProgressTracker(
     }
 
     private fun onRoute(): ProgressState = nextManeuver().let {
-        ProgressState(NavigationStatus.ON_ROUTE, progress, null, false, it, it?.let { m -> m.distanceAlongM - progress })
+        ProgressState(NavigationStatus.ON_ROUTE, progress, null, false, it, it?.let { m -> m.distanceAlongM - progress }, turnsFrom(progress, 0.0))
     }
 
     private fun nextManeuver(): ManeuverV1? = route.maneuvers.firstOrNull { it.distanceAlongM > progress }
+
+    /** [beforeM]: Weg bis zum Punkt [fromM] dieser Route, etwa der Rest eines Verbinders. */
+    internal fun turnsFrom(fromM: Double, beforeM: Double): List<TurnAhead> =
+        route.maneuvers.asSequence()
+            .filter { it.distanceAlongM > fromM && it.action != ManeuverAction.STRAIGHT }
+            .take(2)
+            .map { TurnAhead(it, beforeM + it.distanceAlongM - fromM) }
+            .toList()
 
     private fun resetEvidence() {
         offSince = null; offCount = 0; onSince = null; onCount = 0

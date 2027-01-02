@@ -13,6 +13,8 @@ object AppConfig {
     private const val PREFS = "wegweiser_config"
     private const val KEY_BASE_URL = "base_url"
     private const val KEY_HUD_PROFILE = "hud_profile"
+    private const val KEY_KEEP_RIDES = "keep_rides"
+    private const val KEY_VOICE = "voice"
 
     /** Dev-Default für den Emulator; auf echtem Gerät in den Einstellungen überschreiben. */
     const val DEFAULT_BASE_URL = "http://$EMULATOR_HOST:8080"
@@ -25,7 +27,17 @@ object AppConfig {
     var hudProfile: HudProfile by mutableStateOf(HudProfile.cockpit)
         private set
 
+    /** Beendete Fahrten im Archiv auf diesem Gerät behalten. */
+    var keepRides: Boolean by mutableStateOf(true)
+        private set
+
+    /** Abbiegungen beim Fahren ansagen. */
+    var voice: Boolean by mutableStateOf(true)
+        private set
+
     fun load(context: Context) {
+        keepRides = prefs(context).getBoolean(KEY_KEEP_RIDES, true)
+        voice = prefs(context).getBoolean(KEY_VOICE, true)
         hudProfile = parseHudProfile(prefs(context).getString(KEY_HUD_PROFILE, null))
         val stored = prefs(context).getString(KEY_BASE_URL, null)
         baseUrl = stored?.let(::normalizeBaseUrl) ?: DEFAULT_BASE_URL
@@ -42,6 +54,16 @@ object AppConfig {
     fun saveHudProfile(context: Context, profile: HudProfile) {
         prefs(context).edit().putString(KEY_HUD_PROFILE, profile.name).apply()
         hudProfile = profile
+    }
+
+    fun saveKeepRides(context: Context, on: Boolean) {
+        prefs(context).edit().putBoolean(KEY_KEEP_RIDES, on).apply()
+        keepRides = on
+    }
+
+    fun saveVoice(context: Context, on: Boolean) {
+        prefs(context).edit().putBoolean(KEY_VOICE, on).apply()
+        voice = on
     }
 
     /** Unbekannte oder fehlende Werte fallen auf die Kartenansicht zurück. */

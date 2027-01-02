@@ -120,4 +120,21 @@ class GeoValhallaAdapterTest {
             route.maneuvers.map { it.action },
         )
     }
+
+    @Test
+    fun rampsExitsAndForksKeepTheirSide() = runBlocking {
+        val types = listOf(18, 19, 20, 21, 23, 24)
+        val pts = (0..6).map { GeoPoint(52.52 + it * 0.005, 13.40) }
+        val maneuvers = types.mapIndexed { i, type -> """{"type":$type,"instruction":"x","begin_shape_index":$i}""" }
+        val json = """{"trip":{"legs":[{"shape":"${encodeShape(pts)}","summary":{"time":600.0},"maneuvers":[${maneuvers.joinToString(",")}]}]}}"""
+        val request = GeoRouterPlanning.buildDestinationRequest(
+            requestId = "geo-valhalla-ramps",
+            originLat = pts.first().lat, originLon = pts.first().lon,
+            destinationLat = pts.last().lat, destinationLon = pts.last().lon,
+            nowEpochMs = 1_000L,
+        )
+        val right = ManeuverAction.SLIGHT_RIGHT
+        val left = ManeuverAction.SLIGHT_LEFT
+        assertEquals(listOf(right, left, right, left, right, left), adapter().parseAndValidate(request, json).getOrThrow().maneuvers.map { it.action })
+    }
 }

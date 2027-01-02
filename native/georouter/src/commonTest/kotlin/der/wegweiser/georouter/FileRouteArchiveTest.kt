@@ -173,4 +173,33 @@ class FileRouteArchiveTest {
         assertNull(archive.loadRoute(entry.id))
         assertEquals(0, archive.list(ArchiveType.PLANNED_ROUTE).size)
     }
+
+    @Test
+    fun rideListShowsGoalAndMeasuredTrackNewestFirst() = runTest {
+        val store = FakeArchiveStore()
+        val archive = archive(store)
+        val route = validateWithReferenceSha(destinationRequest())
+        archive.saveRoute(route, ArchiveType.PLANNED_ROUTE)
+        val session = NavigationSessionV1(sessionId = "s", originalRequest = destinationRequest(), originalRoute = route)
+        val older = archive.saveRide(session, listOf(GpsTrackPoint(52.52, 13.405, TEST_TIME, 5.0), GpsTrackPoint(52.53, 13.405, TEST_TIME + 200_000, 5.0)), "Tiergarten")
+        clock += 1000
+        val newer = archive.saveRide(session, emptyList())
+        val rides = archive.listRides()
+        assertEquals(listOf(newer.id, older.id), rides.map { it.entry.id })
+        assertEquals(listOf(null, "Tiergarten"), rides.map { it.label })
+        assertNull(rides[0].summary)
+        assertEquals(1_112.0, rides[1].summary!!.distanceM, 2.0)
+        assertEquals("Tiergarten", archive.loadRide(older.id)?.label)
+    }
+
+    /** Das Alter des GPS-Starts darf beim späteren Öffnen nicht stören. */
+    @Test
+    fun rideCanStillBeOpenedMuchLater() = runTest {
+        val store = FakeArchiveStore()
+        val route = validateWithReferenceSha(destinationRequest())
+        val session = NavigationSessionV1(sessionId = "s", originalRequest = destinationRequest(), originalRoute = route)
+        val entry = archive(store).saveRide(session, listOf(GpsTrackPoint(52.52, 13.405, TEST_TIME, 5.0)))
+        clock += 400L * 86_400_000
+        assertNotNull(archive(store).loadRide(entry.id))
+    }
 }

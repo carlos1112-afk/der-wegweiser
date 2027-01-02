@@ -33,6 +33,7 @@ import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.wegweiser.app.AppConfig
 import de.wegweiser.app.RejoinPlan
@@ -192,7 +193,10 @@ fun ActiveNavigationScreen(onTab: (Tab) -> Unit) {
             val yielding = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState(), reverseScrolling = true)
             // Rückfrage gegen Fehltipps am Lenker; am Ziel ist sie unnötig.
             if (confirmEnd) {
-                EndQuestion(onKeep = { confirmEnd = false }, onEnd = end, yielding)
+                BoxWithConstraints(yielding) {
+                    // Gestapelt reicht „Beenden“ weiter nach links, also liegt dann auch „Weiterfahren“ in voller Breite darüber.
+                    EndQuestion({ confirmEnd = false }, end, stacked = !restFitsBeside(maxWidth, LocalDensity.current.fontScale))
+                }
                 return@Column
             }
             if (offRoute) {
@@ -206,27 +210,42 @@ fun ActiveNavigationScreen(onTab: (Tab) -> Unit) {
                     }
                 }
             }
-            // Bei großer Schrift passt die Reststrecke nicht mehr neben die Knöpfe; im Querformat hat neben der Route der Rückweg Vorrang.
-            val stacked = LocalDensity.current.fontScale > 1.5f
-            if (stacked && !arrived && !(offRoute && isCompactHeight())) {
-                Row(horizontalArrangement = Arrangement.spacedBy(Space.M)) {
-                    BigValue(RideState.remainingLabel, Digits.Small, Modifier.alignBy { it.measuredHeight }, live = true)
-                    Note(RideState.remainingCaption(stale), Modifier.alignByBaseline().weight(1f))
+            BoxWithConstraints {
+                val scale = LocalDensity.current.fontScale
+                // Passt die Reststrecke nicht neben die Knöpfe, steht sie darüber; im Querformat hat neben der Route der Rückweg Vorrang.
+                val stacked = !restFitsBeside(maxWidth, scale)
+                val endBelow = besideIcons(maxWidth) < endWidth(scale)
+                val endAction: @Composable (Modifier) -> Unit = {
+                    if (arrived) PrimaryAction("Beenden", end, it)
+                    else OutlineAction("Beenden", { view.feel(Cue.CONFIRM_END); confirmEnd = true }, it, minHeight = Touch.Ride)
                 }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-                // Am Ziel zählt keine Reststrecke mehr, nur noch der Abschluss.
-                if (!arrived && !stacked) {
-                    Column(Modifier.weight(1f)) {
-                        BigValue(RideState.remainingLabel, Digits.Small, live = true)
-                        Note(RideState.remainingCaption(stale), Modifier.padding(top = 6.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(Space.M)) {
+                    // Am Ziel zählt keine Reststrecke mehr, nur noch der Abschluss.
+                    if (stacked && !arrived && !(offRoute && isCompactHeight())) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Space.M)) {
+                            BigValue(RideState.remainingLabel, Digits.Small, Modifier.alignBy { it.measuredHeight }, live = true)
+                            Note(RideState.remainingCaption(stale), Modifier.alignByBaseline().weight(1f))
+                        }
                     }
-                }
-                IconAction(WegweiserIcons.Start, "Zum Start, Fahrt läuft weiter", { onTab(Tab.START) }, size = Touch.Ride)
-                if (arrived) {
-                    PrimaryAction("Beenden", end, Modifier.weight(1f))
-                } else {
-                    OutlineAction("Beenden", { view.feel(Cue.CONFIRM_END); confirmEnd = true }, if (stacked) Modifier.weight(1f) else Modifier, minHeight = Touch.Ride)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
+                        if (!arrived && !stacked) {
+                            Column(Modifier.weight(1f)) {
+                                BigValue(RideState.remainingLabel, Digits.Small, live = true)
+                                Note(RideState.remainingCaption(stale), Modifier.padding(top = 6.dp))
+                            }
+                        }
+                        // Ohne Stimme ehrlich als stumm zeigen; antippen versucht es mit der nächsten Ansage noch einmal.
+                        val speaking = AppConfig.voice && !RideState.voiceFailed
+                        IconAction(
+                            if (speaking) WegweiserIcons.Voice else WegweiserIcons.VoiceOff,
+                            if (speaking) "Ansagen ausschalten" else "Ansagen einschalten",
+                            { RideState.voiceFailed = false; AppConfig.saveVoice(context, !speaking) },
+                            size = Touch.Ride,
+                        )
+                        IconAction(WegweiserIcons.Start, "Zum Start, Fahrt läuft weiter", { onTab(Tab.START) }, size = Touch.Ride)
+                        if (!endBelow) endAction(if (stacked || arrived) Modifier.weight(1f) else Modifier)
+                    }
+                    if (endBelow) endAction(Modifier.fillMaxWidth())
                 }
             }
         }
@@ -294,6 +313,19 @@ private fun MapBeside(modifier: Modifier, ownFirst: Boolean, own: @Composable ()
 }
 
 private val MIN_MAP_HEIGHT = 168.dp
+
+/** Platz für „Beenden“: Rand und Wortbreite bei normaler Schrift; und was die Reststrecke daneben mindestens braucht. */
+private val END_FRAME = 32.dp
+private val END_LABEL = 76.dp
+private val MIN_REST = 100.dp
+
+private fun besideIcons(width: Dp): Dp = width - (Touch.Ride + Space.S) * 2
+
+private fun endWidth(fontScale: Float): Dp = END_FRAME + END_LABEL * fontScale
+
+/** Passt die Reststrecke neben beide Symbole und „Beenden“? */
+private fun restFitsBeside(width: Dp, fontScale: Float): Boolean =
+    besideIcons(width) - endWidth(fontScale) - Space.S >= MIN_REST * fontScale.coerceAtLeast(1f)
 
 @Composable
 private fun NoRide(onTab: (Tab) -> Unit) {

@@ -25,7 +25,8 @@ internal data class ArchiveEnvelope(
 @Serializable
 internal data class RidePayload(
     val sessionJson: String,
-    val track: List<GpsTrackPoint>
+    val track: List<GpsTrackPoint>,
+    val label: String? = null
 )
 
 /**
@@ -44,10 +45,10 @@ class FileRouteArchive(
         return persist(ArchiveKind.ROUTE, type, payload)
     }
 
-    override suspend fun saveRide(session: NavigationSessionV1, track: List<GpsTrackPoint>): ArchiveEntry {
+    override suspend fun saveRide(session: NavigationSessionV1, track: List<GpsTrackPoint>, label: String?): ArchiveEntry {
         val payload = RoutingJson.encodeToString(
             RidePayload.serializer(),
-            RidePayload(ArchiveSerializer.serializeSession(session), track)
+            RidePayload(ArchiveSerializer.serializeSession(session), track, label)
         )
         return persist(ArchiveKind.RIDE, ArchiveType.RIDE, payload)
     }
@@ -62,11 +63,9 @@ class FileRouteArchive(
     override suspend fun loadRide(id: String): ArchivedRide? {
         val envelope = decode(id) ?: return null
         if (envelope.kind != ArchiveKind.RIDE) return null
-        val payload = runCatching {
-            RoutingJson.decodeFromString(RidePayload.serializer(), envelope.payload)
-        }.getOrNull() ?: return null
+        val payload = ridePayload(envelope) ?: return null
         val session = ArchiveSerializer.deserializeSession(payload.sessionJson).getOrNull() ?: return null
-        return ArchivedRide(entryOf(envelope), session, payload.track)
+        return ArchivedRide(entryOf(envelope), session, payload.track, payload.label)
     }
 
     override suspend fun list(type: ArchiveType): List<ArchiveEntry> =
@@ -75,6 +74,18 @@ class FileRouteArchive(
             .filter { it.type == type }
             .sortedByDescending { it.savedAtMs }
             .map { entryOf(it) }
+
+    override suspend fun listRides(): List<RideEntry> =
+        store.listIds()
+            .mapNotNull { id ->
+                val envelope = decode(id)?.takeIf { it.kind == ArchiveKind.RIDE } ?: return@mapNotNull null
+                val payload = ridePayload(envelope) ?: return@mapNotNull null
+                RideEntry(entryOf(envelope), payload.label, summarize(payload.track))
+            }
+            .sortedByDescending { it.entry.savedAtMs }
+
+    private fun ridePayload(envelope: ArchiveEnvelope): RidePayload? =
+        runCatching { RoutingJson.decodeFromString(RidePayload.serializer(), envelope.payload) }.getOrNull()
 
     override suspend fun delete(id: String): Boolean = store.delete(id)
 

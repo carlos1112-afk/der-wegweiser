@@ -2,6 +2,7 @@ package de.wegweiser.app.planning
 
 import de.wegweiser.app.ui.Proximity
 import der.wegweiser.georouter.contracts.ManeuverAction
+import der.wegweiser.georouter.contracts.ManeuverV1
 import der.wegweiser.georouter.navigation.NavigationStatus
 import der.wegweiser.georouter.navigation.ProgressState
 
@@ -14,8 +15,11 @@ internal sealed interface RideHint {
     data object Arrived : RideHint
     data object Follow : RideHint
     data class OffRoute(val distanceM: Double?) : RideHint
-    /** [atM]: Lage auf der Route; unterscheidet aufeinanderfolgende Abbiegungen mit gleichem Text. */
-    data class Turn(val action: ManeuverAction, val instruction: String, val inM: Double?, val atM: Double? = null) : RideHint
+    /**
+     * [atM]: Lage auf der Route; unterscheidet aufeinanderfolgende Abbiegungen mit gleichem Text.
+     * [then]: nur für die Ansage; Abbiegung, die so dicht folgt, dass eine eigene zu spät käme.
+     */
+    data class Turn(val action: ManeuverAction, val instruction: String, val inM: Double?, val atM: Double? = null, val then: ManeuverV1? = null) : RideHint
 }
 
 /** Ohne aktuelle Fixes ([stale]) ist alles Weitere veraltet. Bestätigtes Off-Route geht vor; ohne sichere Position nie eine Abbiegung zeigen. */
@@ -32,6 +36,16 @@ internal fun rideHint(progress: ProgressState?, offRoute: Boolean, stale: Boolea
         next != null -> RideHint.Turn(next.action, next.instruction, progress.nextManeuverInM, next.distanceAlongM)
         else -> RideHint.Follow
     }
+}
+
+/** Was davon zu sagen ist: Ein „geradeaus“ kurz vor einer Abbiegung steht in der Anzeige, darf sie aber nicht verschweigen. */
+internal fun RideHint.spoken(progress: ProgressState?): RideHint {
+    if (this !is RideHint.Turn) return this
+    val turns = progress?.turnsAhead.orEmpty()
+    val (next, inM) = turns.firstOrNull() ?: return RideHint.Follow
+    // Die Ankunft meldet sich selbst.
+    val then = turns.getOrNull(1)?.takeIf { it.inM - inM <= Proximity.CLOSE_M && it.maneuver.action != ManeuverAction.ARRIVE }
+    return RideHint.Turn(next.action, next.instruction, inM, next.distanceAlongM, then?.maneuver)
 }
 
 /** Titel und Text der Benachrichtigung; eine Abbiegung erst, wenn sie wirklich als Nächstes ansteht. */

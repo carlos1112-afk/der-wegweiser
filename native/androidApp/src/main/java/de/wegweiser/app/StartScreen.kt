@@ -63,7 +63,6 @@ import de.wegweiser.core.device.BleDeviceKind
 import de.wegweiser.core.device.SpeechResult
 import de.wegweiser.core.speech.SpeechAction
 import de.wegweiser.core.speech.SpeechCommandDispatcher
-import der.wegweiser.georouter.archive.ArchiveType
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -74,6 +73,7 @@ fun StartScreen(
     onTab: (Tab) -> Unit,
     onRide: (String) -> Unit,
     onSettings: () -> Unit,
+    onSavedRide: (String) -> Unit,
     requestPermissions: (Array<String>, (Boolean) -> Unit) -> Unit,
 ) {
     val context = LocalContext.current
@@ -83,7 +83,6 @@ fun StartScreen(
     val stale = rememberFixStale()
     val hint = rideHint(RideState.progress, RideState.offRoute, stale)
     val arrived = session != null && hint == RideHint.Arrived
-    val archive = rememberArchive()
     var speech by remember { mutableStateOf("Sag „Navigation starten“ oder „Wie weit noch“") }
     var bike by remember { mutableStateOf("Noch nicht gesucht") }
     var confirmEnd by remember(session) { mutableStateOf(false) }
@@ -216,12 +215,14 @@ fun StartScreen(
                 Heading("Wohin geht es?", Modifier.padding(top = 20.dp, bottom = Space.XL), size = Type.Statement)
             }
         }
-        if (!archive.isNullOrEmpty()) {
+        val rides = rideLog.rides.orEmpty().take(2)
+        if (rideLog.failed) LineRow(way) { NotSaved(Modifier.padding(vertical = Space.S)) }
+        if (rides.isNotEmpty()) {
             LineRow(way) { Note("Zuletzt", Modifier.padding(top = Space.S)) }
-            archive.take(2).forEach {
-                LineRow(way, node = it.type.node(), minHeight = 60.dp) {
-                    Strong(it.type.title())
-                    Note("${Format.day(it.savedAtMs, System.currentTimeMillis())}, ${Format.time(it.savedAtMs)}")
+            rides.forEach { ride ->
+                LineRow(way, Modifier.opens { onSavedRide(ride.id) }, node = Node.DISC, minHeight = 60.dp) {
+                    Strong(ride.title)
+                    Note("${Format.day(ride.summary.startedAtMs, System.currentTimeMillis())}, ${Format.distance(ride.summary.distanceM)}, ${ride.summary.duration()}")
                 }
             }
         }
@@ -234,8 +235,3 @@ fun StartScreen(
 private const val LISTENING = "Ich höre zu"
 private const val SEARCHING = "Suche läuft"
 private const val BIKE_SEARCH_MS = 15_000L
-
-internal fun ArchiveType.title(): String = if (this == ArchiveType.RIDE) "Fahrt" else "Geplante Route"
-
-/** Gefahren = gefüllt, geplant = offen. */
-internal fun ArchiveType.node(): Node = if (this == ArchiveType.RIDE) Node.DISC else Node.RING

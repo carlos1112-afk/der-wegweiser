@@ -5,12 +5,14 @@ import android.content.Intent
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
-import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import de.wegweiser.core.device.SpeechPort
 import de.wegweiser.core.device.SpeechResult
 import kotlinx.coroutines.CompletableDeferred
@@ -25,71 +27,77 @@ import kotlin.coroutines.resume
  * System Speech-to-Text + TTS with audio focus. Where the WebView was dead, this is the real bridge.
  * Falls back honestly: speak() false / listenOnce() null-with-reason when unavailable.
  */
-class AndroidSpeechPort(private val context: Context) : SpeechPort {
+/** [onFailed]: Eine schon angenommene Ansage ließ sich doch nicht sprechen, etwa weil die Stimme erst geladen werden muss. */
+class AndroidSpeechPort(private val context: Context, private val onFailed: () -> Unit = {}) : SpeechPort {
 
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private var tts: TextToSpeech? = null
-    private var ttsReady = false
     private var ttsInit: CompletableDeferred<Boolean>? = null
     private var focusRequest: AudioFocusRequest? = null
+    private var current: String? = null
+    private val main = Handler(Looper.getMainLooper())
 
-    private fun ensureTts() {
-        if (tts != null) return
-        val deferred = CompletableDeferred<Boolean>()
-        ttsInit = deferred
-        tts = TextToSpeech(context) { status ->
-            ttsReady = status == TextToSpeech.SUCCESS
-            if (ttsReady) {
-                tts?.language = Locale.GERMANY
-            }
-            deferred.complete(ttsReady)
-        }
+    /** Schon beim Fahrtbeginn aufrufen: Die Sprachausgabe braucht einen Moment zum Starten. */
+    fun warmUp(): CompletableDeferred<Boolean> {
+        ttsInit?.let { return it }
+        val ready = CompletableDeferred<Boolean>()
+        ttsInit = ready
+        tts = TextToSpeech(context) { status -> ready.complete(status == TextToSpeech.SUCCESS && prepare()) }
+        return ready
     }
 
-    private fun requestFocus(): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-                .setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                        .build(),
-                )
-                .build()
-            focusRequest = req
-            audioManager.requestAudioFocus(req) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-        } else {
-            @Suppress("DEPRECATION")
-            audioManager.requestAudioFocus(
-                null,
-                AudioManager.STREAM_MUSIC,
-                AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK,
-            ) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-        }
+    /** false ohne deutsche Stimme: Eine andere läse deutsche Ansagen unverständlich vor. */
+    private fun prepare(): Boolean {
+        val engine = tts ?: return false
+        if (engine.setLanguage(Locale.GERMANY) < TextToSpeech.LANG_AVAILABLE) return false
+        engine.setAudioAttributes(GUIDANCE)
+        engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) = Unit
+            override fun onDone(utteranceId: String?) = finished(utteranceId)
+            override fun onStop(utteranceId: String?, interrupted: Boolean) = finished(utteranceId)
+            override fun onError(utteranceId: String?, errorCode: Int) = finished(utteranceId, failed = true)
+            @Deprecated("Deprecated in Java") override fun onError(utteranceId: String?) = finished(utteranceId, failed = true)
+        })
+        return true
     }
 
-    private fun abandonFocus() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            focusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
-        } else {
-            @Suppress("DEPRECATION")
-            audioManager.abandonAudioFocus(null)
+    /** Kommt aus einem Thread der Sprachausgabe. Nur die jüngste Ansage gibt die Musik wieder frei. */
+    private fun finished(utteranceId: String?, failed: Boolean = false) {
+        main.post {
+            if (utteranceId != current) return@post
+            abandonFocus()
+            if (failed) onFailed()
         }
     }
 
     override suspend fun speak(text: String, queue: Boolean): Boolean {
-        ensureTts()
         // A11: auf die asynchrone TTS-Init warten, statt den ersten Befehl stumm scheitern zu lassen.
-        val ready = ttsReady || (withTimeoutOrNull(TTS_INIT_TIMEOUT_MS) { ttsInit?.await() } == true)
-        if (!ready) return false
-        requestFocus()
-        val result = tts?.speak(
-            text,
-            if (queue) TextToSpeech.QUEUE_ADD else TextToSpeech.QUEUE_FLUSH,
-            null,
-            "wegweiser-${System.nanoTime()}",
-        )
-        return result == TextToSpeech.SUCCESS
+        val ready = withTimeoutOrNull(TTS_INIT_TIMEOUT_MS) { warmUp().await() }
+        // Beim nächsten Mal neu versuchen: Eine Stimme lässt sich auch während der Fahrt nachladen.
+        if (ready == false) shutdown()
+        if (ready != true) return false
+        // Nicht in ein Gespräch hineinreden.
+        if (audioManager.mode != AudioManager.MODE_NORMAL) return true
+        // Ohne Fokus wird die Musik nicht leiser, die Ansage kommt trotzdem.
+        if (focusRequest == null) focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(GUIDANCE).build()
+        focusRequest?.let(audioManager::requestAudioFocus)
+        val id = "wegweiser-${System.nanoTime()}"
+        current = id
+        val started = tts?.speak(text, if (queue) TextToSpeech.QUEUE_ADD else TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.SUCCESS
+        // Der Sprachdienst kann abstürzen; die nächste Ansage startet ihn neu.
+        if (!started) shutdown()
+        return started
+    }
+
+    /** Laufende Ansage abbrechen. */
+    fun silence() {
+        tts?.stop()
+        abandonFocus()
+    }
+
+    private fun abandonFocus() {
+        focusRequest?.let(audioManager::abandonAudioFocusRequest)
+        focusRequest = null
     }
 
     @Suppress("DEPRECATION")
@@ -134,23 +142,25 @@ class AndroidSpeechPort(private val context: Context) : SpeechPort {
             } finally {
                 recognizer.cancel()
                 recognizer.destroy()
-                abandonFocus()
             }
             }
         } ?: SpeechResult.Unavailable("recognizer_timeout")
     }
 
     fun shutdown() {
-        tts?.stop()
+        silence()
         tts?.shutdown()
         tts = null
-        ttsReady = false
         ttsInit?.complete(false)
         ttsInit = null
-        abandonFocus()
     }
 
     companion object {
         const val TTS_INIT_TIMEOUT_MS = 3_000L
+
+        private val GUIDANCE = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+            .build()
     }
 }

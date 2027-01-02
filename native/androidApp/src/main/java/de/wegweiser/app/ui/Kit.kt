@@ -76,8 +76,12 @@ import androidx.compose.ui.util.lerp as mix
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun LineScreen(tabs: Boolean = true, dock: (@Composable ColumnScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    val scroll = rememberScrollState()
+fun LineScreen(
+    tabs: Boolean = true,
+    dock: (@Composable ColumnScope.() -> Unit)? = null,
+    scroll: ScrollState = rememberScrollState(),
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val bar = if (tabs) LocalTabBarHeight.current else 0
     val frame = Modifier.fillMaxSize().background(Palette.Ink).windowInsetsPadding(WindowInsets.safeDrawing.union(WindowInsets(bottom = bar)))
     val page: @Composable (Modifier) -> Unit = {
@@ -281,20 +285,25 @@ fun OutlineAction(
  * Ein doppelter Tipp auf holpriger Strecke beendet so nichts.
  */
 @Composable
-fun EndQuestion(onKeep: () -> Unit, onEnd: () -> Unit, modifier: Modifier = Modifier) {
+fun EndQuestion(onKeep: () -> Unit, onEnd: () -> Unit, modifier: Modifier = Modifier, stacked: Boolean = false) =
+    Question("Fahrt wirklich beenden?", "Ja, beenden", onEnd, "Weiterfahren", onKeep, modifier, stacked)
+
+/** Rückfrage vor etwas Unumkehrbarem; hervorgehoben ist, was nichts verliert. [stacked] nach einem Auslöser in voller Breite. */
+@Composable
+fun Question(title: String, yes: String, onYes: () -> Unit, no: String, onNo: () -> Unit, modifier: Modifier = Modifier, stacked: Boolean = false) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Space.M)) {
-        Strong("Fahrt wirklich beenden?", Modifier.announced(), size = Type.Title)
-        // Nebeneinander bräche „Weiterfahren“ bei großer Schrift mitten im Wort um.
+        Strong(title, Modifier.announced(), size = Type.Title)
+        // Nebeneinander bräche die Antwort bei großer Schrift mitten im Wort um.
         BoxWithConstraints {
-            if (maxWidth < 312.dp * LocalDensity.current.fontScale) {
+            if (stacked || maxWidth < 312.dp * LocalDensity.current.fontScale) {
                 Column(verticalArrangement = Arrangement.spacedBy(Space.M)) {
-                    OutlineAction("Ja, beenden", onEnd, Modifier.fillMaxWidth(), minHeight = Touch.Main)
-                    PrimaryAction("Weiterfahren", onKeep, Modifier.fillMaxWidth())
+                    OutlineAction(yes, onYes, Modifier.fillMaxWidth(), minHeight = Touch.Main)
+                    PrimaryAction(no, onNo, Modifier.fillMaxWidth())
                 }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(Space.M)) {
-                    OutlineAction("Ja, beenden", onEnd, Modifier.weight(1f), minHeight = Touch.Main)
-                    PrimaryAction("Weiterfahren", onKeep, Modifier.weight(1.15f))
+                    OutlineAction(yes, onYes, Modifier.weight(1f), minHeight = Touch.Main)
+                    PrimaryAction(no, onNo, Modifier.weight(1.15f))
                 }
             }
         }

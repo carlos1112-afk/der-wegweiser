@@ -55,11 +55,12 @@ class NavigationSessionController(
             return onOriginal
         }
         val onConnector = active.tracker.update(position, now)
+        val joinedM = joinedAt(position, active.entryProgressM)
         return when {
             onConnector.status == NavigationStatus.POSITION_UNCERTAIN -> onConnector.copy(progressM = tracker.progressM)
-            onConnector.status == NavigationStatus.ARRIVED || reachedEntry(position, active.entryProgressM) -> {
+            onConnector.status == NavigationStatus.ARRIVED || joinedM != null -> {
                 clearConnector()
-                tracker.resumeAt(active.entryProgressM)
+                tracker.resumeAt(joinedM ?: active.entryProgressM)
             }
             // Auch den Verbinder verlassen: zurück auf Off-Route, neuer Rejoin möglich.
             onConnector.status == NavigationStatus.OFF_ROUTE -> {
@@ -80,21 +81,26 @@ class NavigationSessionController(
                     } else {
                         next?.let { connectorRestM + it.distanceAlongM - active.entryProgressM }
                     },
+                    turnsAhead = (
+                        onConnector.turnsAhead.filter { it.maneuver.action != ManeuverAction.ARRIVE } +
+                            tracker.turnsFrom(active.entryProgressM, connectorRestM)
+                        ).take(2),
                 )
             }
         }
     }
 
-    /** Fängt Fixes ab, die den kurzen Ankunftsradius am Verbinder-Ende überspringen. */
-    private fun reachedEntry(position: RouteLocation, entryProgressM: Double): Boolean {
-        val projection = Projection.projectRoute(
+    /**
+     * Wo der Fahrer ab dem Eintrittspunkt wieder auf der Originalroute ist; sonst null. Fängt Fixes ab, die den kurzen
+     * Ankunftsradius am Verbinder-Ende überspringen. Abbiegungen davor sind dann schon vorbei.
+     */
+    private fun joinedAt(position: RouteLocation, entryProgressM: Double): Double? =
+        Projection.projectRoute(
             position = Coordinate(position.lat, position.lng),
             geometry = session.originalRoute.geometry,
             minProgressM = entryProgressM,
             maxProgressM = entryProgressM + ENTRY_WINDOW_M,
-        ) ?: return false
-        return projection.distanceM < ProgressTracker.ON_ROUTE_M
-    }
+        )?.takeIf { it.distanceM < ProgressTracker.ON_ROUTE_M }?.progressM
 
     /**
      * Startet die geführte Rückführung über [validated] zum Eintrittspunkt [entryProgressM] der

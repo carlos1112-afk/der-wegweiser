@@ -34,6 +34,8 @@ object WegweiserIcons {
     val Overview = line("Overview", "M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5")
     val Warning = line("Warning", "M12 4L2.5 20h19z M12 10v4.5 M12 17.2v.1")
     val Search = line("Search", "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13z M15.5 15.5L20.5 20.5")
+    val Voice = line("Voice", "M4 9.5v5h3.5L13 19V5L7.5 9.5z M16 9a4.2 4.2 0 0 1 0 6 M18.5 6.5a7.8 7.8 0 0 1 0 11")
+    val VoiceOff = line("VoiceOff", "M4 9.5v5h3.5L13 19V5L7.5 9.5z M16.5 9.5l5 5 M21.5 9.5l-5 5")
     val Swap = line("Swap", "M8 20V4 M4 8l4-4 4 4 M16 4v16 M12 16l4 4 4-4")
     val Clear = line("Clear", "M7 7l10 10 M17 7L7 17")
 

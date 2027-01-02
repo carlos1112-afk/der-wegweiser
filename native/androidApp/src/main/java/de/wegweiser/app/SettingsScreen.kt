@@ -8,8 +8,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -19,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import de.wegweiser.app.device.AndroidSpeechPort
 import de.wegweiser.app.ui.Body
 import de.wegweiser.app.ui.CONTENT_END
 import de.wegweiser.app.ui.CONTENT_START
@@ -44,6 +48,7 @@ import de.wegweiser.app.ui.hyphensFor
 import de.wegweiser.app.ui.line
 import de.wegweiser.core.data.ConsentFeature
 import de.wegweiser.core.ui.HudProfile
+import kotlinx.coroutines.launch
 
 private val PROFILES = listOf(
     Triple(HudProfile.cockpit, "Karte", "Karte und nächste Abbiegung"),
@@ -51,6 +56,8 @@ private val PROFILES = listOf(
 )
 
 /** Einstellungen: eine durchgehende Linie, die an der gewählten Anzeige einrastet. */
+private const val NO_VOICE = "Die Ansage ließ sich nicht abspielen. Prüf in den Systemeinstellungen, ob die Sprachausgabe eine deutsche Stimme hat."
+
 @Composable
 fun SettingsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -62,6 +69,19 @@ fun SettingsScreen(onBack: () -> Unit) {
         serverError = !AppConfig.saveBaseUrl(context, serverUrl)
         if (!serverError) serverUrl = AppConfig.baseUrl
         serverMessage = if (serverError) "Nicht gespeichert. Die Adresse muss mit https:// beginnen." else "Gespeichert"
+    }
+
+    val scope = rememberCoroutineScope()
+    var voiceMessage by remember { mutableStateOf<String?>(null) }
+    val speech = remember { AndroidSpeechPort(context.applicationContext) { voiceMessage = NO_VOICE } }
+    DisposableEffect(speech) {
+        speech.warmUp()
+        onDispose(speech::shutdown)
+    }
+    val tryVoice: () -> Unit = {
+        scope.launch {
+            voiceMessage = if (speech.speak("In 200 Metern: Links abbiegen.")) null else NO_VOICE
+        }
     }
 
     LineScreen(tabs = false) {
@@ -79,6 +99,16 @@ fun SettingsScreen(onBack: () -> Unit) {
             ) { Strong(name); Note(detail) }
         }
 
+        Section("Ansagen beim Fahren")
+        SwitchRow("Abbiegungen ansagen", AppConfig.voice) { AppConfig.saveVoice(context, it) }
+        LineRow(Segment.THIN) {
+            voiceMessage?.let { Body(it, Modifier.announced().padding(top = Space.S), color = Palette.Amber) }
+            OutlineAction("Ansage anhören", tryVoice, Modifier.padding(top = Space.S))
+        }
+
+        Section("Fahrten", "Ziel, Weg und Zeit bleiben auf diesem Gerät.")
+        SwitchRow("Beendete Fahrten speichern", AppConfig.keepRides) { AppConfig.saveKeepRides(context, it) }
+
         Section("Server")
         LineRow(Segment.THIN) {
             LineField(
@@ -90,8 +120,8 @@ fun SettingsScreen(onBack: () -> Unit) {
         }
 
         Section("Einwilligungen", "Werden noch nicht gespeichert und haben noch keine Wirkung.")
-        ConsentFeature.entries.forEach { feature ->
-            ConsentRow(feature.label(), consents[feature] == true) { consents = consents + (feature to it) }
+        ConsentFeature.entries.filter { it != ConsentFeature.rideHistory }.forEach { feature ->
+            SwitchRow(feature.label(), consents[feature] == true) { consents = consents + (feature to it) }
         }
 
         Section("Aktivierungswort", "Noch nicht verfügbar. Sprechen startest du auf der Startseite.")
@@ -114,7 +144,7 @@ private fun ConsentFeature.label(): String = when (this) {
 }
 
 @Composable
-private fun ConsentRow(name: String, on: Boolean, onChange: (Boolean) -> Unit) = Row(
+private fun SwitchRow(name: String, on: Boolean, onChange: (Boolean) -> Unit) = Row(
     Modifier.fillMaxWidth().line(Segment.THIN)
         .toggleable(on, interactionSource = null, indication = PressIndication(RectangleShape, onVolt = false), role = Role.Switch, onValueChange = onChange)
         .heightIn(min = Touch.Ride).padding(start = CONTENT_START, end = CONTENT_END),

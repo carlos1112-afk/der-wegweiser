@@ -38,6 +38,12 @@ object RideState {
 
     private val recorder = RideRecorder()
 
+    /** Austauschbar für Tests. */
+    internal var log: RideLog = rideLog
+
+    /** Name des Ziels für das Archiv; null, wenn es keinen hat. */
+    private var goalName: String? = null
+
     var lastFix: LocationFix? by mutableStateOf(null)
         private set
     var progress: ProgressState? by mutableStateOf(null)
@@ -55,6 +61,10 @@ object RideState {
     var offRoute: Boolean by mutableStateOf(false)
         private set
 
+    /** Die letzte Ansage ließ sich nicht sprechen, etwa ohne deutsche Stimme. */
+    var voiceFailed: Boolean by mutableStateOf(false)
+        internal set
+
     /** Abseits der Route und vor dem ersten Fix fehlt der Weg bis zur Route in der Reststrecke. */
     val remainingCaption: String
         get() = if (progress != null && !offRoute) "bis zum Ziel" else "Rest der Route"
@@ -70,13 +80,13 @@ object RideState {
     }
 
     /** Startet echte Navigation: Session + Recorder + Foreground-Service (nicht nur HUD). */
-    fun startNavigation(context: Context, route: ValidatedRouteV1, request: RouteRequestV1) {
-        startSession(route, request)
+    fun startNavigation(context: Context, route: ValidatedRouteV1, request: RouteRequestV1, goalName: String? = null) {
+        startSession(route, request, goalName)
         NavigationForegroundService.start(context)
     }
 
     /** Session ohne Android-Kontext (JVM-testbar). */
-    internal fun startSession(route: ValidatedRouteV1, request: RouteRequestV1) {
+    internal fun startSession(route: ValidatedRouteV1, request: RouteRequestV1, goalName: String? = null) {
         // Eine noch laufende Fahrt zuerst beenden: RideRecorder.start() verweigert einen Doppelstart.
         stopSession()
         session = NavigationSessionController(
@@ -86,24 +96,28 @@ object RideState {
                 originalRoute = route,
             ),
         ) { System.currentTimeMillis() }
+        this.goalName = goalName
         recorder.start()
         lastFix = null
         progress = null
         offRoute = false
         isNavigating = true
+        voiceFailed = false
         remainingLabel = Format.distance(route.metrics.distanceM.value)
         refreshHud()
     }
 
-    /** Beendet Fahrt + FGS; Track bleibt für die spätere RideSummary erhalten. */
+    /** Beendet Fahrt + FGS. */
     fun stopNavigation(context: Context) {
         stopSession()
         NavigationForegroundService.stop(context)
     }
 
-    /** Session beenden ohne Android-Kontext (JVM-testbar). */
+    /** Session beenden ohne Android-Kontext (JVM-testbar). Jeder Weg aus der Fahrt führt hier durch, also wird hier gespeichert. */
     internal fun stopSession() {
-        recorder.stop()
+        val track = recorder.stop()
+        session?.takeIf { AppConfig.keepRides }?.let { log.save(it.snapshot(), track, goalName) }
+        goalName = null
         session = null
         isNavigating = false
         offRoute = false

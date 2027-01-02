@@ -21,6 +21,8 @@ private object AndroidArchiveStorage {
 /** Initialisiert das app-private Archiv (filesDir/wegweiser-archive). Einmal beim App-Start. */
 fun initRouteArchive(context: Context) {
     AndroidArchiveStorage.init(context)
+    // Halbe Einträge aus einem Schreiben, das mit dem Prozess endete.
+    AndroidArchiveStorage.dir?.listFiles { file -> file.name.endsWith(".json.tmp") }?.forEach { it.delete() }
 }
 
 private val ID_PATTERN = Regex("[a-z0-9_-]{1,64}")
@@ -51,13 +53,16 @@ actual fun platformArchiveStore(): ArchiveStore = object : ArchiveStore {
             // Atomar: erst .tmp schreiben, dann umbenennen; kein halber Eintrag bei Abbruch.
             val target = file(id)
             val tmp = File(target.parentFile, target.name + ".tmp")
-            tmp.writeText(content)
-            if (!tmp.renameTo(target)) {
-                target.delete()
+            try {
+                tmp.writeText(content)
                 if (!tmp.renameTo(target)) {
-                    tmp.delete()
-                    throw java.io.IOException("archive write failed: $id")
+                    target.delete()
+                    if (!tmp.renameTo(target)) throw java.io.IOException("archive write failed: $id")
                 }
+            } catch (e: java.io.IOException) {
+                // Bei vollem Speicher bliebe sonst ein unsichtbarer, halber Eintrag liegen.
+                tmp.delete()
+                throw e
             }
         }
     }

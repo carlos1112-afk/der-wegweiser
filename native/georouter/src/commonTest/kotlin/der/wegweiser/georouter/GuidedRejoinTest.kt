@@ -98,6 +98,7 @@ class GuidedRejoinTest {
         val c = NavigationSessionController(NavigationSessionV1(sessionId = "s", originalRequest = request, originalRoute = route)) { now }
         val first = c.fixAt(52.5205, 13.405, 0)
         assertEquals(turnM - first.progressM, first.nextManeuverInM!!, 0.01)
+        assertEquals(listOf(ManeuverAction.TURN_LEFT, ManeuverAction.ARRIVE), first.turnsAhead.map { it.maneuver.action })
 
         repeat(3) { c.fixAt(offPoint.lat, offPoint.lng, 10_000) }
         val connector = connector()
@@ -105,6 +106,22 @@ class GuidedRejoinTest {
         val onConnector = c.fixAt(offPoint.lat, offPoint.lng, 2_000)
         assertEquals(ManeuverAction.TURN_LEFT, onConnector.nextManeuver?.action)
         assertEquals(Distance.totalM(connector.geometry) + turnM - entryProgressM, onConnector.nextManeuverInM!!, 2.0)
+        assertEquals(listOf(ManeuverAction.TURN_LEFT, ManeuverAction.ARRIVE), onConnector.turnsAhead.map { it.maneuver.action })
+        assertEquals(onConnector.nextManeuverInM!!, onConnector.turnsAhead[0].inM, 0.01)
+    }
+
+    @Test
+    fun straightOnIsNoTurnAhead() = runTest {
+        val request = destinationRequest()
+        val geometry = listOf(Coordinate(52.52, 13.405), Coordinate(52.522, 13.405), Coordinate(52.5221, 13.405), Coordinate(52.53, 13.405))
+        val along = Distance.cumulative(geometry)
+        val maneuvers = listOf(ManeuverAction.STRAIGHT, ManeuverAction.SLIGHT_RIGHT, ManeuverAction.ARRIVE).mapIndexed { i, a -> ManeuverV1(i + 1, along[i + 1], a, "$a") }
+        val route = validateWithReferenceSha(request, candidateFor(request, geometry, maneuvers = maneuvers))
+        val c = NavigationSessionController(NavigationSessionV1(sessionId = "s", originalRequest = request, originalRoute = route)) { now }
+        val state = c.fixAt(52.5205, 13.405, 0)
+        assertEquals(ManeuverAction.STRAIGHT, state.nextManeuver?.action)
+        assertEquals(listOf(ManeuverAction.SLIGHT_RIGHT, ManeuverAction.ARRIVE), state.turnsAhead.map { it.maneuver.action })
+        assertEquals(along[2] - state.progressM, state.turnsAhead[0].inM, 0.01)
     }
 
     @Test
@@ -117,6 +134,24 @@ class GuidedRejoinTest {
         c.fixAt(52.5285, 13.405, 60_000)
         assertNull(c.connector)
         assertTrue(c.tracker.progressM >= entryProgressM)
+    }
+
+    @Test
+    fun turnAlreadyPassedWhenJoiningIsNotAheadAnymore() = runTest {
+        val request = destinationRequest()
+        val geometry = listOf(Coordinate(52.52, 13.405), entry, Coordinate(52.5283, 13.405), Coordinate(52.53, 13.405))
+        val along = Distance.cumulative(geometry)
+        val maneuvers = listOf(ManeuverV1(2, along[2], ManeuverAction.TURN_RIGHT, "Rechts"), ManeuverV1(3, along[3], ManeuverAction.ARRIVE, "Ziel"))
+        val route = validateWithReferenceSha(request, candidateFor(request, geometry, maneuvers = maneuvers))
+        val c = NavigationSessionController(NavigationSessionV1(sessionId = "s", originalRequest = request, originalRoute = route)) { now }
+        c.fixAt(52.52, 13.405, 0)
+        repeat(3) { c.fixAt(offPoint.lat, offPoint.lng, 10_000) }
+        assertTrue(c.startRejoin(connector(), entryProgressM))
+        c.fixAt(52.524, 13.406, 60_000)
+        // Die Abbiegung liegt rund 33 m hinter dem Eintrittspunkt, der Fahrer schon 22 m weiter.
+        val joined = c.fixAt(52.5285, 13.405, 60_000)
+        assertNull(c.connector)
+        assertEquals(listOf(ManeuverAction.ARRIVE), joined.turnsAhead.map { it.maneuver.action })
     }
 
     @Test
