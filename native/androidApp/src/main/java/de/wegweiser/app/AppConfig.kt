@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import de.wegweiser.core.ui.HudProfile
 import java.net.URI
 
 /** Zentrale Laufzeit-Konfiguration (keine verstreuten Hardcodes für die Server-URL). */
@@ -11,6 +12,7 @@ object AppConfig {
     private const val EMULATOR_HOST = "10.0.2.2"
     private const val PREFS = "wegweiser_config"
     private const val KEY_BASE_URL = "base_url"
+    private const val KEY_HUD_PROFILE = "hud_profile"
 
     /** Dev-Default für den Emulator; auf echtem Gerät in den Einstellungen überschreiben. */
     const val DEFAULT_BASE_URL = "http://$EMULATOR_HOST:8080"
@@ -19,7 +21,12 @@ object AppConfig {
     var baseUrl: String by mutableStateOf(DEFAULT_BASE_URL)
         private set
 
+    /** Anzeige während der Fahrt; gilt für alle Screens und übersteht einen Neustart. */
+    var hudProfile: HudProfile by mutableStateOf(HudProfile.cockpit)
+        private set
+
     fun load(context: Context) {
+        hudProfile = parseHudProfile(prefs(context).getString(KEY_HUD_PROFILE, null))
         val stored = prefs(context).getString(KEY_BASE_URL, null)
         baseUrl = stored?.let(::normalizeBaseUrl) ?: DEFAULT_BASE_URL
     }
@@ -31,6 +38,15 @@ object AppConfig {
         baseUrl = normalized
         return true
     }
+
+    fun saveHudProfile(context: Context, profile: HudProfile) {
+        prefs(context).edit().putString(KEY_HUD_PROFILE, profile.name).apply()
+        hudProfile = profile
+    }
+
+    /** Unbekannte oder fehlende Werte fallen auf die Kartenansicht zurück. */
+    internal fun parseHudProfile(stored: String?): HudProfile =
+        HudProfile.entries.firstOrNull { it.name == stored } ?: HudProfile.cockpit
 
     /**
      * HTTPS überall; HTTP nur zum Emulator-Host, passend zu network_security_config.xml.

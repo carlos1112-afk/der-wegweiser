@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Die Linie kommt von unten ins Bild und biegt ab: gleiche Form wie der Abbiegepfeil beim Fahren. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M42,108V56A14,14 0,0 1,56 42H67" android:strokeColor="#C8F135" android:strokeWidth="11" />
+    <path android:pathData="M65,30Q65,26.8 67.5,28.8L82.2,40.4Q84.2,42 82.2,43.6L67.5,55.2Q65,57.2 65,54Z" android:fillColor="#C8F135" />
+</vector>

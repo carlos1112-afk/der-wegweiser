@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Startbild: du auf der Linie, kurz vor der Abbiegung. Alles im sichtbaren Kreis (Durchmesser 160 von 240). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp" android:height="240dp" android:viewportWidth="240" android:viewportHeight="240">
+    <path android:pathData="M94,158V112A26,26 0,0 1,120 86H142" android:strokeColor="@color/volt" android:strokeWidth="18" />
+    <path android:pathData="M94,160V176" android:strokeColor="@color/volt" android:strokeWidth="6" android:strokeLineCap="round" />
+    <path android:pathData="M140,65.5Q140,62 143,64L167.5,84Q170,86 167.5,88L143,108Q140,110 140,106.5Z" android:fillColor="@color/volt" />
+    <path android:pathData="M94,132L109,166L94,158.5L79,166Z" android:fillColor="@color/ink" android:strokeColor="@color/ink" android:strokeWidth="9" android:strokeLineJoin="round" />
+    <path android:pathData="M94,132L109,166L94,158.5L79,166Z" android:fillColor="@color/paper" android:strokeColor="@color/paper" android:strokeWidth="1.5" android:strokeLineJoin="round" />
+</vector>

@@ -9,11 +9,16 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import androidx.core.app.NotificationCompat
 import de.wegweiser.app.MainActivity
 import de.wegweiser.app.R
 import de.wegweiser.app.RideState
+import de.wegweiser.app.planning.rideHint
+import de.wegweiser.app.planning.rideNotice
+import der.wegweiser.georouter.navigation.ProgressTracker
 
 /**
  * Foreground service for navigation/tracking. Visible notification is mandatory
@@ -22,6 +27,11 @@ import de.wegweiser.app.RideState
 class NavigationForegroundService : Service() {
 
     private var locationHandle: de.wegweiser.core.device.CloseablePort? = null
+    private val handler = Handler(Looper.getMainLooper())
+    private var shown: Pair<String, String>? = null
+
+    /** Ohne neuen Standort wäre die letzte Ansage veraltet. */
+    private val signalLost = Runnable { show(currentNotice(stale = true)) }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -44,46 +54,58 @@ class NavigationForegroundService : Service() {
     }
 
     private fun startInForeground() {
-        val channelId = ensureChannel()
-        val stopIntent = PendingIntent.getService(
+        ensureChannel()
+        val notice = currentNotice(stale = false)
+        shown = notice
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(NOTIFICATION_ID, notification(notice), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+        } else {
+            startForeground(NOTIFICATION_ID, notification(notice))
+        }
+    }
+
+    private fun currentNotice(stale: Boolean): Pair<String, String> {
+        if (!AndroidLocationPort.hasLocationPermission(this)) return "Standort nicht erlaubt" to "Ohne Standort gibt es keine Ansagen"
+        val hint = rideHint(RideState.progress, RideState.offRoute, stale, rejoinTaken = RideState.rejoinGeometry != null)
+        return rideNotice(hint, RideState.remainingSentence())
+    }
+
+    /** Nur bei geändertem Text, sonst arbeitet das System bei jedem Standort umsonst. */
+    private fun show(notice: Pair<String, String>) {
+        if (notice == shown || !RideState.isNavigating) return
+        shown = notice
+        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(notice))
+    }
+
+    private fun notification(notice: Pair<String, String>): Notification {
+        val stop = PendingIntent.getService(
             this,
             1,
             Intent(this, NavigationForegroundService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val notification: Notification = NotificationCompat.Builder(this, channelId)
-            .setSmallIcon(android.R.drawable.ic_menu_mylocation)
-            .setContentTitle("Der Wegweiser – Navigation")
-            .setContentText(
-                if (AndroidLocationPort.hasLocationPermission(this)) {
-                    "Warte auf Standort"
-                } else {
-                    "Keine Standortberechtigung — kein Tracking"
-                },
-            )
+        // Die laufende App nach vorn holen, statt eine zweite darüber zu öffnen.
+        val open = PendingIntent.getActivity(
+            this,
+            0,
+            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        return NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(getColor(R.color.volt))
+            .setContentTitle(notice.first)
+            .setContentText(notice.second)
+            .setCategory(NotificationCompat.CATEGORY_NAVIGATION)
             .setOngoing(true)
-            .setContentIntent(
-                PendingIntent.getActivity(
-                    this,
-                    0,
-                    Intent(this, MainActivity::class.java),
-                    PendingIntent.FLAG_IMMUTABLE,
-                ),
-            )
-            .addAction(android.R.drawable.ic_media_pause, "Beenden", stopIntent)
+            .setOnlyAlertOnce(true)
+            .setShowWhen(false)
+            .setContentIntent(open)
+            .addAction(0, "Beenden", stop)
             .build()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(
-                NOTIFICATION_ID,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
-            )
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
-        }
     }
 
-    private fun ensureChannel(): String {
+    private fun ensureChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = getSystemService(NotificationManager::class.java)
             val channel = NotificationChannel(
@@ -95,7 +117,6 @@ class NavigationForegroundService : Service() {
             }
             manager.createNotificationChannel(channel)
         }
-        return CHANNEL_ID
     }
 
     private fun startLocationIfPermitted() {
@@ -104,10 +125,14 @@ class NavigationForegroundService : Service() {
         // B2: Fixes in den Ride-Controller (NavigationTracker + SharedState), nicht verwerfen.
         locationHandle = AndroidLocationPort(this).requestUpdates { fix ->
             RideState.onFix(fix)
+            show(currentNotice(stale = false))
+            handler.removeCallbacks(signalLost)
+            handler.postDelayed(signalLost, ProgressTracker.MAX_FIX_AGE_MS)
         }
     }
 
     override fun onDestroy() {
+        handler.removeCallbacks(signalLost)
         locationHandle?.close()
         super.onDestroy()
     }

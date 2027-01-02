@@ -66,13 +66,22 @@ class NavigationSessionController(
                 clearConnector()
                 onOriginal
             }
-            else -> onConnector.copy(
-                progressM = tracker.progressM,
-                shouldRequestRejoin = false,
+            else -> {
                 // Das ARRIVE des Verbinders ist nur der Eintrittspunkt, nicht das Ziel der Fahrt.
-                nextManeuver = onConnector.nextManeuver?.takeIf { it.action != ManeuverAction.ARRIVE }
-                    ?: session.originalRoute.maneuvers.firstOrNull { it.distanceAlongM > active.entryProgressM },
-            )
+                val onWay = onConnector.nextManeuver?.takeIf { it.action != ManeuverAction.ARRIVE }
+                val next = onWay ?: session.originalRoute.maneuvers.firstOrNull { it.distanceAlongM > active.entryProgressM }
+                val connectorRestM = active.tracker.totalDistanceM - active.tracker.progressM
+                onConnector.copy(
+                    progressM = tracker.progressM,
+                    shouldRequestRejoin = false,
+                    nextManeuver = next,
+                    nextManeuverInM = if (onWay != null) {
+                        onConnector.nextManeuverInM
+                    } else {
+                        next?.let { connectorRestM + it.distanceAlongM - active.entryProgressM }
+                    },
+                )
+            }
         }
     }
 

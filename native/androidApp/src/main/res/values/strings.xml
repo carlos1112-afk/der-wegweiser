@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">Wegweiser Native</string>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Der Wegweiser</string>
+
+    <!-- Ersetzt die englischen Vorlesetexte der Kartenbibliothek. -->
+    <string name="maplibre_mapActionDescription" tools:override="true">Karte mit deiner Route. Mit zwei Fingern verschieben und zoomen.</string>
+    <string name="maplibre_compassContentDescription" tools:override="true">Kompass. Tippen richtet die Karte nach Norden aus.</string>
 </resources>

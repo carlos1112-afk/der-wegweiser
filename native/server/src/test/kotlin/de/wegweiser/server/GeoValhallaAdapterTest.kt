@@ -7,6 +7,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.TextContent
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -62,6 +63,22 @@ class GeoValhallaAdapterTest {
         assertTrue(route.requestHash.length == 64 && route.requestHash.all { it in '0'..'9' || it in 'a'..'f' }, route.requestHash)
         assertTrue(route.contentHash.length == 64)
         assertTrue(route.maneuvers.size == 3)
+    }
+
+    @Test
+    fun asksForGermanInstructions() = runBlocking {
+        var sent = ""
+        val engine = MockEngine { request ->
+            sent = (request.body as TextContent).text
+            respond("", HttpStatusCode.OK)
+        }
+        GeoValhallaAdapter(HttpClient(engine), "http://127.0.0.1:1").plan(
+            GeoRouterPlanning.buildDestinationRequest(
+                requestId = "geo-valhalla-de", originLat = 52.52, originLon = 13.40,
+                destinationLat = 52.53, destinationLon = 13.41, nowEpochMs = 1_000L,
+            ),
+        )
+        assertTrue("\"language\":\"de-DE\"" in sent, sent)
     }
 
     @Test

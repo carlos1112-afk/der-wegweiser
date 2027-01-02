@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import de.wegweiser.app.device.NavigationForegroundService
+import de.wegweiser.app.ui.Format
 import de.wegweiser.core.device.LocationFix
 import de.wegweiser.core.ui.HudProfiles
 import de.wegweiser.core.ui.RideHudState
@@ -32,7 +33,7 @@ class RejoinPlan(
  * FGS speist echte GPS-Fixes; Compose beobachtet diesen State (kein Singleton-Wechsel mehr).
  */
 object RideState {
-    var session: NavigationSessionController? = null
+    var session: NavigationSessionController? by mutableStateOf(null)
         private set
 
     private val recorder = RideRecorder()
@@ -53,8 +54,20 @@ object RideState {
         private set
     var offRoute: Boolean by mutableStateOf(false)
         private set
-    var zoom: Int by mutableStateOf(DEFAULT_ZOOM)
-        private set
+
+    /** Abseits der Route und vor dem ersten Fix fehlt der Weg bis zur Route in der Reststrecke. */
+    val remainingCaption: String
+        get() = if (progress != null && !offRoute) "bis zum Ziel" else "Rest der Route"
+
+    /** Ohne Signal ([stale]) ist die Strecke bis zum Ziel nur noch der letzte bekannte Stand. */
+    fun remainingCaption(stale: Boolean): String = if (stale && !offRoute && progress != null) "zuletzt $remainingCaption" else remainingCaption
+
+    /** Reststrecke als Satz, für Ansage und Benachrichtigung. */
+    fun remainingSentence(stale: Boolean = false): String = when {
+        progress == null || offRoute -> "Rest der Route: $remainingLabel"
+        stale -> "Zuletzt noch $remainingLabel bis zum Ziel"
+        else -> "Noch $remainingLabel bis zum Ziel"
+    }
 
     /** Startet echte Navigation: Session + Recorder + Foreground-Service (nicht nur HUD). */
     fun startNavigation(context: Context, route: ValidatedRouteV1, request: RouteRequestV1) {
@@ -78,7 +91,7 @@ object RideState {
         progress = null
         offRoute = false
         isNavigating = true
-        remainingLabel = route.metrics.distanceM.value?.let { "${it.toInt()} m" } ?: "—"
+        remainingLabel = Format.distance(route.metrics.distanceM.value)
         refreshHud()
     }
 
@@ -110,7 +123,7 @@ object RideState {
         rejoinGeometry = plan.geometry
         offRoute = false
         progress = null
-        remainingLabel = "${s.remainingM.toInt()} m"
+        remainingLabel = Format.distance(s.remainingM)
         return true
     }
 
@@ -126,22 +139,8 @@ object RideState {
             // Ein einzelner unsicherer Fix hebt einen bestätigten Off-Route-Zustand nicht auf.
             offRoute = s.connector == null && s.tracker.isOffRoute
             recorder.add(loc, maxOf(System.currentTimeMillis(), fix.timestampEpochMs))
-            remainingLabel = "${s.remainingM.toInt()} m"
+            remainingLabel = Format.distance(s.remainingM)
         }
-        refreshHud()
-    }
-
-    fun zoomIn() {
-        zoom = (zoom + 1).coerceAtMost(MAX_ZOOM)
-    }
-
-    fun zoomOut() {
-        zoom = (zoom - 1).coerceAtLeast(MIN_ZOOM)
-    }
-
-    /** Legacy-Debug-Start (Shell): kein Session-Ersatz, nur HUD/FGS-Bedienung. */
-    fun start() {
-        isNavigating = true
         refreshHud()
     }
 
@@ -160,8 +159,4 @@ object RideState {
             confirmed = true,
         )
     }
-
-    private const val DEFAULT_ZOOM = 15
-    private const val MIN_ZOOM = 3
-    private const val MAX_ZOOM = 20
 }

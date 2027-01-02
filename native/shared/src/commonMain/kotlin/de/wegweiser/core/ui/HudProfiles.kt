@@ -15,8 +15,8 @@ enum class RideHudState { idle, waiting_for_fix, navigating }
 
 object HudProfiles {
     fun tokens(profile: HudProfile): HudTokens = when (profile) {
-        HudProfile.beeline -> HudTokens(profile, 0xFF000000, 0xFF7CFFB2, 48)
-        HudProfile.cockpit -> HudTokens(profile, 0xFF0B0F0E, 0xFFF4FFF8, 48)
+        HudProfile.beeline -> HudTokens(profile, 0xFF000000, 0xFFEAF3EE, 56)
+        HudProfile.cockpit -> HudTokens(profile, 0xFF05090F, 0xFFEAF3EE, 56)
     }
 
     /** Relative luminance contrast, sRGB 0xAARRGGBB. Floor is 7:1 for sunlight/handlebar. */

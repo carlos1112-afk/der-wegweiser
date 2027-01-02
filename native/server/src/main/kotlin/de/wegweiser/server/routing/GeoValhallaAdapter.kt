@@ -155,7 +155,7 @@ class GeoValhallaAdapter(
             request.mandatoryStops.forEach { add(loc(it.lat, it.lng)) }
             add(loc(destination.destination.lat, destination.destination.lng))
         }
-        return """{"locations":[${pts.joinToString(",")}],"costing":"$costing","directions_options":{"units":"kilometers"}}"""
+        return """{"locations":[${pts.joinToString(",")}],"costing":"$costing","directions_options":{"units":"kilometers","language":"de-DE"}}"""
     }
 
     private fun sha256(s: String): String =

@@ -113,13 +113,25 @@ class RideStateTest {
 
         val now = System.currentTimeMillis()
         RideState.onFix(fix(a, now - 4_000))
-        val remainingStart = RideState.remainingLabel
+        val remainingStart = RideState.session!!.remainingM
         RideState.onFix(fix(Coordinate(52.5202, 13.4002), now - 2_000))
-        val remainingAfter = RideState.remainingLabel
+        val remainingAfter = RideState.session!!.remainingM
 
         assertNotNull(RideState.progress)
         assertTrue(RideState.progress!!.progressM >= 0.0)
-        assertTrue(remainingAfter != remainingStart, "Reststrecke sollte sich ändern: $remainingStart -> $remainingAfter")
+        assertTrue(remainingAfter < remainingStart, "Reststrecke sollte sich ändern: $remainingStart -> $remainingAfter")
+    }
+
+    @Test
+    fun remainingDistanceSaysWhatItReallyMeans() {
+        RideState.startSession(route(), buildRequest())
+        val label = { RideState.remainingLabel }
+        assertEquals("Rest der Route: ${label()}", RideState.remainingSentence())
+        assertEquals("Rest der Route", RideState.remainingCaption(stale = true))
+        RideState.onFix(fix(a, System.currentTimeMillis()))
+        assertEquals("Noch ${label()} bis zum Ziel", RideState.remainingSentence())
+        assertEquals("Zuletzt noch ${label()} bis zum Ziel", RideState.remainingSentence(stale = true))
+        assertEquals("zuletzt bis zum Ziel", RideState.remainingCaption(stale = true))
     }
 
     @Test

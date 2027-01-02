@@ -1,5 +1,6 @@
 package de.wegweiser.app
 
+import de.wegweiser.core.ui.HudProfile
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -19,5 +20,11 @@ class AppConfigTest {
             "https://", "https://a b", "https://user:pw@wegweiser.example", "https://wegweiser.example?x=1",
             "https://wegweiser.example:99999",
         ).forEach { assertNull(AppConfig.normalizeBaseUrl(it), it) }
+    }
+
+    @Test
+    fun hudProfileSurvivesRoundTripAndRejectsGarbage() {
+        HudProfile.entries.forEach { assertEquals(it, AppConfig.parseHudProfile(it.name)) }
+        listOf(null, "", "BEELINE", "x").forEach { assertEquals(HudProfile.cockpit, AppConfig.parseHudProfile(it)) }
     }
 }

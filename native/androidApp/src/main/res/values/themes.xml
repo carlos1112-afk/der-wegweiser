@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Wegweiser" parent="android:Theme.Material.NoActionBar">
-        <item name="android:statusBarColor">#0B0F0E</item>
-        <item name="android:navigationBarColor">#0B0F0E</item>
-        <item name="android:windowBackground">#0B0F0E</item>
+    <style name="Theme.Wegweiser.Base" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@color/ink</item>
+        <item name="android:navigationBarColor">@color/ink</item>
+        <item name="android:windowBackground">@color/ink</item>
+        <item name="android:colorAccent">@color/volt</item>
+    </style>
+
+    <!-- Bis Android 11 ist der Fensterhintergrund zugleich das Startbild. -->
+    <style name="Theme.Wegweiser" parent="Theme.Wegweiser.Base">
+        <item name="android:windowBackground">@drawable/launch_window</item>
     </style>
 </resources>

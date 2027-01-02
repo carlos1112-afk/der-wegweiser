@@ -2,56 +2,50 @@ package der.wegweiser.router
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 
+/**
+ * Zeigt den aktuellen Screen. Ein neuer Screen blendet über dem stehenden alten ein: Was auf beiden
+ * an derselben Stelle liegt, bleibt dabei unverändert sichtbar. [instant] schaltet ohne Übergang um.
+ */
 @Composable
 fun RouterHost(
     router: Router,
     modifier: Modifier = Modifier,
+    instant: (Route) -> Boolean = { false },
     content: @Composable (Route) -> Unit
 ) {
     val state by router.state.collectAsState()
-
-    val transition = when (state.pendingTransition) {
-        TransitionType.PUSH -> slideInHorizontally(
-            animationSpec = tween(300),
-            initialOffsetX = { it }
-        ) togetherWith slideOutHorizontally(
-            animationSpec = tween(300),
-            targetOffsetX = { -it / 3 }
-        )
-        TransitionType.POP -> slideInHorizontally(
-            animationSpec = tween(300),
-            initialOffsetX = { -it }
-        ) togetherWith slideOutHorizontally(
-            animationSpec = tween(300),
-            targetOffsetX = { it / 3 }
-        )
-        TransitionType.REPLACE, TransitionType.REPLACE_STACK ->
-            fadeIn(tween(220)) togetherWith fadeOut(tween(220))
-        null -> EnterTransition.None togetherWith ExitTransition.None
-    }
+    // Der jeweils neueste Screen liegt oben, auch wenn ein Wechsel den vorigen unterbricht.
+    val layer = remember { floatArrayOf(0f) }
 
     AnimatedContent(
         targetState = state.current,
         modifier = modifier,
-        transitionSpec = { transition },
+        transitionSpec = {
+            layer[0] += 1f
+            if (state.pendingTransition == null || instant(targetState)) {
+                ContentTransform(EnterTransition.None, ExitTransition.None, layer[0], null)
+            } else {
+                ContentTransform(fadeIn(tween(FADE_MS)), ExitTransition.KeepUntilTransitionsFinished, layer[0], null)
+            }
+        },
         label = "RouterHost"
     ) { route ->
         content(route)
     }
 }
+
+private const val FADE_MS = 200
 
 /**
  * Bindet System-Back an den Router. Aktiv, solange ein Stack existiert ODER ein

@@ -1,6 +1,8 @@
 package der.wegweiser.georouter
 
 import der.wegweiser.georouter.contracts.Coordinate
+import der.wegweiser.georouter.contracts.ManeuverAction
+import der.wegweiser.georouter.contracts.ManeuverV1
 import der.wegweiser.georouter.contracts.NavigationSessionV1
 import der.wegweiser.georouter.geometry.Distance
 import der.wegweiser.georouter.navigation.NavigationSessionController
@@ -73,6 +75,36 @@ class GuidedRejoinTest {
         val further = c.fixAt(52.529, 13.405, 15_000)
         assertEquals(NavigationStatus.ON_ROUTE, further.status)
         assertTrue(further.progressM > entryProgressM + 50)
+    }
+
+    /** progressM zählt auf der Originalroute, die Ansage liegt aber auf dem Verbinder oder dahinter. */
+    @Test
+    fun maneuverDistanceIsMeasuredAlongTheWayActuallyRidden() = runTest {
+        val request = destinationRequest()
+        val geometry = listOf(Coordinate(52.52, 13.405), entry, Coordinate(52.529, 13.405), Coordinate(52.53, 13.405))
+        val along = Distance.cumulative(geometry)
+        val turnM = along[2]
+        val route = validateWithReferenceSha(
+            request,
+            candidateFor(
+                request,
+                geometry,
+                maneuvers = listOf(
+                    ManeuverV1(2, turnM, ManeuverAction.TURN_LEFT, "Links"),
+                    ManeuverV1(3, along[3], ManeuverAction.ARRIVE, "Ziel"),
+                ),
+            ),
+        )
+        val c = NavigationSessionController(NavigationSessionV1(sessionId = "s", originalRequest = request, originalRoute = route)) { now }
+        val first = c.fixAt(52.5205, 13.405, 0)
+        assertEquals(turnM - first.progressM, first.nextManeuverInM!!, 0.01)
+
+        repeat(3) { c.fixAt(offPoint.lat, offPoint.lng, 10_000) }
+        val connector = connector()
+        assertTrue(c.startRejoin(connector, entryProgressM))
+        val onConnector = c.fixAt(offPoint.lat, offPoint.lng, 2_000)
+        assertEquals(ManeuverAction.TURN_LEFT, onConnector.nextManeuver?.action)
+        assertEquals(Distance.totalM(connector.geometry) + turnM - entryProgressM, onConnector.nextManeuverInM!!, 2.0)
     }
 
     @Test
