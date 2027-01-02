@@ -1,5 +1,6 @@
 package de.wegweiser.app.planning
 
+import android.content.res.Resources
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,22 +16,25 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.doOnLayout
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import der.wegweiser.georouter.contracts.Coordinate
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.sources.GeoJsonSource
-import kotlin.math.ln
-import kotlin.math.max
 
-/** D5: echte Tile-Karte (MapLibre + OpenStreetMap-Raster-Tiles) mit Routen-Polyline. */
+/**
+ * D5: echte Tile-Karte (MapLibre + OpenStreetMap-Raster-Tiles) mit Routen-Polyline.
+ * [position] ist der letzte echte GPS-Fix; null zeigt keinen Punkt.
+ */
 @Composable
-fun RouteTileMap(points: List<Coordinate>, modifier: Modifier = Modifier) {
+fun RouteTileMap(points: List<Coordinate>, modifier: Modifier = Modifier, position: Coordinate? = null) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val mapView = remember {
@@ -39,6 +43,8 @@ fun RouteTileMap(points: List<Coordinate>, modifier: Modifier = Modifier) {
     }
     val mapRef = remember { arrayOfNulls<MapLibreMap>(1) }
     val shownPoints = remember { arrayOf(points) }
+    val latestPosition = remember { arrayOf(position) }
+    latestPosition[0] = position
 
     DisposableEffect(lifecycleOwner, mapView) {
         val observer = LifecycleEventObserver { _, event ->
@@ -62,19 +68,25 @@ fun RouteTileMap(points: List<Coordinate>, modifier: Modifier = Modifier) {
                 mapView.apply {
                     getMapAsync { map ->
                         mapRef[0] = map
-                        map.setStyle(Style.Builder().fromJson(routeStyleJson(points)))
-                        fitCamera(map, points)
+                        map.setStyle(Style.Builder().fromJson(routeStyleJson(shownPoints[0]))) { style ->
+                            // Während des Ladens eingetroffene Route und Position nachziehen.
+                            style.getSourceAs<GeoJsonSource>("route")?.setGeoJson(lineGeoJson(shownPoints[0]))
+                            style.getSourceAs<GeoJsonSource>("position")?.setGeoJson(positionGeoJson(latestPosition[0]))
+                        }
+                        // Die Einpassung braucht die echte Kartengröße, also erst nach dem Layout.
+                        doOnLayout { fitCamera(map, shownPoints[0]) }
                     }
                 }
             },
             modifier = Modifier.fillMaxWidth().height(280.dp),
             update = {
-                val map = mapRef[0] ?: return@AndroidView
-                val source = map.getStyle()?.getSourceAs<GeoJsonSource>("route") ?: return@AndroidView
                 // Nur bei neuer Geometrie (z. B. Rejoin) neu einpassen; sonst bleibt der Ausschnitt des Nutzers.
-                if (shownPoints[0] != points) {
-                    shownPoints[0] = points
-                    source.setGeoJson(lineGeoJson(points))
+                val geometryChanged = shownPoints[0] != points
+                shownPoints[0] = points
+                val map = mapRef[0] ?: return@AndroidView
+                map.style?.getSourceAs<GeoJsonSource>("position")?.setGeoJson(positionGeoJson(position))
+                if (geometryChanged) {
+                    map.style?.getSourceAs<GeoJsonSource>("route")?.setGeoJson(lineGeoJson(points))
                     fitCamera(map, points)
                 }
             },
@@ -90,7 +102,7 @@ fun RouteTileMap(points: List<Coordinate>, modifier: Modifier = Modifier) {
 
 /** Raster-Style: OSM-Kacheln + Routen-Linie; Attribution gemäß OSM-Nutzungsbedingungen. */
 private fun routeStyleJson(points: List<Coordinate>): String =
-    """{"version":8,"sources":{"osm":{"type":"raster","tiles":["https://a.tile.openstreetmap.org/{z}/{x}/{y}.png","https://b.tile.openstreetmap.org/{z}/{x}/{y}.png","https://c.tile.openstreetmap.org/{z}/{x}/{y}.png"],"tileSize":256,"attribution":"© OpenStreetMap contributors"},"route":{"type":"geojson","data":${lineGeoJson(points)}}},"layers":[{"id":"osm","type":"raster","source":"osm"},{"id":"route","type":"line","source":"route","layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"#7CFFB2","line-width":4}}]}"""
+    """{"version":8,"sources":{"osm":{"type":"raster","tiles":["https://a.tile.openstreetmap.org/{z}/{x}/{y}.png","https://b.tile.openstreetmap.org/{z}/{x}/{y}.png","https://c.tile.openstreetmap.org/{z}/{x}/{y}.png"],"tileSize":256,"attribution":"© OpenStreetMap contributors"},"route":{"type":"geojson","data":${lineGeoJson(points)}},"position":{"type":"geojson","data":${positionGeoJson(null)}}},"layers":[{"id":"osm","type":"raster","source":"osm"},{"id":"route","type":"line","source":"route","layout":{"line-cap":"round","line-join":"round"},"paint":{"line-color":"#7CFFB2","line-width":4}},{"id":"position","type":"circle","source":"position","paint":{"circle-radius":8,"circle-color":"#1E88E5","circle-stroke-width":3,"circle-stroke-color":"#FFFFFF"}}]}"""
 
 private fun lineGeoJson(points: List<Coordinate>): String {
     val coords = if (points.size >= 2) {
@@ -102,13 +114,25 @@ private fun lineGeoJson(points: List<Coordinate>): String {
     return """{"type":"LineString","coordinates":[$coords]}"""
 }
 
-/** Kamera auf Routen-Bounding-Box: Mitte + Zoom aus Längenbreite (keine erfundene feste Zoom-Stufe). */
-private fun fitCamera(map: MapLibreMap, points: List<Coordinate>) {
-    if (points.isEmpty()) return
-    val minLat = points.minOf { it.lat }; val maxLat = points.maxOf { it.lat }
-    val minLng = points.minOf { it.lng }; val maxLng = points.maxOf { it.lng }
-    val center = LatLng((minLat + maxLat) / 2, (minLng + maxLng) / 2)
-    val span = max(maxLat - minLat, maxLng - minLng).coerceAtLeast(1e-6)
-    val zoom = (ln(360.0 / span) / ln(2.0) - 1).coerceIn(2.0, 18.0)
-    map.moveCamera(CameraUpdateFactory.newLatLngZoom(center, zoom))
+/** Standortpunkt als GeoJSON; ohne Fix eine leere Sammlung statt einer erfundenen Position. */
+internal fun positionGeoJson(position: Coordinate?): String {
+    val features = position?.let {
+        """{"type":"Feature","properties":{},"geometry":{"type":"Point","coordinates":[${it.lng},${it.lat}]}}"""
+    }.orEmpty()
+    return """{"type":"FeatureCollection","features":[$features]}"""
 }
+
+/** Passt die ganze Route mit Rand in die tatsächliche Kartengröße ein. */
+private fun fitCamera(map: MapLibreMap, points: List<Coordinate>) {
+    val first = points.firstOrNull() ?: return
+    if (points.all { it == first }) {
+        map.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(first.lat, first.lng), SINGLE_POINT_ZOOM))
+        return
+    }
+    val bounds = LatLngBounds.Builder().includes(points.map { LatLng(it.lat, it.lng) }).build()
+    val paddingPx = (MAP_PADDING_DP * Resources.getSystem().displayMetrics.density).toInt()
+    map.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, paddingPx))
+}
+
+private const val MAP_PADDING_DP = 24
+private const val SINGLE_POINT_ZOOM = 16.0

@@ -49,8 +49,8 @@ object CurrentRoute {
 
 /** D5: Karten-Vorschau auf echten OSM-Tiles (MapLibre); Route als Polyline. */
 @Composable
-fun RoutePointsMap(points: List<Coordinate>) {
-    RouteTileMap(points, Modifier.fillMaxWidth())
+fun RoutePointsMap(points: List<Coordinate>, position: Coordinate? = null) {
+    RouteTileMap(points, Modifier.fillMaxWidth(), position)
 }
 
 @Composable
@@ -75,7 +75,9 @@ fun ActiveNavigationScreen(router: Router) {
         if (route == null) {
             Text("Keine aktive Route — erst planen und übernehmen.", color = Color(0xFF9AA7A1), fontFamily = FontFamily.Monospace)
         } else {
-            RoutePointsMap(RideState.rejoinGeometry ?: route.geometry)
+            // Nach Fahrtende keinen veralteten Standort mehr zeigen.
+            val position = RideState.lastFix?.takeIf { RideState.isNavigating }?.let { Coordinate(it.point.lat, it.point.lon) }
+            RoutePointsMap(RideState.rejoinGeometry ?: route.geometry, position)
             if (!RideState.isNavigating) {
                 Text("Navigation beendet.", color = Color(0xFFFFB4A2), fontFamily = FontFamily.Monospace)
             }
@@ -130,7 +132,7 @@ fun ActiveNavigationScreen(router: Router) {
                     modifier = Modifier.height(48.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF14532D)),
                 ) { Text("Rejoin übernehmen") }
-                RoutePointsMap(plan.geometry)
+                RoutePointsMap(plan.geometry, position)
             }
         }
         if (RideState.isNavigating) {
